@@ -5,6 +5,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta charset="UTF-8">
 <title>Hiring Tools</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23FA000F'/%3E%3Cpolygon points='31.7,18.6 45.4,18.6 29.9,42.7 16.1,42.7' fill='%23fff' fill-opacity='.72'/%3E%3Cpolygon points='48.7,22.8 68,22.8 40.3,65.1 21.2,65.1' fill='%23fff'/%3E%3Cpolygon points='65.8,40.7 84.5,40.7 59.5,78.5 40.4,78.5' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -4356,6 +4357,1805 @@ body, button, input, select, textarea, table { font-family: var(--font); }
 h2, h3, .panel-head h2, .panel-head h3 { letter-spacing: -0.01em; line-height: 1.35; }
 table, .stat-value, .dash-bar-num, .dash-table td { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
 .page-head h1, .dash-title { overflow-wrap: break-word; text-wrap: pretty; }
+
+/* ============================================================
+   HIRING TOOLS — HOME DASHBOARD + SIDEBAR BRAND
+   Font: Plus Jakarta Sans via var(--font)
+   Brand Center palette
+   Append this block AFTER the existing stylesheet.
+   ============================================================ */
+
+
+/* ============================================================
+   01. HOME DESIGN TOKENS
+   ============================================================ */
+
+.home {
+  --home-red: #FA000F;
+  --home-red-dark: #CC0000;
+  --home-black: #222222;
+  --home-gray-1: #F4F4F4;
+  --home-gray-2: #D9D9D9;
+  --home-gray-3: #B3B3B3;
+  --home-gray-4: #737373;
+  --home-gray-5: #4D4D4D;
+  --home-sidebar: #1B2024;
+
+  --home-green: #25834D;
+  --home-green-bg: #E8F4EC;
+  --home-amber: #A96800;
+  --home-amber-bg: #FFF3D9;
+  --home-red-bg: #FDEBED;
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+
+  color: var(--home-black);
+  background: #FFFFFF;
+
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.home *,
+.home *::before,
+.home *::after {
+  box-sizing: border-box;
+}
+
+.home button,
+.home input,
+.home select,
+.home textarea {
+  font: inherit;
+}
+
+.home button {
+  cursor: pointer;
+}
+
+.home h1,
+.home h2,
+.home h3,
+.home h4,
+.home p {
+  margin-top: 0;
+}
+
+
+/* ============================================================
+   02. HOME TOP — SEARCH + GREETING
+   ============================================================ */
+
+.home-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  width: 100%;
+  margin-bottom: 27px;
+}
+
+.home-search {
+  position: relative;
+  flex: 1 1 auto;
+
+  max-width: 720px;
+  min-width: 180px;
+}
+
+.home-search::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+
+  top: 50%;
+  left: 19px;
+
+  width: 13px;
+  height: 13px;
+
+  border: 1.7px solid var(--home-gray-4);
+  border-radius: 50%;
+
+  transform: translateY(-60%);
+  pointer-events: none;
+}
+
+.home-search::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+
+  top: calc(50% + 5px);
+  left: 31px;
+
+  width: 6px;
+  height: 1.7px;
+
+  background: var(--home-gray-4);
+  border-radius: 2px;
+
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.home-search input {
+  display: block;
+
+  width: 100%;
+  height: 48px;
+
+  padding: 0 20px 0 45px;
+
+  color: var(--home-black);
+  background: var(--home-gray-1);
+
+  border: 1px solid transparent;
+  border-radius: 999px;
+
+  outline: none;
+
+  font-size: 13px;
+  line-height: 1.4;
+
+  transition:
+    background .18s ease,
+    border-color .18s ease,
+    box-shadow .18s ease;
+}
+
+.home-search input::placeholder {
+  color: var(--home-gray-4);
+  opacity: 1;
+}
+
+.home-search input:hover {
+  background: #EEEEEE;
+}
+
+.home-search input:focus {
+  background: #FFFFFF;
+  border-color: var(--home-red);
+  box-shadow: 0 0 0 3px rgba(250, 0, 15, .09);
+}
+
+.home-hello {
+  flex: 0 0 auto;
+
+  color: var(--home-black);
+
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+
+/* ============================================================
+   03. HOME PAGE HEADER
+   ============================================================ */
+
+.home .page-head.home-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  width: 100%;
+  margin: 0 0 22px;
+  padding: 0;
+
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.home .page-head.home-head h1 {
+  margin: 0 0 7px;
+
+  color: var(--home-red);
+
+  font-family: var(--font);
+  font-size: clamp(28px, 3vw, 38px);
+  line-height: 1.2;
+  font-weight: 400;
+  letter-spacing: -.035em;
+}
+
+.home .page-head.home-head .subtitle {
+  margin: 0;
+
+  color: var(--home-gray-5);
+
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+.home .page-head.home-head .actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+
+  flex: 0 0 auto;
+}
+
+.home .page-head.home-head .actions .btn {
+  min-height: 42px;
+  padding: 0 17px;
+
+  border-radius: 999px;
+}
+
+
+/* ============================================================
+   04. FILTER BAR
+   ============================================================ */
+
+.home-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  width: 100%;
+  margin-bottom: 17px;
+}
+
+.home-filter-label {
+  flex: 0 0 auto;
+
+  margin-right: 3px;
+
+  color: var(--home-gray-5);
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.home-filters select {
+  width: auto;
+  min-width: 150px;
+  max-width: 100%;
+  height: 38px;
+
+  padding: 0 34px 0 15px;
+
+  color: var(--home-black);
+  background-color: var(--home-gray-1);
+
+  border: 1px solid transparent;
+  border-radius: 999px;
+
+  font-size: 12px;
+  font-weight: 500;
+
+  cursor: pointer;
+}
+
+.home-filters select:hover {
+  background-color: #EEEEEE;
+  border-color: var(--home-gray-2);
+}
+
+.home-filters .select-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  min-height: 38px;
+  padding: 0 13px;
+
+  color: var(--home-gray-5);
+  background: var(--home-gray-1);
+
+  border-radius: 999px;
+
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.home-filters .select-all input {
+  width: 15px;
+  height: 15px;
+
+  margin: 0;
+
+  accent-color: var(--home-red);
+}
+
+
+/* ============================================================
+   05. QUICK ACTIONS
+   ============================================================ */
+
+.home-quick {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  width: 100%;
+  margin: 0 0 22px;
+  padding: 0;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  scrollbar-width: thin;
+  scrollbar-color: var(--home-gray-3) transparent;
+}
+
+.home-quick::-webkit-scrollbar {
+  height: 4px;
+}
+
+.home-quick::-webkit-scrollbar-thumb {
+  background: var(--home-gray-3);
+  border-radius: 99px;
+}
+
+.home-quick-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 auto;
+
+  min-height: 40px;
+  padding: 0 17px;
+
+  color: var(--home-black);
+  background: #FFFFFF;
+
+  border: 1px solid var(--home-gray-2);
+  border-radius: 999px;
+
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  transition:
+    color .18s ease,
+    border-color .18s ease,
+    background .18s ease;
+}
+
+.home-quick-btn:hover {
+  color: var(--home-red-dark);
+  background: #FFFFFF;
+  border-color: var(--home-red);
+}
+
+.home-quick-btn:active {
+  background: var(--home-red-bg);
+}
+
+
+/* ============================================================
+   06. MAIN HOME GRID
+   ============================================================ */
+
+.home-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: start;
+  gap: 19px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.home-main,
+.home-side {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+
+  min-width: 0;
+  width: 100%;
+}
+
+
+/* ============================================================
+   07. COMMON HOME CARD
+   ============================================================ */
+
+.home-card {
+  min-width: 0;
+  width: 100%;
+
+  padding: 20px;
+
+  color: var(--home-black);
+  background: var(--home-gray-1);
+
+  border: 1px solid transparent;
+  border-radius: 17px;
+
+  box-shadow: none;
+}
+
+.home-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  min-width: 0;
+  margin-bottom: 18px;
+}
+
+.home-card-head h3 {
+  margin: 0;
+
+  color: var(--home-black);
+
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: -.015em;
+}
+
+.home-live,
+.home-updated {
+  color: var(--home-gray-5);
+
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+
+/* ============================================================
+   08. OVERVIEW CARD — GAUGE + STEP PROGRESS
+   ============================================================ */
+
+.home-overview {
+  display: grid;
+  grid-template-columns: minmax(190px, .75fr) minmax(0, 1.5fr);
+  align-items: center;
+  gap: 25px;
+
+  min-height: 280px;
+  padding: 23px;
+}
+
+
+/* Gauge area */
+
+.home-gauge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 0;
+  text-align: center;
+}
+
+.home-gauge h3 {
+  align-self: flex-start;
+
+  width: 100%;
+  margin: 0 0 14px;
+
+  color: var(--home-black);
+
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 700;
+
+  text-align: left;
+}
+
+.home-gauge-svg {
+  display: block;
+
+  width: min(100%, 210px);
+  height: auto;
+  max-height: 112px;
+
+  overflow: visible;
+}
+
+.home-gauge-svg path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.home-gauge-track {
+  stroke: #E6E6E6;
+  stroke-width: 14;
+}
+
+.home-gauge-fill {
+  stroke: var(--home-red);
+  stroke-width: 14;
+}
+
+.home-gauge-value {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px;
+
+  margin-top: -1px;
+
+  color: var(--home-black);
+
+  font-size: 34px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -.04em;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.home-gauge-value small {
+  color: var(--home-gray-5);
+
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.home-gauge-note {
+  margin-top: 5px;
+
+  color: var(--home-gray-5);
+
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+
+/* Step list */
+
+.home-steps {
+  min-width: 0;
+  width: 100%;
+}
+
+.home-steps .home-card-head {
+  margin-bottom: 14px;
+}
+
+.home-steps .home-card-head h3 {
+  font-size: 14px;
+}
+
+.home-step {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 10px;
+
+  min-width: 0;
+  min-height: 23px;
+
+  margin-bottom: 8px;
+}
+
+.home-step:last-child {
+  margin-bottom: 0;
+}
+
+.home-step-name {
+  min-width: 0;
+
+  color: var(--home-gray-5);
+
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 500;
+
+  overflow-wrap: break-word;
+}
+
+.home-step-bar {
+  display: block;
+
+  width: 100%;
+  height: 8px;
+
+  overflow: hidden;
+
+  background: #EDEDED;
+  border-radius: 999px;
+}
+
+.home-step-bar > span {
+  display: block;
+
+  width: 0;
+  height: 100%;
+
+  background: var(--home-red);
+  border-radius: inherit;
+
+  transition: width .35s ease;
+}
+
+.home-step-num {
+  color: var(--home-black);
+
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 700;
+
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* ============================================================
+   09. TO-DO / AI INSIGHTS & ALERTS
+   ============================================================ */
+
+.home-todo {
+  padding: 21px;
+}
+
+.home-todo .home-card-head {
+  margin-bottom: 16px;
+}
+
+.home-todo-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  align-items: stretch;
+  gap: 11px;
+
+  min-width: 0;
+}
+
+
+/* Individual insight card */
+
+.home-todo-item {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  min-width: 0;
+  min-height: 190px;
+
+  padding: 16px;
+
+  background: #FFFFFF;
+
+  border: 1px solid var(--home-gray-2);
+  border-radius: 12px;
+
+  transition:
+    border-color .18s ease,
+    transform .18s ease;
+}
+
+.home-todo-item:hover {
+  border-color: var(--home-gray-3);
+  transform: translateY(-1px);
+}
+
+
+/* Severity tag */
+
+.home-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 23px;
+  padding: 3px 9px;
+
+  border-radius: 4px;
+
+  font-size: 11px;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.home-tag.lv-high {
+  color: var(--home-red-dark);
+  background: var(--home-red-bg);
+}
+
+.home-tag.lv-mid {
+  color: var(--home-amber);
+  background: var(--home-amber-bg);
+}
+
+.home-tag.lv-low {
+  color: var(--home-green);
+  background: var(--home-green-bg);
+}
+
+
+/* Severity title */
+
+.home-todo-item h4 {
+  margin: 11px 0 6px;
+
+  color: var(--home-black);
+
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 700;
+}
+
+.home-todo-item.lv-high h4 {
+  color: var(--home-red-dark);
+}
+
+.home-todo-item.lv-mid h4 {
+  color: var(--home-amber);
+}
+
+.home-todo-item.lv-low h4 {
+  color: var(--home-green);
+}
+
+.home-todo-item p {
+  margin: 0 0 15px;
+
+  color: var(--home-gray-5);
+
+  font-size: 11px;
+  line-height: 1.55;
+  font-weight: 400;
+}
+
+
+/* Buttons at card bottom */
+
+.home-todo-item .btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 36px;
+
+  margin-top: auto;
+  padding: 0 12px;
+
+  color: var(--home-red-dark);
+  background: #FFFFFF;
+
+  border: 1px solid var(--home-red);
+  border-radius: 999px;
+
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 700;
+
+  transition:
+    color .18s ease,
+    background .18s ease;
+}
+
+.home-todo-item.lv-high .btn {
+  color: #FFFFFF;
+  background: var(--home-red);
+  border-color: var(--home-red);
+}
+
+.home-todo-item.lv-high .btn:hover {
+  background: var(--home-red-dark);
+  border-color: var(--home-red-dark);
+}
+
+.home-todo-item.lv-mid .btn:hover,
+.home-todo-item.lv-low .btn:hover {
+  color: #FFFFFF;
+  background: var(--home-red-dark);
+  border-color: var(--home-red-dark);
+}
+
+
+/* Empty state */
+
+.home-todo .empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 120px;
+  padding: 20px;
+
+  color: var(--home-gray-5);
+  background: #FFFFFF;
+
+  border: 1px dashed var(--home-gray-3);
+  border-radius: 12px;
+
+  font-size: 13px;
+}
+
+
+/* ============================================================
+   10. KPI CARDS — RIGHT COLUMN
+   ============================================================ */
+
+.home-kpi {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+
+  min-width: 0;
+  min-height: 91px;
+
+  padding: 13px 14px;
+
+  background: #FFFFFF;
+
+  border: 1px solid var(--home-gray-2);
+  border-radius: 13px;
+
+  transition: border-color .18s ease;
+}
+
+.home-kpi:hover {
+  border-color: var(--home-gray-3);
+}
+
+
+/* KPI icon tile */
+
+.home-kpi-icon {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 36px;
+  height: 56px;
+
+  overflow: hidden;
+
+  background: var(--home-red);
+  border-radius: 9px;
+}
+
+/* CSS-drawn icon mark */
+
+.home-kpi-icon::before {
+  content: "";
+
+  display: block;
+
+  width: 12px;
+  height: 18px;
+
+  border: 2px solid rgba(255, 255, 255, .95);
+  border-radius: 3px;
+}
+
+.home-kpi-icon::after {
+  content: "";
+
+  position: absolute;
+
+  width: 5px;
+  height: 5px;
+
+  background: #FFFFFF;
+  border-radius: 50%;
+
+  transform: translate(7px, -13px);
+}
+
+
+/* Different tile colors by card order */
+
+.home-side > .home-kpi:nth-child(1) .home-kpi-icon {
+  background: var(--home-red);
+}
+
+.home-side > .home-kpi:nth-child(2) .home-kpi-icon {
+  background: var(--home-red-dark);
+}
+
+.home-side > .home-kpi:nth-child(3) .home-kpi-icon {
+  background: var(--home-green);
+}
+
+.home-side > .home-kpi:nth-child(4) .home-kpi-icon {
+  background: var(--home-gray-5);
+}
+
+
+/* KPI label and value */
+
+.home-kpi-body {
+  min-width: 0;
+}
+
+.home-kpi-label {
+  margin-bottom: 3px;
+
+  color: var(--home-gray-5);
+
+  font-size: 11px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+.home-kpi-value {
+  color: var(--home-black);
+
+  font-size: 27px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -.035em;
+
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* KPI trend */
+
+.home-kpi-trend {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+
+  min-width: 82px;
+  max-width: 116px;
+}
+
+.home-spark {
+  display: block;
+
+  width: 82px;
+  max-width: 100%;
+  height: 28px;
+
+  overflow: visible;
+}
+
+.home-spark polyline {
+  fill: none;
+  stroke: var(--home-red);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.home-delta {
+  display: block;
+
+  font-size: 10px;
+  line-height: 1.35;
+  font-weight: 600;
+
+  text-align: right;
+  white-space: normal;
+}
+
+.home-delta.up {
+  color: var(--home-green);
+}
+
+.home-delta.down {
+  color: var(--home-red-dark);
+}
+
+.home-delta.flat {
+  color: var(--home-gray-5);
+}
+
+
+/* ============================================================
+   11. TREND CHART — RED BRAND CARD
+   ============================================================ */
+
+.home-trend {
+  position: relative;
+
+  min-width: 0;
+  width: 100%;
+
+  padding: 19px 18px 15px;
+
+  overflow: hidden;
+
+  color: #FFFFFF;
+  background:
+    radial-gradient(
+      circle at 90% 0%,
+      rgba(255, 255, 255, .13),
+      transparent 43%
+    ),
+    linear-gradient(
+      135deg,
+      #CC0000 0%,
+      #FA000F 100%
+    );
+
+  border: 0;
+  border-radius: 16px;
+}
+
+
+/* Chart heading */
+
+.home-trend .home-card-head {
+  position: relative;
+  z-index: 1;
+
+  margin-bottom: 15px;
+}
+
+.home-trend .home-card-head h3 {
+  color: #FFFFFF;
+
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.home-trend .home-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+
+  color: rgba(255, 255, 255, .9);
+
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.home-legend i {
+  display: inline-block;
+
+  width: 7px;
+  height: 7px;
+
+  margin-left: 5px;
+
+  background: #FFFFFF;
+  border-radius: 50%;
+}
+
+.home-legend i.l2 {
+  background: transparent;
+  border: 1.5px solid rgba(255, 255, 255, .8);
+}
+
+
+/* Trend SVG */
+
+.home-trend-svg {
+  position: relative;
+  z-index: 1;
+
+  display: block;
+
+  width: 100%;
+  height: 120px;
+
+  overflow: visible;
+}
+
+.home-trend-svg path,
+.home-trend-svg polyline,
+.home-trend-svg circle {
+  vector-effect: non-scaling-stroke;
+}
+
+
+/* Area under first line */
+
+.home-trend-area {
+  fill: rgba(255, 255, 255, .15);
+  stroke: none;
+}
+
+
+/* Main line */
+
+.home-trend-line {
+  fill: none;
+
+  stroke: #FFFFFF;
+  stroke-width: 2.5;
+
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+
+/* Secondary line */
+
+.home-trend-line2 {
+  fill: none;
+
+  stroke: rgba(255, 255, 255, .65);
+  stroke-width: 1.8;
+
+  stroke-dasharray: 4 4;
+
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+
+/* Chart dots */
+
+.home-trend-dot {
+  fill: #FFFFFF;
+  stroke: rgba(255, 255, 255, .35);
+  stroke-width: 4;
+}
+
+
+/* Axis labels */
+
+.home-trend-axis {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+
+  margin-top: 8px;
+
+  color: rgba(255, 255, 255, .88);
+
+  font-size: 10px;
+  line-height: 1.4;
+  font-weight: 500;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.home-trend-axis span {
+  min-width: 0;
+  text-align: center;
+}
+
+
+/* ============================================================
+   12. SIDEBAR BRAND BUTTON + LOGO
+   ============================================================ */
+
+.sidebar .brand.brand-home {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 11px;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 72px;
+
+  margin: 0;
+  padding: 15px 16px;
+
+  color: #FFFFFF;
+  background: transparent;
+
+  border: 0;
+  border-radius: 0;
+
+  font-family: var(--font);
+  text-align: left;
+
+  cursor: pointer;
+
+  transition: background .18s ease;
+}
+
+/* Remove old decorative top stripe */
+
+.sidebar .brand.brand-home::before,
+.sidebar .brand.brand-home::after {
+  display: none;
+  content: none;
+}
+
+.sidebar .brand.brand-home:hover {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, .055);
+}
+
+.sidebar .brand.brand-home:focus-visible {
+  outline: 2px solid #FFFFFF;
+  outline-offset: -3px;
+}
+
+
+/* Logo container */
+
+.brand-home .brand-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 36px;
+
+  width: 36px;
+  height: 36px;
+}
+
+
+/* Logo SVG */
+
+.brand-home .logo-mark {
+  display: block;
+
+  width: 36px;
+  height: 36px;
+
+  overflow: visible;
+}
+
+/* Ensure SVG mark remains crisp */
+
+.brand-home .logo-mark path,
+.brand-home .logo-mark rect,
+.brand-home .logo-mark polygon {
+  vector-effect: non-scaling-stroke;
+}
+
+
+/* Brand text */
+
+.brand-home .brand-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+
+  min-width: 0;
+
+  color: #FFFFFF;
+
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 700;
+
+  white-space: normal;
+}
+
+.brand-home .brand-text small {
+  display: block;
+
+  margin: 0;
+
+  color: rgba(255, 255, 255, .72);
+
+  font-size: 10px;
+  line-height: 1.35;
+  font-weight: 500;
+}
+
+
+/* ============================================================
+   13. ACCESSIBILITY — FOCUS VISIBLE
+   ============================================================ */
+
+.home button:focus-visible,
+.home input:focus-visible,
+.home select:focus-visible,
+.home a:focus-visible {
+  outline: 2px solid var(--home-red-dark);
+  outline-offset: 3px;
+}
+
+.home .home-search input:focus-visible {
+  outline: 2px solid var(--home-red);
+  outline-offset: 2px;
+}
+
+
+/* ============================================================
+   14. TABLET — BELOW 1100PX
+   ============================================================ */
+
+@media (max-width: 1099px) {
+  .home-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 17px;
+  }
+
+  .home-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .home-side > .home-trend {
+    grid-column: 1 / -1;
+  }
+
+  .home-kpi {
+    min-height: 88px;
+  }
+}
+
+
+/* ============================================================
+   15. SMALL TABLET
+   ============================================================ */
+
+@media (max-width: 760px) {
+  .home {
+    font-size: 13px;
+  }
+
+  .home-overview {
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    gap: 16px;
+
+    padding: 17px;
+  }
+
+  .home-step {
+    grid-template-columns: 105px minmax(0, 1fr) 24px;
+    gap: 7px;
+  }
+
+  .home-step-name {
+    font-size: 11px;
+  }
+
+  .home-todo-list {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+}
+
+
+/* ============================================================
+   16. MOBILE — 650PX AND BELOW
+   ============================================================ */
+
+@media (max-width: 650px) {
+
+  .home {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    overflow-x: clip;
+  }
+
+
+  /* Top search and greeting */
+
+  .home-top {
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .home-search {
+    min-width: 0;
+  }
+
+  .home-search input {
+    height: 43px;
+    padding-left: 39px;
+
+    font-size: 12px;
+  }
+
+  .home-search::before {
+    left: 15px;
+  }
+
+  .home-search::after {
+    left: 27px;
+  }
+
+  .home-hello {
+    font-size: 13px;
+  }
+
+
+  /* Header */
+
+  .home .page-head.home-head {
+    align-items: flex-start;
+    gap: 12px;
+
+    margin-bottom: 17px;
+  }
+
+  .home .page-head.home-head h1 {
+    font-size: 27px;
+    line-height: 1.2;
+  }
+
+  .home .page-head.home-head .subtitle {
+    font-size: 12px;
+  }
+
+  .home .page-head.home-head .actions .btn {
+    min-height: 38px;
+    padding: 0 12px;
+
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+
+  /* Filters */
+
+  .home-filters {
+    gap: 7px;
+    margin-bottom: 14px;
+  }
+
+  .home-filters select {
+    min-width: 130px;
+    height: 36px;
+
+    font-size: 11px;
+  }
+
+  .home-filters .select-all {
+    min-height: 36px;
+    padding: 0 10px;
+
+    font-size: 11px;
+  }
+
+
+  /* Quick actions: horizontal scroll */
+
+  .home-quick {
+    gap: 7px;
+    margin-bottom: 17px;
+
+    padding-bottom: 3px;
+
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .home-quick-btn {
+    min-height: 39px;
+    padding: 0 14px;
+
+    font-size: 11px;
+  }
+
+
+  /* One-column main layout */
+
+  .home-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+
+  .home-main,
+  .home-side {
+    gap: 13px;
+  }
+
+
+  /* Overview */
+
+  .home-card {
+    padding: 15px;
+    border-radius: 14px;
+  }
+
+  .home-overview {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+
+    padding: 16px;
+  }
+
+  .home-gauge {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 150px;
+    grid-template-rows: auto auto auto;
+    align-items: center;
+    column-gap: 8px;
+
+    text-align: left;
+  }
+
+  .home-gauge h3 {
+    grid-column: 1;
+    grid-row: 1;
+
+    margin: 0 0 4px;
+
+    align-self: end;
+
+    font-size: 13px;
+  }
+
+  .home-gauge-svg {
+    grid-column: 2;
+    grid-row: 1 / 4;
+
+    width: 100%;
+    max-width: 150px;
+    max-height: 90px;
+  }
+
+  .home-gauge-value {
+    grid-column: 1;
+    grid-row: 2;
+
+    justify-content: flex-start;
+
+    margin: 0;
+
+    font-size: 30px;
+  }
+
+  .home-gauge-value small {
+    font-size: 15px;
+  }
+
+  .home-gauge-note {
+    grid-column: 1;
+    grid-row: 3;
+
+    margin-top: 2px;
+
+    font-size: 10px;
+  }
+
+
+  /* Step rows */
+
+  .home-steps .home-card-head {
+    margin-bottom: 12px;
+  }
+
+  .home-step {
+    grid-template-columns: minmax(85px, 115px) minmax(0, 1fr) 25px;
+    gap: 8px;
+
+    min-height: 23px;
+    margin-bottom: 7px;
+  }
+
+  .home-step-name,
+  .home-step-num {
+    font-size: 11px;
+  }
+
+
+  /* Todo cards */
+
+  .home-todo {
+    padding: 15px;
+  }
+
+  .home-todo-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  .home-todo-item {
+    min-height: 160px;
+    padding: 13px;
+  }
+
+  .home-todo-item h4 {
+    font-size: 12px;
+  }
+
+  .home-todo-item p {
+    font-size: 11px;
+  }
+
+
+  /* KPI side grid */
+
+  .home-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 9px;
+  }
+
+  .home-kpi {
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 8px;
+
+    min-height: 90px;
+    padding: 10px;
+  }
+
+  .home-kpi-icon {
+    width: 30px;
+    height: 47px;
+    border-radius: 8px;
+  }
+
+  .home-kpi-icon::before {
+    width: 10px;
+    height: 15px;
+  }
+
+  .home-kpi-icon::after {
+    width: 4px;
+    height: 4px;
+
+    transform: translate(6px, -11px);
+  }
+
+  .home-kpi-label {
+    font-size: 10px;
+  }
+
+  .home-kpi-value {
+    font-size: 23px;
+  }
+
+  .home-kpi-trend {
+    grid-column: 1 / -1;
+
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+
+  .home-spark {
+    width: 60px;
+    height: 20px;
+  }
+
+  .home-delta {
+    font-size: 10px;
+  }
+
+
+  /* Trend chart */
+
+  .home-side > .home-trend {
+    grid-column: 1 / -1;
+  }
+
+  .home-trend {
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .home-trend-svg {
+    height: 105px;
+  }
+
+  .home-trend-axis {
+    font-size: 9px;
+  }
+
+
+  /* Sidebar brand */
+
+  .sidebar .brand.brand-home {
+    min-height: 60px;
+    padding: 11px 14px;
+  }
+
+  .brand-home .brand-logo,
+  .brand-home .logo-mark {
+    width: 34px;
+    height: 34px;
+  }
+
+  .brand-home .brand-logo {
+    flex-basis: 34px;
+  }
+}
+
+
+/* ============================================================
+   17. SMALL MOBILE — 390PX AND BELOW
+   ============================================================ */
+
+@media (max-width: 390px) {
+
+  .home-top {
+    gap: 8px;
+  }
+
+  .home-hello {
+    font-size: 12px;
+  }
+
+  .home .page-head.home-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .home .page-head.home-head .actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .home .page-head.home-head h1 {
+    font-size: 25px;
+  }
+
+  .home-filters select {
+    flex: 1 1 130px;
+    min-width: 0;
+  }
+
+  .home-gauge {
+    grid-template-columns: minmax(0, 1fr) 125px;
+  }
+
+  .home-gauge-svg {
+    max-width: 125px;
+  }
+
+  .home-step {
+    grid-template-columns: minmax(78px, 100px) minmax(0, 1fr) 22px;
+    gap: 6px;
+  }
+
+  .home-side {
+    gap: 8px;
+  }
+
+  .home-kpi {
+    grid-template-columns: 27px minmax(0, 1fr);
+    gap: 7px;
+
+    padding: 9px;
+  }
+
+  .home-kpi-icon {
+    width: 27px;
+    height: 43px;
+  }
+
+  .home-kpi-value {
+    font-size: 21px;
+  }
+
+  .home-delta {
+    font-size: 9px;
+  }
+}
+
+
+/* ============================================================
+   18. REDUCED MOTION
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .home *,
+  .home *::before,
+  .home *::after,
+  .sidebar .brand.brand-home {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
 </style>
 
 <style>
@@ -4375,7 +6175,7 @@ table, .stat-value, .dash-bar-num, .dash-table td { font-variant-numeric: tabula
 
 <div class="app hidden" id="app">
   <aside class="sidebar">
-    <div class="brand">Hiring Tools <small>Hitachi Energy</small></div>
+    <button class="brand brand-home" type="button" data-action="nav" data-screen="home" id="brandHome" aria-label="Về Trang chủ"><span class="brand-logo" id="brandLogo"></span><span class="brand-text">Hiring Tools <small>Hitachi Energy</small></span></button>
     <nav class="nav" id="nav"></nav>
     <div class="profile">
       <div class="avatar" id="avatar">--</div>
@@ -4411,7 +6211,7 @@ table, .stat-value, .dash-bar-num, .dash-table td { font-variant-numeric: tabula
 
 var S = {
   token: '', user: null, data: null, version: '',
-  screen: 'candidates', profileMa: '',
+  screen: 'home', profileMa: '',
   filters: { q: '', nhaMay: '', xuong: '', buoc: '', ketQua: '', ngayPV: '' },
   sel: {}, mailSel: {}, mailType: '', mailQ: '', mailCards: [],
   importTab: 'form', preview: null, previewSel: {}, previewFactory: '',
@@ -4421,20 +6221,26 @@ var S = {
 };
 
 var NAV = [
-  { group: 'Báo cáo' },
-  { id: 'dashboard', label: 'Dashboard' },
+  { group: 'Tổng quan' },
+  { id: 'home', label: 'Trang chủ' },
+  { id: 'dashboard', label: 'Báo cáo tuần' },
   { group: 'Tuyển dụng' },
-  { id: 'candidates', label: 'Danh sách ứng viên', count: true },
+  { id: 'candidates', label: 'Ứng viên', count: true },
   { id: 'profile', label: 'Hồ sơ ứng viên' },
-  { id: 'import', label: 'Nhập và sàng lọc', edit: true },
+  { id: 'import', label: 'Nhập ứng viên', edit: true },
   { group: 'Công cụ', edit: true },
   { id: 'mail', label: 'Soạn mail', edit: true },
-  { id: 'forms', label: 'Biểu mẫu', edit: true },
-  { group: 'Cấu hình', edit: true },
-  { id: 'rules', label: 'Luật mail', edit: true },
-  { id: 'catalog', label: 'Danh mục', edit: true },
-  { id: 'admin', label: 'Quản trị', admin: true }
+  { id: 'forms', label: 'Kiểm tra giấy tờ', edit: true },
+  { group: 'Thiết lập', edit: true },
+  { id: 'rules', label: 'Mẫu mail', edit: true },
+  { id: 'catalog', label: 'Tiêu chí và danh bạ', edit: true },
+  { id: 'admin', label: 'Tài khoản và hệ thống', admin: true }
 ];
+// Logo (vẽ lại từ ảnh Kiệt gửi 29/11): 3 thanh chéo trắng trên nền đỏ bo góc
+var LOGO_SVG = '<svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100" rx="18" fill="#FA000F"/>' +
+  '<polygon points="31.7,18.6 45.4,18.6 29.9,42.7 16.1,42.7" fill="#fff" fill-opacity=".72"/>' +
+  '<polygon points="48.7,22.8 68,22.8 40.3,65.1 21.2,65.1" fill="#fff"/>' +
+  '<polygon points="65.8,40.7 84.5,40.7 59.5,78.5 40.4,78.5" fill="#fff"/></svg>';
 
 var MAIL_COL_LABELS = {
   stt: 'STT', hoTen: 'Họ tên', namSinh: 'Năm sinh', sdt: 'SĐT', viTri: 'Vị trí', ngayPV: 'Ngày giờ PV', lm: 'Quản lý trực tiếp',
@@ -4635,8 +6441,8 @@ function renderLogin(msg) {
 function renderFirstLogin(msg) {
   $('app').classList.add('hidden'); $('loginScreen').classList.remove('hidden');
   $('loginBox').innerHTML =
-    '<div class="login-brand">Chào mừng</div>' +
-    '<div class="login-sub">Lần đầu đăng nhập: chọn tên hiển thị và đặt mật khẩu của riêng bạn để tiếp tục.</div>' +
+    '<div class="login-brand">Chào mừng bạn</div>' +
+    '<div class="login-sub">Đây là lần đăng nhập đầu tiên. Vui lòng đặt tên hiển thị và mật khẩu riêng để tiếp tục.</div>' +
     '<form id="firstLoginForm" autocomplete="on" onsubmit="return false">' +
     '<input type="email" autocomplete="username" value="' + esc(S.user ? S.user.email : '') + '" hidden readonly>' +
     '<div class="field"><label for="fiTen">Tên hiển thị</label><input id="fiTen" type="text" maxlength="60" value="' + esc(S.user ? S.user.ten : '') + '" placeholder="Ví dụ: Chị Phượng"></div>' +
@@ -4659,6 +6465,7 @@ function loadAll() {
 
 function showApp() {
   $('loginScreen').classList.add('hidden'); $('app').classList.remove('hidden');
+  $('brandLogo').innerHTML = LOGO_SVG;
   $('profileName').textContent = S.user.ten || S.user.email;
   $('profileRole').textContent = S.user.quyen + ' · ' + S.user.nhaMay;
   $('avatar').textContent = (S.user.ten || S.user.email).split(/\s+/).map(function (w) { return w[0]; }).join('').slice(-2).toUpperCase();
@@ -4691,7 +6498,7 @@ function go(screen) {
   }
   S.leaveArmed = '';
   var item = NAV.filter(function (n) { return n.id === screen; })[0];
-  if (!item || !navAllowed(item)) screen = isViewer() ? 'dashboard' : 'candidates';
+  if (!item || !navAllowed(item)) screen = 'home';
   if (screen === 'password') item = { label: 'Đổi mật khẩu' };
   S.screen = screen;
   renderNav();
@@ -4701,7 +6508,7 @@ function go(screen) {
 }
 
 function render() {
-  var fn = { dashboard: renderDashboard, candidates: renderCandidates, profile: renderProfile, import: renderImport, mail: renderMail, forms: renderForms, rules: renderRules, catalog: renderCatalog, admin: renderAdmin, password: renderPassword }[S.screen];
+  var fn = { home: renderHome, dashboard: renderDashboard, candidates: renderCandidates, profile: renderProfile, import: renderImport, mail: renderMail, forms: renderForms, rules: renderRules, catalog: renderCatalog, admin: renderAdmin, password: renderPassword }[S.screen];
   $('content').innerHTML = fn ? fn() : '';
   if (S.screen === 'candidates') updateCandidateTable();
   if (S.screen === 'mail') updateMailList();
@@ -4739,6 +6546,119 @@ function weekMetrics(pool, a, b) {
   };
 }
 function pct(n, d) { return d ? Math.round(n * 100 / d) + '%' : '–'; }
+
+// ---------------- Trang chủ ----------------
+function homePool() {
+  var f = S.home;
+  return cands().filter(function (c) {
+    if (c.nguon === 'Giả' && !f.fake) return false;
+    return !f.nhaMay || matchFactory(c, f.nhaMay);
+  });
+}
+function sparkSvg(vals) {
+  var w = 96, h = 30, max = Math.max.apply(null, vals.concat([1])), n = vals.length;
+  var pts = vals.map(function (v, i) { return (i * w / (n - 1)).toFixed(1) + ',' + (h - 3 - v * (h - 6) / max).toFixed(1); }).join(' ');
+  return '<svg class="home-spark" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts + '"/></svg>';
+}
+function gaugeSvg(ratio) {
+  var r = 70, cx = 90, cy = 86, a0 = Math.PI, a1 = Math.PI * (1 - Math.max(0, Math.min(1, ratio)));
+  var pt = function (a) { return (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy - r * Math.sin(a)).toFixed(1); };
+  var arc = function (a, b) { return 'M ' + pt(a) + ' A ' + r + ' ' + r + ' 0 0 1 ' + pt(b); };
+  return '<svg class="home-gauge-svg" viewBox="0 0 180 96" aria-hidden="true"><path class="home-gauge-track" d="' + arc(a0, 0) + '"/>' +
+    (ratio > 0 ? '<path class="home-gauge-fill" d="' + arc(a0, a1) + '"/>' : '') + '</svg>';
+}
+function trendSvg(weeks, a, b) {
+  var w = 320, h = 120, pad = 8, max = Math.max.apply(null, a.concat(b, [1])), n = weeks.length;
+  var x = function (i) { return pad + i * (w - 2 * pad) / (n - 1); };
+  var y = function (v) { return h - pad - v * (h - 2 * pad) / max; };
+  var line = function (arr) { return arr.map(function (v, i) { return x(i).toFixed(1) + ',' + y(v).toFixed(1); }).join(' '); };
+  var area = 'M ' + x(0).toFixed(1) + ' ' + (h - pad) + ' L ' + line(a).replace(/ /g, ' L ') + ' L ' + x(n - 1).toFixed(1) + ' ' + (h - pad) + ' Z';
+  return '<svg class="home-trend-svg" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true">' +
+    '<path class="home-trend-area" d="' + area + '"/><polyline class="home-trend-line" points="' + line(a) + '"/>' +
+    '<polyline class="home-trend-line2" points="' + line(b) + '"/>' +
+    a.map(function (v, i) { return '<circle class="home-trend-dot" cx="' + x(i).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="2.6"/>'; }).join('') + '</svg>';
+}
+function homeTodos(pool) {
+  var t0 = todayStart(), t2 = addDays(t0, 3), out = [];
+  var at = function (step) { return pool.filter(function (c) { return c.buoc === step; }); };
+  var soon = at('Mời PV').filter(function (c) { var d = parseVnDate(c.ngayPV); return d && d >= t0 && d < t2; });
+  if (soon.length) out.push({ lv: 'high', tag: 'Ưu tiên cao', title: soon.length + ' ứng viên phỏng vấn trong 3 ngày tới', text: 'Vui lòng xác nhận thư mời phỏng vấn đã được gửi tới quản lý xưởng.', btn: 'Soạn thư mời', go: 'mail', mailType: 'Thư mời phỏng vấn', mas: soon });
+  var noResult = at('Phỏng vấn').filter(function (c) { var d = parseVnDate(c.ngayPV); return d && d < t0 && !c.ketQuaPV; });
+  if (noResult.length) out.push({ lv: 'high', tag: 'Ưu tiên cao', title: noResult.length + ' ứng viên đã phỏng vấn nhưng chưa có kết quả', text: 'Vui lòng cập nhật kết quả phỏng vấn để báo cáo tuần được chính xác.', btn: 'Xem danh sách', go: 'candidates', buoc: 'Phỏng vấn' });
+  var offer = at('Đánh giá').filter(function (c) { return c.ketQuaPV === 'Đạt'; }).concat(at('HRBP duyệt offer'));
+  if (offer.length) out.push({ lv: 'mid', tag: 'Cần xử lý', title: offer.length + ' ứng viên chờ HRBP phê duyệt offer', text: 'Vui lòng gửi mail đề nghị HRBP xác nhận offer.', btn: 'Soạn mail gửi HRBP', go: 'mail', mailType: 'Nhờ HRBP xác nhận offer', mas: offer });
+  var review = at('Sàng lọc').filter(function (c) { return c.ketQuaSangLoc === 'Cần xem'; });
+  if (review.length) out.push({ lv: 'mid', tag: 'Cần xử lý', title: review.length + ' hồ sơ sàng lọc cần xem xét', text: 'Hồ sơ chênh lệch nhẹ so với tiêu chí, vui lòng xem xét trước khi mời phỏng vấn.', btn: 'Xem hồ sơ', go: 'candidates', ketQua: 'Cần xem' });
+  var ksk = at('Khám sức khỏe');
+  if (ksk.length) out.push({ lv: 'low', tag: 'Theo dõi', title: ksk.length + ' ứng viên ở bước khám sức khỏe', text: 'Vui lòng đăng ký lịch khám với bác sĩ công ty.', btn: 'Soạn mail đăng ký khám', go: 'mail', mailType: 'Đăng ký khám sức khỏe', mas: ksk });
+  var docs = at('Hồ sơ bản cứng');
+  if (docs.length) out.push({ lv: 'low', tag: 'Theo dõi', title: docs.length + ' ứng viên đang hoàn thiện hồ sơ bản cứng', text: 'Vui lòng kiểm tra giấy tờ còn thiếu trước ngày nhận việc.', btn: 'Kiểm tra giấy tờ', go: 'forms' });
+  return out;
+}
+function renderHome() {
+  if (!S.home) S.home = { nhaMay: S.user.nhaMay === 'PGTR' ? 'PGTR' : 'PGHV', fake: false };
+  var f = S.home, pool = homePool(), hasFake = cands().some(function (c) { return c.nguon === 'Giả'; });
+  var thisWeek = weekStart(new Date());
+  var weeks = []; for (var i = 6; i >= 0; i--) weeks.push(addDays(thisWeek, -7 * i));
+  var ms = weeks.map(function (w) { return weekMetrics(pool, w, addDays(w, 7)); });
+  var m = ms[ms.length - 1], prev = ms[ms.length - 2];
+  var series = function (k) { return ms.map(function (x) { return x[k].length; }); };
+  var ten = (S.user.ten || '').trim().split(/\s+/).pop() || '';
+  var dayNames = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'], now = new Date();
+
+  var h = '<div class="home">';
+  h += '<div class="home-top"><div class="home-search"><input id="homeSearch" type="search" placeholder="Tìm ứng viên theo họ tên, số điện thoại hoặc mã" aria-label="Tìm ứng viên" autocomplete="off"></div>' +
+    '<div class="home-hello">Xin chào, ' + esc(S.user.ten || '') + '</div></div>';
+  h += '<div class="page-head home-head"><div><h1>Tổng quan tuyển dụng tuần này</h1><div class="subtitle">' + dayNames[now.getDay()] + ', ' + fmtDY(now) +
+    ' · Tuần ' + fmtD(thisWeek) + ' – ' + fmtDY(addDays(thisWeek, 6)) + '</div></div>' +
+    '<div class="actions"><button class="btn" data-action="nav" data-screen="dashboard" id="btnHomeReport">Báo cáo tuần</button></div></div>';
+  h += '<div class="home-filters"><span class="home-filter-label">Bộ lọc</span>' +
+    '<select id="homeFactory" aria-label="Nhà máy">' + options(['PGHV', 'PGTR'], f.nhaMay, 'Tất cả nhà máy') + '</select>' +
+    (hasFake ? '<label class="select-all"><input type="checkbox" id="homeFake"' + (f.fake ? ' checked' : '') + '> Tính cả dữ liệu thử</label>' : '') + '</div>';
+  if (!isViewer()) {
+    var qa = [
+      { t: 'Nhập ứng viên', go: 'import' }, { t: 'Thư mời phỏng vấn', go: 'mail', mailType: 'Thư mời phỏng vấn' },
+      { t: 'Đề nghị HRBP duyệt offer', go: 'mail', mailType: 'Nhờ HRBP xác nhận offer' }, { t: 'Đăng ký khám sức khỏe', go: 'mail', mailType: 'Đăng ký khám sức khỏe' },
+      { t: 'Xuất báo cáo', act: 'dash-export' }
+    ];
+    h += '<div class="home-quick" role="group" aria-label="Thao tác thường dùng">' + qa.map(function (q, i) {
+      return '<button class="home-quick-btn" id="homeQuick' + i + '" data-action="' + (q.act || 'home-go') + '" data-go="' + (q.go || '') + '" data-mail-type="' + esc(q.mailType || '') + '">' + esc(q.t) + '</button>';
+    }).join('') + '</div>';
+  }
+  // Cột trái: tổng quan + việc cần làm. Cột phải: thẻ số + xu hướng
+  var rate = m.lichPV.length ? m.denPV.length / m.lichPV.length : 0;
+  var steps = S.data.lists.steps.filter(function (x) { return x !== 'Dừng'; });
+  var counts = steps.map(function (st) { return pool.filter(function (c) { return c.buoc === st; }).length; });
+  var maxC = Math.max.apply(null, counts.concat([1]));
+  var bars = steps.map(function (st, i) {
+    return '<div class="home-step"><span class="home-step-name">' + esc(st) + '</span><span class="home-step-bar"><span style="width:' + Math.round(counts[i] * 100 / maxC) + '%"></span></span><span class="home-step-num">' + counts[i] + '</span></div>';
+  }).join('');
+  h += '<div class="home-grid"><div class="home-main">';
+  h += '<section class="home-card home-overview"><div class="home-gauge"><h3>Tỉ lệ đến phỏng vấn</h3>' + gaugeSvg(rate) +
+    '<div class="home-gauge-value">' + (m.lichPV.length ? Math.round(rate * 100) + '<small>%</small>' : '–') + '</div>' +
+    '<div class="home-gauge-note">' + m.denPV.length + '/' + m.lichPV.length + ' ứng viên có lịch phỏng vấn trong tuần</div></div>' +
+    '<div class="home-steps"><div class="home-card-head"><h3>Ứng viên theo bước</h3><span class="home-live">Tổng số đang xử lý: ' + counts.reduce(function (a, b) { return a + b; }, 0) + '</span></div>' + bars + '</div></section>';
+  var todos = homeTodos(pool);
+  S.homeTodos = todos;
+  h += '<section class="home-card home-todo"><div class="home-card-head"><h3>Việc cần làm</h3><span class="home-updated">Cập nhật ' + ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2) + '</span></div>' +
+    (todos.length ? '<div class="home-todo-list">' + todos.map(function (t, i) {
+      return '<article class="home-todo-item lv-' + t.lv + '"><span class="home-tag lv-' + t.lv + '">' + esc(t.tag) + '</span><h4>' + esc(t.title) + '</h4><p>' + esc(t.text) + '</p>' +
+        (isViewer() && t.go !== 'candidates' ? '' : '<button class="btn small" data-action="home-todo" data-i="' + i + '">' + esc(t.btn) + '</button>') + '</article>';
+    }).join('') + '</div>' : '<div class="empty">Hiện không có công việc cần xử lý.</div>') + '</section>';
+  h += '</div><div class="home-side">';
+  var kpi = function (lbl, k, tone) {
+    var now_ = m[k].length, before = prev[k].length, d = now_ - before;
+    return '<div class="home-kpi' + (tone ? ' tone-' + tone : '') + '"><span class="home-kpi-icon" aria-hidden="true"></span><div class="home-kpi-body"><div class="home-kpi-label">' + esc(lbl) + '</div>' +
+      '<div class="home-kpi-value">' + now_ + '</div></div><div class="home-kpi-trend">' + sparkSvg(series(k)) +
+      '<span class="home-delta ' + (d > 0 ? 'up' : d < 0 ? 'down' : 'flat') + '">' + (d > 0 ? '+' : '') + d + ' so với tuần trước</span></div></div>';
+  };
+  h += kpi('Lịch phỏng vấn', 'lichPV') + kpi('Đến phỏng vấn', 'denPV') + kpi('Trúng tuyển', 'trungTuyen', 'good') + kpi('Onboard', 'onboard');
+  h += '<section class="home-trend"><div class="home-card-head"><h3>Xu hướng 7 tuần gần nhất</h3><span class="home-legend"><i class="l1"></i>Lịch phỏng vấn <i class="l2"></i>Trúng tuyển</span></div>' +
+    trendSvg(weeks, series('lichPV'), series('trungTuyen')) +
+    '<div class="home-trend-axis">' + weeks.map(function (w) { return '<span>' + fmtD(w) + '</span>'; }).join('') + '</div></section>';
+  h += '</div></div></div>';
+  return h;
+}
 function renderDashboard() {
   S.dash = S.dash || { nhaMay: S.user.nhaMay === 'Bất kỳ' ? '' : (S.user.nhaMay || ''), xuong: '', week: '', fake: false };
   var f = S.dash, pool = dashPool();
@@ -4754,7 +6674,7 @@ function renderDashboard() {
     return '<div class="stat' + (tone ? ' stat-' + tone : '') + '"><div class="stat-label">' + esc(lbl) + '</div><div class="stat-value">' + arr.length + '</div><div class="stat-note">' + esc(note || '') + '</div></div>';
   };
   var weekOpts = weeks.slice().reverse().map(function (w) { return { v: fmtDY(w), t: 'Tuần ' + fmtD(w) + ' – ' + fmtDY(addDays(w, 6)) }; });
-  var h = head('Dashboard', 'Tình hình tuyển dụng theo tuần: phỏng vấn, trúng tuyển, onboard, từ chối.',
+  var h = head('Báo cáo tuần', 'Tình hình tuyển dụng theo tuần: phỏng vấn, trúng tuyển, onboard, từ chối.',
     '<button class="btn" data-action="dash-export" id="btnDashExport">Xuất báo cáo (.xlsx)</button>');
   h += '<div class="panel"><div class="toolbar">' +
     '<select id="dashWeek" aria-label="Chọn tuần">' + options(weekOpts, fmtDY(weekSel)) + '</select>' +
@@ -4829,7 +6749,7 @@ function renderCandidates() {
   var dates = uniq(cands().map(function (c) { return String(c.ngayPV || '').slice(0, 10); })).sort(function (a, b) {
     return a.split('/').reverse().join('') < b.split('/').reverse().join('') ? 1 : -1;
   });
-  return head('Danh sách ứng viên', 'Theo dõi hồ sơ và bước tuyển dụng', isViewer() ? '' :
+  return head('Ứng viên', 'Theo dõi hồ sơ và bước tuyển dụng', isViewer() ? '' :
       '<button class="btn" data-action="add-candidate-open" id="btnAddCandidate">Thêm ứng viên</button>' +
       '<button class="btn" data-action="nav" data-screen="import">Nhập và sàng lọc</button>' +
       '<button class="btn primary" data-action="mail-from-selection" id="btnMailSelected">Soạn mail</button>') +
@@ -5161,7 +7081,7 @@ function buildMailCards() {
     var rs = S.data.rules.filter(function (r) { return r.loaiMail === type && siteOf(r) === st; });
     if (rs.length) rulesBy[st] = rs; else missing.push(st);
   });
-  if (missing.length) { toast('Chưa có luật mail "' + type + '" cho ' + missing.join(', ') + '. Thêm ở màn Luật mail (chọn nhà máy ' + missing.join(', ') + ').'); return; }
+  if (missing.length) { toast('Chưa có luật mail "' + type + '" cho ' + missing.join(', ') + '. Thêm ở màn Mẫu mail (chọn nhà máy ' + missing.join(', ') + ').'); return; }
   var groups = {}, gInfo = {};
   picked.forEach(function (c) {
     var st = siteOf(c), rs = rulesBy[st];
@@ -5196,8 +7116,8 @@ function buildMailCards() {
       var miss = rows.filter(function (r) { return !r[j]; }).length;
       if (miss) warn.push('Thiếu "' + (MAIL_COL_LABELS[k] || label(k)) + '" ở ' + miss + ' người');
     });
-    if (!to.length) warn.push('Chưa có người nhận (To). Điền ở Luật mail.');
-    to.concat(cc).forEach(function (x) { if (x.missing || !x.email) warn.push('Chưa có địa chỉ mail của "' + x.ten + '". Thêm ở Danh mục > Danh bạ.'); });
+    if (!to.length) warn.push('Chưa có người nhận (To). Điền ở Mẫu mail.');
+    to.concat(cc).forEach(function (x) { if (x.missing || !x.email) warn.push('Chưa có địa chỉ mail của "' + x.ten + '". Thêm ở Tiêu chí và danh bạ > Danh bạ.'); });
     if (type === 'Nhờ HRBP xác nhận offer') { var nf = arr.filter(function (c) { return c.ketQuaPV !== 'Đạt'; }).length; if (nf) warn.push(nf + ' ứng viên chưa có kết quả PV "Đạt".'); }
     var okSteps = MAIL_STEPS[type] || [];
     var wrong = arr.filter(function (c) { return okSteps.length && okSteps.indexOf(c.buoc) < 0; });
@@ -5341,7 +7261,7 @@ function renderRules() {
       f('tieuDe', 'Tiêu đề', inp('tieuDe'), true) + f('moDau', 'Mở đầu', ta('moDau'), true) + f('loiKet', 'Lời kết', ta('loiKet'), true) + f('loiNhac', 'Lời nhắc', inp('loiNhac'), true) +
       '</div></div>';
   }).join('');
-  return head('Luật mail', 'Mỗi nhà máy, loại mail và xưởng: gửi ai, Cc ai, nội dung. Dòng "' + L.allWorkshops + '" dùng khi xưởng không có luật riêng.',
+  return head('Mẫu mail', 'Mỗi nhà máy, loại mail và xưởng: gửi ai, Cc ai, nội dung. Dòng "' + L.allWorkshops + '" dùng khi xưởng không có luật riêng.',
       '<button class="btn" data-action="rule-add">Thêm luật</button><button class="btn primary" data-action="table-save" data-t="' + K + '" id="btnSaveRules">Lưu luật mail ' + curSite() + '</button>') +
     '<div class="inline" style="margin-bottom:12px"><b>Nhà máy:</b> ' + siteSwitch() + '</div>' + siteEmptyBox('LUAT_MAIL') +
     '<div class="notice"><b>To/Cc:</b> "LM" = quản lý trực tiếp của ứng viên; tên vai trò (HRBP, Quản lý TA, Trưởng bộ phận kho) lấy từ Danh bạ; có thể ghi thẳng email.<br>' +
@@ -5376,7 +7296,7 @@ function renderCatalog() {
   }).join('') + '</div>';
   var note = t === 'TIEU_CHI' ? '<div class="notice">Ô tuổi để trống = chưa đặt ngưỡng (không chấm tuổi). Dòng của xưởng cụ thể được ưu tiên hơn dòng "' + esc(S.data.lists.allWorkshops) + '". Lệch trong biên = Cần xem, xa hơn = Chưa đạt, thiếu bằng cấp = Chưa đạt. Tuổi và chiều cao chỉ dùng khi có căn cứ JD/quy định: ghi vào cột Căn cứ.</div>'
     : t === 'VI_TRI' ? '<div class="notice">Vị trí dùng chung cho cả hai nhà máy; cột Nhà máy cho biết vị trí thuộc đâu. Tên vị trí phải giống chữ trên form để web tự gán nhà máy, xưởng, quản lý. Ô trống = chưa gán.</div>'
-    : '<div class="notice">Vai trò dùng trong Luật mail: HRBP, Quản lý TA, Trưởng bộ phận kho, LM. "Đã xác nhận địa chỉ" = Không thì mail hiện nhãn ĐOÁN.</div>';
+    : '<div class="notice">Vai trò dùng trong Mẫu mail: HRBP, Quản lý TA, Trưởng bộ phận kho, LM. "Đã xác nhận địa chỉ" = Không thì mail hiện nhãn ĐOÁN.</div>';
   var h = '<table class="editor"><thead><tr>' + defs.map(function (d) { return '<th>' + esc(schemaLabel(t, d.k)) + '</th>'; }).join('') + '<th></th></tr></thead><tbody>';
   S.edit[K].forEach(function (r, i) {
     h += '<tr>' + defs.map(function (d) {
@@ -5399,7 +7319,7 @@ function renderCatalog() {
     : '';
   var siteBar = SITE_T[t] ? '<div class="inline" style="margin-bottom:12px"><b>Nhà máy:</b> ' + siteSwitch() + '</div>' + siteEmptyBox(t) +
       (t === 'TIEU_CHI' && !S.edit[K].length ? '<div class="notice warning">' + curSite() + ' chưa có tiêu chí: ứng viên ' + curSite() + ' tạm chỉ được kiểm bằng cấp THPT 12/12.</div>' : '') : '';
-  return head('Danh mục', 'Tiêu chí sàng lọc và danh bạ riêng từng nhà máy; vị trí dùng chung.') + tabs + siteBar + note + dl + pasteBox +
+  return head('Tiêu chí và danh bạ', 'Tiêu chí sàng lọc và danh bạ riêng từng nhà máy; vị trí dùng chung.') + tabs + siteBar + note + dl + pasteBox +
     '<div class="panel"><div class="table-wrap">' + h + '</div><div class="panel-body actions">' +
     '<button class="btn" data-action="row-add" data-t="' + K + '">Thêm dòng</button>' +
     '<button class="btn" data-action="paste-open" data-t="' + K + '" id="btnPasteOpen-' + t + '">Dán nhiều dòng từ Excel</button>' +
@@ -5426,7 +7346,7 @@ function renderAdmin() {
   var confirmBtn = function (key, text, cls) {
     return '<button class="btn ' + (cls || '') + '" data-action="confirm" data-key="' + key + '">' + (S.confirmKey === key ? 'Bấm lần nữa để xác nhận' : text) + '</button>';
   };
-  return head('Quản trị', 'Tài khoản, đọc form, dữ liệu và nhật ký. Phiên bản ' + S.version) +
+  return head('Tài khoản và hệ thống', 'Tài khoản, đọc form, dữ liệu và nhật ký. Phiên bản ' + S.version) +
     '<div class="panel"><div class="panel-head"><h2 style="margin:0">Tài khoản</h2></div><div class="table-wrap"><table><thead><tr><th>Email</th><th>Tên</th><th>Quyền</th><th>Nhà máy mặc định</th><th>Trạng thái</th><th></th></tr></thead><tbody>' + users + '</tbody></table></div>' +
     '<div class="panel-body"><h3>Thêm tài khoản</h3><div class="form-grid">' +
       '<div class="field"><label for="nuEmail">Email</label><input id="nuEmail" type="email" autocomplete="off"></div>' +
@@ -5435,7 +7355,7 @@ function renderAdmin() {
       '<div class="field"><label for="nuQuyen">Quyền</label><select id="nuQuyen">' + options(L.roles, 'Chỉ biểu mẫu') + '</select></div>' +
       '<div class="field"><label for="nuNhaMay">Nhà máy mặc định</label><select id="nuNhaMay">' + options(L.factories, 'PGTR') + '</select></div>' +
       '<div class="field"><label>&nbsp;</label><button class="btn primary" data-action="user-add">Thêm tài khoản</button></div></div>' +
-      '<div class="mini" style="margin-top:8px">"Chỉ biểu mẫu" dùng được Danh sách, Hồ sơ, Nhập, Soạn mail, Biểu mẫu, Luật mail, Danh mục; không vào được Quản trị. "Xem báo cáo" chỉ xem Dashboard, Danh sách, Hồ sơ. Người được thêm mới hoặc được đặt lại mật khẩu sẽ phải tự đặt mật khẩu mới và tên hiển thị khi đăng nhập.</div></div></div>' +
+      '<div class="mini" style="margin-top:8px">"Chỉ biểu mẫu" dùng được Danh sách, Hồ sơ, Nhập, Soạn mail, Kiểm tra giấy tờ, Mẫu mail, Tiêu chí và danh bạ; không vào được Tài khoản và hệ thống. "Xem báo cáo" chỉ xem Trang chủ, Báo cáo tuần, Ứng viên, Hồ sơ. Người được thêm mới hoặc được đặt lại mật khẩu sẽ phải tự đặt mật khẩu mới và tên hiển thị khi đăng nhập.</div></div></div>' +
     '<div class="panel"><div class="panel-head"><h2 style="margin:0">Đọc form ứng tuyển</h2></div><div class="panel-body">' +
       '<div class="kv"><label for="cfgSheet">Link sheet câu trả lời</label><input id="cfgSheet" value="' + esc(cfg.FORM_SHEET_ID) + '" placeholder="Dán link Google Sheet câu trả lời"></div>' +
       '<div class="kv"><label for="cfgTab">Tên tab (để trống = tab đầu)</label><input id="cfgTab" value="' + esc(cfg.FORM_SHEET_TAB) + '"></div>' +
@@ -5482,7 +7402,7 @@ var A = {
     storeToken(''); S.data = null; S.user = null; S._factoryInit = false;
     S.filters = { q: '', nhaMay: '', xuong: '', buoc: '', ketQua: '', ngayPV: '' };
     S.sel = {}; S.mailSel = {}; S.mailCards = []; S.mailQ = ''; S.preview = null; S.previewSel = {};
-    S.edit = {}; S.site = ''; S.screenResult = null; S.history = null; S.logRows = null; S.formsMa = ''; S.formsResult = null; S.profileMa = ''; S.screen = 'candidates';
+    S.edit = {}; S.site = ''; S.screenResult = null; S.history = null; S.logRows = null; S.formsMa = ''; S.formsResult = null; S.profileMa = ''; S.screen = 'home'; S.home = null;
     if (t) { var keep = S.token; S.token = t; rawCall('logout', null).catch(function () { }); S.token = keep; }
     renderLogin('Đã đăng xuất.');
   },
@@ -5493,7 +7413,7 @@ var A = {
     btn.disabled = true;
     call('firstLogin', { ten: $('fiTen').value, newPassword: $('fiPw').value }).then(function (u) {
       S.user = u;
-      return loadAll().then(function () { S.screen = isViewer() ? 'dashboard' : 'candidates'; showApp(); toast('Đã lưu. Chào mừng ' + (u.ten || '') + '!'); });
+      return loadAll().then(function () { S.screen = 'home'; showApp(); toast('Đã lưu thông tin. Chào mừng ' + (u.ten || '') + ' đến với Hiring Tools.'); });
     }).catch(function (e) { $('loginError').textContent = e.message; btn.disabled = false; });
   },
   'password-save': function () {
@@ -5501,6 +7421,17 @@ var A = {
     call('changeMyPassword', { oldPassword: $('pwOld').value, newPassword: $('pwNew').value }).then(function () { toast('Đã đổi mật khẩu.'); go('candidates'); }).catch(fail);
   },
   'nav': function (el, e) { e.preventDefault(); go(el.getAttribute('data-screen')); },
+  'home-go': function (el) {
+    var g = el.getAttribute('data-go'), mt = el.getAttribute('data-mail-type');
+    if (g === 'mail' && mt) { S.mailType = mt; S.mailCards = []; }
+    go(g);
+  },
+  'home-todo': function (el) {
+    var t = (S.homeTodos || [])[+el.getAttribute('data-i')]; if (!t) return;
+    if (t.go === 'mail') { S.mailType = t.mailType; S.mailCards = []; S.mailSel = {}; (t.mas || []).forEach(function (c) { S.mailSel[c.ma] = true; }); S.mailAllSteps = true; S.filters.nhaMay = S.home.nhaMay; }
+    if (t.go === 'candidates') { S.filters.buoc = t.buoc || ''; S.filters.ketQua = t.ketQua || ''; S.filters.nhaMay = S.home.nhaMay; S.filters.q = ''; }
+    go(t.go);
+  },
   'open-profile': function (el, e) { e.preventDefault(); S.profileMa = el.getAttribute('data-ma'); S.screenResult = null; S.history = null; S.dirty = {}; go('profile'); },
   'profile-discard': function () { S.dirty = {}; render(); toast('Đã bỏ các thay đổi chưa lưu.'); },
   'select-one': function (el) { var ma = el.getAttribute('data-ma'); if (el.checked) S.sel[ma] = true; else delete S.sel[ma]; updateCandidateTable(); },
@@ -5665,7 +7596,7 @@ var A = {
 function afterLogin(r) {
   storeToken(r.token);
   if (r.user && r.user.doiMatKhau) { S.user = r.user; renderFirstLogin(); return Promise.resolve(); }
-  return loadAll().then(function () { S.screen = isViewer() ? 'dashboard' : 'candidates'; showApp(); });
+  return loadAll().then(function () { S.screen = 'home'; showApp(); });
 }
 
 document.addEventListener('click', function (e) {
@@ -5687,6 +7618,7 @@ document.addEventListener('keydown', function (e) {
   if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S') && S.screen === 'profile' && S.data) { e.preventDefault(); saveProfile(); return; }
   if (e.key === 'Enter' && e.target && (e.target.id === 'setupPw2')) A['setup-admin']();
   if (e.key === 'Enter' && e.target && e.target.id === 'newCandName') A['add-candidate']();
+  if (e.key === 'Enter' && e.target && e.target.id === 'homeSearch') { S.filters = { q: e.target.value.trim(), nhaMay: '', xuong: '', buoc: '', ketQua: '', ngayPV: '' }; go('candidates'); }
 });
 document.addEventListener('input', function (e) {
   var t = e.target;
@@ -5714,6 +7646,8 @@ document.addEventListener('change', function (e) {
   if (t.id === 'dashFactory') { S.dash.nhaMay = t.value; render(); }
   if (t.id === 'dashWorkshop') { S.dash.xuong = t.value; render(); }
   if (t.id === 'dashFake') { S.dash.fake = t.checked; render(); }
+  if (t.id === 'homeFactory') { S.home.nhaMay = t.value; render(); }
+  if (t.id === 'homeFake') { S.home.fake = t.checked; render(); }
   if (t.id === 'mailFactory') { S.filters.nhaMay = t.value; updateMailList(); }
   if (t.id === 'previewFactory') { S.previewFactory = t.value; $('previewBox').innerHTML = renderPreview(); }
   if (t.id === 'formsMa') { S.formsMa = t.value; S.formsResult = null; render(); }
