@@ -6457,6 +6457,8 @@ var HT_DICT = {
   'AI đọc CV (Gemini)': 'AI CV reading (Gemini)', 'Đã có key': 'Key set', 'Chưa có key': 'No key', 'Gemini API key': 'Gemini API key', 'Mô hình': 'Model',
   'Đã lưu. Dán key mới để thay.': 'Saved. Paste a new key to replace it.', 'Dán API key lấy từ Google AI Studio': 'Paste the API key from Google AI Studio',
   'Key được cất kín trên máy chủ và không hiện lại trên web. CV ứng viên sẽ được gửi tới Google Gemini để đọc: với gói miễn phí, Google có thể dùng dữ liệu để cải thiện sản phẩm. Vui lòng dùng gói trả phí hoặc được công ty cho phép trước khi đọc CV thật.': 'The key is stored securely on the server and is never shown again. Candidate CVs will be sent to Google Gemini for reading; on the free tier, Google may use the data to improve its products. Please use a paid tier or obtain company approval before reading real CVs.',
+  'Mô hình (chính trước, dự phòng sau; cách nhau dấu phẩy)': 'Models (primary first, then backups; separated by commas)',
+  'Mô hình key này dùng được:': 'Models available to this key:', 'Xem mô hình dùng được': 'Show available models', 'Lưu mô hình': 'Save models', '(không có)': '(none)',
   'Lưu key': 'Save key', 'Xóa key': 'Remove key', 'Vui lòng dán API key.': 'Please paste the API key.', 'Đã lưu Gemini API key.': 'The Gemini API key has been saved.', 'Đã xóa Gemini API key.': 'The Gemini API key has been removed.',
   'Chưa có Gemini API key. Quản trị dán key ở màn Tài khoản và hệ thống.': 'No Gemini API key has been set. The administrator can add it under Accounts & system.',
   'API key không hợp lệ. Vui lòng dán đúng key lấy từ Google AI Studio.': 'Invalid API key. Please paste the key exactly as provided by Google AI Studio.',
@@ -7851,9 +7853,10 @@ function renderAdmin() {
       '<button class="btn primary" data-action="config-save">Lưu cấu hình</button></div></div>' +
     '<div class="panel"><div class="panel-head"><h2 style="margin:0">AI đọc CV (Gemini)</h2>' + (cfg.HAS_GEMINI_KEY ? '<span class="tag green">Đã có key</span>' : '<span class="tag gray">Chưa có key</span>') + '</div><div class="panel-body">' +
       '<div class="kv"><label for="cfgGeminiKey">Gemini API key</label><input id="cfgGeminiKey" type="password" autocomplete="off" placeholder="' + (cfg.HAS_GEMINI_KEY ? 'Đã lưu. Dán key mới để thay.' : 'Dán API key lấy từ Google AI Studio') + '"></div>' +
-      '<div class="kv"><label for="cfgGeminiModel">Mô hình</label><input id="cfgGeminiModel" value="' + esc(cfg.GEMINI_MODEL || '') + '"></div>' +
+      '<div class="kv"><label for="cfgGeminiModel">Mô hình (chính trước, dự phòng sau; cách nhau dấu phẩy)</label><input id="cfgGeminiModel" value="' + esc(cfg.GEMINI_MODEL || '') + '"></div>' +
+      (S.geminiModels ? '<div class="notice" id="geminiModelList"><b>Mô hình key này dùng được:</b> ' + (S.geminiModels.length ? S.geminiModels.map(esc).join(', ') : '(không có)') + '</div>' : '') +
       '<div class="notice warning">Key được cất kín trên máy chủ và không hiện lại trên web. CV ứng viên sẽ được gửi tới Google Gemini để đọc: với gói miễn phí, Google có thể dùng dữ liệu để cải thiện sản phẩm. Vui lòng dùng gói trả phí hoặc được công ty cho phép trước khi đọc CV thật.</div>' +
-      '<div class="actions"><button class="btn primary" data-action="gemini-save" id="btnGeminiSave">Lưu key</button>' + (cfg.HAS_GEMINI_KEY ? '<button class="btn" data-action="gemini-clear" id="btnGeminiClear">Xóa key</button>' : '') + '</div></div></div>' +
+      '<div class="actions"><button class="btn primary" data-action="gemini-save" id="btnGeminiSave">Lưu key</button>' + (cfg.HAS_GEMINI_KEY ? '<button class="btn" data-action="gemini-models" id="btnGeminiModels">Xem mô hình dùng được</button><button class="btn" data-action="config-save" id="btnGeminiModelSave">Lưu mô hình</button><button class="btn" data-action="gemini-clear" id="btnGeminiClear">Xóa key</button>' : '') + '</div></div></div>' +
     '<div class="panel"><div class="panel-head"><h2 style="margin:0">Dữ liệu</h2></div><div class="panel-body actions">' +
       '<button class="btn primary" data-action="export-all" id="btnExportAll">Xuất toàn bộ dữ liệu (.xlsx)</button>' +
       '<button class="btn" data-action="rescreen-all">Chấm lại bước Sàng lọc</button></div></div>' +
@@ -7969,6 +7972,7 @@ var A = {
     var k = $('cfgGeminiKey').value.trim(); if (!k) { toast('Vui lòng dán API key.'); return; }
     call('saveGeminiKey', { key: k }).then(function (cfg) { S.data.config = cfg; $('cfgGeminiKey').value = ''; toast('Đã lưu Gemini API key.'); render(); }).catch(fail);
   },
+  'gemini-models': function () { call('listGeminiModels').then(function (list) { S.geminiModels = list; render(); }).catch(fail); },
   'gemini-clear': function () { call('saveGeminiKey', { clear: true }).then(function (cfg) { S.data.config = cfg; toast('Đã xóa Gemini API key.'); render(); }).catch(fail); },
   'preview-paste': function () { call('importPreviewPaste', { text: $('pasteBox').value }).then(setPreview).catch(fail); },
   'preview-one': function (el) { var k = el.getAttribute('data-key'); if (el.checked) S.previewSel[k] = true; else delete S.previewSel[k]; $('previewBox').innerHTML = renderPreview(); },
