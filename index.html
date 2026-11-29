@@ -6436,6 +6436,12 @@ var HT_DICT = {
   'Lỗi không xác định': 'Unknown error',
   '"Chỉ biểu mẫu" dùng được Danh sách, Hồ sơ, Nhập, Soạn mail, Kiểm tra giấy tờ, Mẫu mail, Tiêu chí và danh bạ; không vào được Tài khoản và hệ thống. "Xem báo cáo" chỉ xem Trang chủ, Báo cáo tuần, Ứng viên, Hồ sơ. Người được thêm mới hoặc được đặt lại mật khẩu sẽ phải tự đặt mật khẩu mới và tên hiển thị khi đăng nhập.': '"Forms only" accounts can use Candidates, Profiles, Import, Email builder, Document check, Email templates and Criteria & contacts, but not Accounts & system. "Report viewer" accounts can only view Home, Weekly report, Candidates and Profiles. New accounts, and accounts whose password has been reset, must set a new password and display name at their next sign-in.',
   'Trùng họ tên + năm sinh': 'Duplicate name and year of birth', 'Không trùng họ tên + năm sinh': 'No duplicate name and year of birth',
+  'Từ ngày (ngày nộp form)': 'From date (form submission date)',
+  'Lấy {n}/{n} hồ sơ nộp từ {n}/{n}/{n} (form có hồ sơ từ {n}/{n}/{n} đến {n}/{n}/{n}).': '{n} of {n} profiles submitted from {n}/{n}/{n} (the form contains profiles from {n}/{n}/{n} to {n}/{n}/{n}).',
+  'Đọc {n} hồ sơ (từ {n}/{n}/{n} đến {n}/{n}/{n}).': '{n} profiles read (from {n}/{n}/{n} to {n}/{n}/{n}).',
+  'Ngày không hợp lệ. Vui lòng nhập theo dạng ngày/tháng/năm, ví dụ {n}/{n}/{n}.': 'Invalid date. Please use the day/month/year format, e.g. {n}/{n}/{n}.',
+  '(trống)': '(empty)',
+  'Người "Chưa đạt" và người trùng với hồ sơ đã có trên web mặc định không tích. Muốn thêm thì tích tay, web không tự loại ai.': 'Candidates marked "Not passed" and candidates matching a profile already in the system are unselected by default. Select them manually to add them; the system does not reject anyone automatically.',
   'Quản lý TA': 'TA Manager', 'Trưởng bộ phận kho': 'Warehouse Manager', 'Vị trí mong muốn ứng tuyển': 'Desired position', 'Bác sĩ công ty': 'Company doctor', 'HR Operations': 'HR Operations',
   'Chọn nhà máy': 'Select plant', 'Chờ': 'Pending', 'Dấu thời gian': 'Timestamp', 'Quản lý': 'Manager', 'Sàng lọc theo tiêu chí': 'Criteria screening',
   'Sửa cấu hình': 'Settings changed', 'Tạo tài khoản quản trị đầu tiên': 'First administrator account created', 'Tên, mã hoặc số điện thoại (không cần dấu)': 'Name, ID or phone number (accents optional)',
@@ -7319,7 +7325,8 @@ function renderImport() {
     '<button class="tab' + (S.importTab === 'paste' ? ' active' : '') + '" role="tab" aria-selected="' + (S.importTab === 'paste') + '" data-action="import-tab" data-tab="paste" id="tabImportPaste">Dán bảng</button></div>';
   var body = S.importTab === 'form'
     ? formNote + '<p class="muted">Web đọc các dòng mới của sheet câu trả lời (dòng đã nhập sẽ tự bỏ qua), chuẩn hóa và chấm theo tiêu chí.</p>' +
-      '<button class="btn primary" data-action="read-form" id="btnReadForm">Đọc câu trả lời mới</button>'
+      '<div class="inline" style="gap:10px;flex-wrap:wrap;align-items:flex-end"><div class="field" style="max-width:220px"><label for="formFrom">Từ ngày (ngày nộp form)</label><input id="formFrom" inputmode="numeric" placeholder="01/11/2026" value="' + esc(S.formFrom == null ? '01/11/2026' : S.formFrom) + '"></div>' +
+      '<button class="btn primary" data-action="read-form" id="btnReadForm">Đọc câu trả lời mới</button></div>'
     : '<div class="field"><label for="pasteBox">Dán bảng từ Google Sheet/Excel (dòng đầu là tiêu đề cột)</label><textarea id="pasteBox" style="min-height:150px" placeholder="Họ tên&#9;Số điện thoại&#9;Ngày sinh&#9;Giới tính&#9;Chiều cao&#9;Bằng cấp&#9;Vị trí"></textarea></div>' +
       '<div class="actions" style="margin-top:10px"><button class="btn primary" data-action="preview-paste" id="btnPreviewPaste">Xem trước</button><button class="btn" data-action="sample-paste">Dùng dữ liệu mẫu</button></div>';
   return head('Nhập ứng viên', 'Đưa ứng viên vào danh sách và chấm theo tiêu chí. Web không tự loại ai, bạn quyết định.') +
@@ -7342,7 +7349,7 @@ function renderPreview() {
   if (!items.length) return h + '<div class="empty">Không có hồ sơ mới.</div></div></div>';
   h += '<div class="inline" style="margin-bottom:8px"><div class="select-all"><input type="checkbox" id="previewAll" data-action="preview-all"' + (selN === items.length ? ' checked' : '') + '><label for="previewAll">Chọn tất cả (' + selN + ' đã chọn)</label></div><span class="right"></span>' +
     '<button class="btn primary small" data-action="import-commit"' + (selN ? '' : ' disabled') + '>Thêm ' + selN + ' ứng viên</button></div>' +
-    '<div class="mini" style="margin-bottom:8px">Người "Chưa đạt" mặc định không tích. Muốn thêm thì tích tay, web không tự loại ai.</div>';
+    '<div class="mini" style="margin-bottom:8px">Người "Chưa đạt" và người trùng với hồ sơ đã có trên web mặc định không tích. Muốn thêm thì tích tay, web không tự loại ai.</div>';
   ['Đạt', 'Cần xem', 'Chưa đạt'].forEach(function (grp) {
     var g = items.filter(function (it) { return it.screen.ketQua === grp; });
     if (!g.length) return;
@@ -7367,7 +7374,7 @@ function renderPreview() {
 
 function setPreview(p) {
   S.preview = p; S.previewSel = {};
-  p.items.forEach(function (it) { if (it.screen.ketQua !== 'Chưa đạt') S.previewSel[it.key] = true; });
+  p.items.forEach(function (it) { if (it.screen.ketQua !== 'Chưa đạt' && !it.trungCu) S.previewSel[it.key] = true; });
   $('previewBox').innerHTML = renderPreview();
   if (p.truncated) toast('Chỉ hiển thị 300 dòng mới nhất.');
 }
@@ -7850,7 +7857,13 @@ var A = {
     call('history', { ma: S.profileMa }).then(function (rows) { S.history = { ma: S.profileMa, rows: rows }; $('historyBox').innerHTML = renderHistory(rows); }).catch(fail);
   },
   'import-tab': function (el) { S.importTab = el.getAttribute('data-tab'); render(); },
-  'read-form': function () { call('importPreviewForm').then(setPreview).catch(fail); },
+  'read-form': function () {
+    S.formFrom = ($('formFrom') ? $('formFrom').value : '').trim();
+    call('importPreviewForm', { fromDate: S.formFrom }).then(function (r) {
+      setPreview(r);
+      if (r && r.range) toast(r.range.fromDate ? 'Lấy ' + r.range.kept + '/' + r.range.total + ' hồ sơ nộp từ ' + r.range.fromDate + ' (form có hồ sơ từ ' + r.range.min + ' đến ' + r.range.max + ').' : 'Đọc ' + r.range.total + ' hồ sơ (từ ' + r.range.min + ' đến ' + r.range.max + ').');
+    }).catch(fail);
+  },
   'sample-paste': function () { $('pasteBox').value = SAMPLE_PASTE.map(function (r) { return r.join('\t'); }).join('\n'); },
   'preview-paste': function () { call('importPreviewPaste', { text: $('pasteBox').value }).then(setPreview).catch(fail); },
   'preview-one': function (el) { var k = el.getAttribute('data-key'); if (el.checked) S.previewSel[k] = true; else delete S.previewSel[k]; $('previewBox').innerHTML = renderPreview(); },
