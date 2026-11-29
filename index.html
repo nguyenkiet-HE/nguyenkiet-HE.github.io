@@ -6205,6 +6205,7 @@ table, .stat-value, .dash-bar-num, .dash-table td { font-variant-numeric: tabula
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 /* Song ngữ Anh/Việt (v10). Mã nguồn giao diện viết tiếng Việt; khi chọn EN, chữ hiển thị được dịch qua từ điển dưới đây.
    - Dữ liệu (tên ứng viên, vị trí, nội dung mail gửi đi) KHÔNG dịch. Vùng nào không dịch thì gắn data-no-i18n.
@@ -6441,6 +6442,25 @@ var HT_DICT = {
   'Đọc {n} hồ sơ (từ {n}/{n}/{n} đến {n}/{n}/{n}).': '{n} profiles read (from {n}/{n}/{n} to {n}/{n}/{n}).',
   'Ngày không hợp lệ. Vui lòng nhập theo dạng ngày/tháng/năm, ví dụ {n}/{n}/{n}.': 'Invalid date. Please use the day/month/year format, e.g. {n}/{n}/{n}.',
   '(trống)': '(empty)',
+  'Tải tệp lên (Excel, CV)': 'Upload files (Excel, CV)',
+  'Chọn một hoặc nhiều tệp. Excel/CSV: dòng đầu là tiêu đề cột, web tự nhận cột. CV (PDF, Word .docx, ảnh): web gửi tới AI Gemini để đọc họ tên, ngày sinh, số điện thoại, học vấn, kinh nghiệm. Kết quả luôn hiện ở bước xem trước để bạn kiểm tra trước khi thêm.': 'Select one or more files. Excel/CSV: the first row must contain column headings, which the system recognises automatically. CVs (PDF, Word .docx, images): the system sends them to Gemini AI to read the name, date of birth, phone number, education and experience. Results always appear in the preview so that you can check them before adding.',
+  'CV sẽ được gửi tới Google Gemini để đọc. Chỉ dùng khi công ty cho phép xử lý hồ sơ ứng viên bằng dịch vụ này.': 'CVs will be sent to Google Gemini for reading. Please use this only if the company permits candidate data to be processed by this service.',
+  'Chưa có Gemini API key: hiện chỉ đọc được tệp Excel/CSV.': 'No Gemini API key has been set: only Excel/CSV files can be read at present.',
+  'Dán key ở màn Tài khoản và hệ thống.': 'Please add the key under Accounts & system.', 'Vui lòng nhờ Quản trị cài key.': 'Please ask the administrator to set up the key.',
+  'Tệp ứng viên (.xlsx, .xls, .csv, .pdf, .docx, .jpg, .png; tối đa {n} MB mỗi tệp)': 'Candidate files (.xlsx, .xls, .csv, .pdf, .docx, .jpg, .png; up to {n} MB each)',
+  'Đọc tệp và xem trước': 'Read files and preview', 'Một số tệp chưa đọc được:': 'Some files could not be read:',
+  'Vui lòng chọn ít nhất một tệp.': 'Please select at least one file.', 'Không đọc được ứng viên nào từ các tệp đã chọn.': 'No candidates could be read from the selected files.',
+  'Đang đọc {n} tệp (CV đọc bằng AI, mỗi tệp khoảng {n}-{n} giây)...': 'Reading {n} file(s) (CVs are read by AI, about {n}-{n} seconds each)...', 'Đang đọc {n} tệp...': 'Reading {n} file(s)...',
+  'Chưa có Gemini API key nên chưa đọc được CV. Hiện chỉ đọc được tệp Excel/CSV.': 'CVs cannot be read because no Gemini API key has been set. Only Excel/CSV files can be read at present.',
+  'Chưa tải được thư viện đọc Excel. Kiểm tra mạng rồi thử lại.': 'The Excel reader could not be loaded. Please check your connection and try again.',
+  'Chưa tải được thư viện đọc Word. Kiểm tra mạng rồi thử lại.': 'The Word reader could not be loaded. Please check your connection and try again.',
+  'AI đọc CV (Gemini)': 'AI CV reading (Gemini)', 'Đã có key': 'Key set', 'Chưa có key': 'No key', 'Gemini API key': 'Gemini API key', 'Mô hình': 'Model',
+  'Đã lưu. Dán key mới để thay.': 'Saved. Paste a new key to replace it.', 'Dán API key lấy từ Google AI Studio': 'Paste the API key from Google AI Studio',
+  'Key được cất kín trên máy chủ và không hiện lại trên web. CV ứng viên sẽ được gửi tới Google Gemini để đọc: với gói miễn phí, Google có thể dùng dữ liệu để cải thiện sản phẩm. Vui lòng dùng gói trả phí hoặc được công ty cho phép trước khi đọc CV thật.': 'The key is stored securely on the server and is never shown again. Candidate CVs will be sent to Google Gemini for reading; on the free tier, Google may use the data to improve its products. Please use a paid tier or obtain company approval before reading real CVs.',
+  'Lưu key': 'Save key', 'Xóa key': 'Remove key', 'Vui lòng dán API key.': 'Please paste the API key.', 'Đã lưu Gemini API key.': 'The Gemini API key has been saved.', 'Đã xóa Gemini API key.': 'The Gemini API key has been removed.',
+  'Chưa có Gemini API key. Quản trị dán key ở màn Tài khoản và hệ thống.': 'No Gemini API key has been set. The administrator can add it under Accounts & system.',
+  'API key không hợp lệ. Vui lòng dán đúng key lấy từ Google AI Studio.': 'Invalid API key. Please paste the key exactly as provided by Google AI Studio.',
+  'Chưa chọn tệp nào.': 'No file has been selected.', 'Mỗi lần đọc tối đa {n} tệp CV.': 'Up to {n} CV files can be read at a time.',
   'Người "Chưa đạt" và người trùng với hồ sơ đã có trên web mặc định không tích. Muốn thêm thì tích tay, web không tự loại ai.': 'Candidates marked "Not passed" and candidates matching a profile already in the system are unselected by default. Select them manually to add them; the system does not reject anyone automatically.',
   'Quản lý TA': 'TA Manager', 'Trưởng bộ phận kho': 'Warehouse Manager', 'Vị trí mong muốn ứng tuyển': 'Desired position', 'Bác sĩ công ty': 'Company doctor', 'HR Operations': 'HR Operations',
   'Chọn nhà máy': 'Select plant', 'Chờ': 'Pending', 'Dấu thời gian': 'Timestamp', 'Quản lý': 'Manager', 'Sàng lọc theo tiêu chí': 'Criteria screening',
@@ -7322,8 +7342,15 @@ function renderImport() {
       : '<div class="notice warning">Đang TẮT đọc form (dữ liệu thật). Bật ở màn Quản trị sau khi đã báo HRBP.</div>')
     : '';
   var tabs = '<div class="tabs" role="tablist"><button class="tab' + (S.importTab === 'form' ? ' active' : '') + '" role="tab" aria-selected="' + (S.importTab === 'form') + '" data-action="import-tab" data-tab="form" id="tabImportForm">Từ form ứng tuyển</button>' +
-    '<button class="tab' + (S.importTab === 'paste' ? ' active' : '') + '" role="tab" aria-selected="' + (S.importTab === 'paste') + '" data-action="import-tab" data-tab="paste" id="tabImportPaste">Dán bảng</button></div>';
-  var body = S.importTab === 'form'
+    '<button class="tab' + (S.importTab === 'paste' ? ' active' : '') + '" role="tab" aria-selected="' + (S.importTab === 'paste') + '" data-action="import-tab" data-tab="paste" id="tabImportPaste">Dán bảng</button>' +
+    '<button class="tab' + (S.importTab === 'file' ? ' active' : '') + '" role="tab" aria-selected="' + (S.importTab === 'file') + '" data-action="import-tab" data-tab="file" id="tabImportFile">Tải tệp lên (Excel, CV)</button></div>';
+  var fileBody = '<p class="muted">Chọn một hoặc nhiều tệp. Excel/CSV: dòng đầu là tiêu đề cột, web tự nhận cột. CV (PDF, Word .docx, ảnh): web gửi tới AI Gemini để đọc họ tên, ngày sinh, số điện thoại, học vấn, kinh nghiệm. Kết quả luôn hiện ở bước xem trước để bạn kiểm tra trước khi thêm.</p>' +
+      ((cfg || {}).HAS_GEMINI_KEY ? '<div class="notice warning">CV sẽ được gửi tới Google Gemini để đọc. Chỉ dùng khi công ty cho phép xử lý hồ sơ ứng viên bằng dịch vụ này.</div>'
+        : '<div class="notice warning">Chưa có Gemini API key: hiện chỉ đọc được tệp Excel/CSV. ' + (isAdmin() ? 'Dán key ở màn Tài khoản và hệ thống.' : 'Vui lòng nhờ Quản trị cài key.') + '</div>') +
+      '<div class="field"><label for="importFiles">Tệp ứng viên (.xlsx, .xls, .csv, .pdf, .docx, .jpg, .png; tối đa 8 MB mỗi tệp)</label><input id="importFiles" type="file" multiple accept=".xlsx,.xls,.csv,.pdf,.docx,.jpg,.jpeg,.png,.webp,.txt"></div>' +
+      '<div class="actions" style="margin-top:10px"><button class="btn primary" data-action="preview-files" id="btnPreviewFiles">Đọc tệp và xem trước</button></div>' +
+      (S.fileErrors && S.fileErrors.length ? '<div class="notice warning" id="fileErrors"><b>Một số tệp chưa đọc được:</b><br>' + S.fileErrors.map(esc).join('<br>') + '</div>' : '');
+  var body = S.importTab === 'file' ? fileBody : S.importTab === 'form'
     ? formNote + '<p class="muted">Web đọc các dòng mới của sheet câu trả lời (dòng đã nhập sẽ tự bỏ qua), chuẩn hóa và chấm theo tiêu chí.</p>' +
       '<div class="inline" style="gap:10px;flex-wrap:wrap;align-items:flex-end"><div class="field" style="max-width:220px"><label for="formFrom">Từ ngày (ngày nộp form)</label><input id="formFrom" inputmode="numeric" placeholder="01/11/2026" value="' + esc(S.formFrom == null ? '01/11/2026' : S.formFrom) + '"></div>' +
       '<button class="btn primary" data-action="read-form" id="btnReadForm">Đọc câu trả lời mới</button></div>'
@@ -7370,6 +7397,73 @@ function renderPreview() {
   });
   h += '<div class="actions" style="margin-top:12px"><button class="btn primary" data-action="import-commit" id="btnImportCommit"' + (selN ? '' : ' disabled') + '>Thêm ' + selN + ' ứng viên vào danh sách</button></div>';
   return h + '</div></div>';
+}
+
+// ---------------- Tải tệp lên: Excel/CSV đọc tại trình duyệt, CV gửi máy chủ (Gemini) ----------------
+var SHEET_EXT = /\.(xlsx|xls|csv)$/i;
+function readAs(file, how) {
+  return new Promise(function (res, rej) {
+    var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = function () { rej(new Error('Không đọc được tệp ' + file.name)); };
+    if (how === 'buffer') r.readAsArrayBuffer(file); else r.readAsDataURL(file);
+  });
+}
+function docxText(buf) {
+  if (!window.JSZip) return Promise.reject(new Error('Chưa tải được thư viện đọc Word. Kiểm tra mạng rồi thử lại.'));
+  return JSZip.loadAsync(buf).then(function (z) {
+    var f = z.file('word/document.xml'); if (!f) throw new Error('Tệp Word không hợp lệ.');
+    return f.async('string');
+  }).then(function (xml) {
+    return xml.replace(/<\/w:p>/g, '\n').replace(/<w:tab\/>/g, '\t').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  });
+}
+function mergePreviews(list) {
+  var out = { items: [], skipped: 0, mapping: [] };
+  list.forEach(function (p, i) {
+    (p.items || []).forEach(function (it) { it.key = 'f' + i + '-' + it.key; out.items.push(it); });
+    out.skipped += p.skipped || 0;
+    if (p.mapping) out.mapping = out.mapping.concat(p.mapping);
+  });
+  return out;
+}
+function previewFiles() {
+  var inp = $('importFiles'), files = inp && inp.files ? Array.prototype.slice.call(inp.files) : [];
+  if (!files.length) { toast('Vui lòng chọn ít nhất một tệp.'); return; }
+  var big = files.filter(function (f) { return f.size > 8 * 1024 * 1024; });
+  if (big.length) { toast('Tệp lớn hơn 8 MB: ' + big.map(function (f) { return f.name; }).join(', ')); return; }
+  var sheets = files.filter(function (f) { return SHEET_EXT.test(f.name); }), cvs = files.filter(function (f) { return !SHEET_EXT.test(f.name); });
+  if (sheets.length && !window.XLSX) { toast('Chưa tải được thư viện đọc Excel. Kiểm tra mạng rồi thử lại.'); return; }
+  if (cvs.length && !(S.data.config || {}).HAS_GEMINI_KEY) { toast('Chưa có Gemini API key nên chưa đọc được CV. Hiện chỉ đọc được tệp Excel/CSV.'); return; }
+  S.fileErrors = [];
+  var jobs = sheets.map(function (f) {
+    return readAs(f, 'buffer').then(function (buf) {
+      var wb = XLSX.read(buf, { type: 'array', cellDates: true, dateNF: 'dd/mm/yyyy' });
+      var ws = wb.Sheets[wb.SheetNames[0]];
+      var tsv = XLSX.utils.sheet_to_csv(ws, { FS: '\t', blankrows: false, dateNF: 'dd/mm/yyyy' });
+      // ô nhiều dòng: sheet_to_csv bọc trong ngoặc kép; gộp lại 1 dòng
+      tsv = tsv.replace(/"([^"]*)"/g, function (m, inner) { return inner.replace(/\s*\n\s*/g, '; '); });
+      return call('importPreviewPaste', { text: tsv });
+    }).catch(function (e) { S.fileErrors.push(f.name + ': ' + (e.message || e)); return null; });
+  });
+  if (cvs.length) {
+    var prep = cvs.map(function (f) {
+      if (/\.docx$/i.test(f.name)) return readAs(f, 'buffer').then(docxText).then(function (t) { return { name: f.name, text: t }; });
+      if (/\.txt$/i.test(f.name)) return f.text().then(function (t) { return { name: f.name, text: t }; });
+      return readAs(f, 'url').then(function (u) { return { name: f.name, mime: f.type || 'application/pdf', data: String(u).split(',')[1] }; });
+    });
+    jobs.push(Promise.all(prep).then(function (payload) {
+      var batches = []; for (var i = 0; i < payload.length; i += 5) batches.push(payload.slice(i, i + 5));
+      return batches.reduce(function (acc, b) {
+        return acc.then(function (arr) { return call('parseCv', { files: b }).then(function (r) { (r.errors || []).forEach(function (e) { S.fileErrors.push(e); }); arr.push(r); return arr; }); });
+      }, Promise.resolve([])).then(function (arr) { return mergePreviews(arr); });
+    }).catch(function (e) { S.fileErrors.push(e.message || String(e)); return null; }));
+  }
+  toast(cvs.length ? 'Đang đọc ' + files.length + ' tệp (CV đọc bằng AI, mỗi tệp khoảng 5-15 giây)...' : 'Đang đọc ' + files.length + ' tệp...');
+  Promise.all(jobs).then(function (res) {
+    var merged = mergePreviews(res.filter(Boolean));
+    render();
+    if (merged.items.length || merged.skipped) setPreview(merged);
+    else toast('Không đọc được ứng viên nào từ các tệp đã chọn.');
+  });
 }
 
 function setPreview(p) {
@@ -7755,6 +7849,11 @@ function renderAdmin() {
       '<div class="kv"><label for="cfgHours">Giữ đăng nhập (giờ)</label><input id="cfgHours" inputmode="numeric" value="' + esc(cfg.PHIEN_GIO) + '"></div>' +
       '<div class="notice warning">BẬT nghĩa là dữ liệu ứng viên thật đi vào web. Báo HRBP trước khi bật.</div>' +
       '<button class="btn primary" data-action="config-save">Lưu cấu hình</button></div></div>' +
+    '<div class="panel"><div class="panel-head"><h2 style="margin:0">AI đọc CV (Gemini)</h2>' + (cfg.HAS_GEMINI_KEY ? '<span class="tag green">Đã có key</span>' : '<span class="tag gray">Chưa có key</span>') + '</div><div class="panel-body">' +
+      '<div class="kv"><label for="cfgGeminiKey">Gemini API key</label><input id="cfgGeminiKey" type="password" autocomplete="off" placeholder="' + (cfg.HAS_GEMINI_KEY ? 'Đã lưu. Dán key mới để thay.' : 'Dán API key lấy từ Google AI Studio') + '"></div>' +
+      '<div class="kv"><label for="cfgGeminiModel">Mô hình</label><input id="cfgGeminiModel" value="' + esc(cfg.GEMINI_MODEL || '') + '"></div>' +
+      '<div class="notice warning">Key được cất kín trên máy chủ và không hiện lại trên web. CV ứng viên sẽ được gửi tới Google Gemini để đọc: với gói miễn phí, Google có thể dùng dữ liệu để cải thiện sản phẩm. Vui lòng dùng gói trả phí hoặc được công ty cho phép trước khi đọc CV thật.</div>' +
+      '<div class="actions"><button class="btn primary" data-action="gemini-save" id="btnGeminiSave">Lưu key</button>' + (cfg.HAS_GEMINI_KEY ? '<button class="btn" data-action="gemini-clear" id="btnGeminiClear">Xóa key</button>' : '') + '</div></div></div>' +
     '<div class="panel"><div class="panel-head"><h2 style="margin:0">Dữ liệu</h2></div><div class="panel-body actions">' +
       '<button class="btn primary" data-action="export-all" id="btnExportAll">Xuất toàn bộ dữ liệu (.xlsx)</button>' +
       '<button class="btn" data-action="rescreen-all">Chấm lại bước Sàng lọc</button></div></div>' +
@@ -7865,6 +7964,12 @@ var A = {
     }).catch(fail);
   },
   'sample-paste': function () { $('pasteBox').value = SAMPLE_PASTE.map(function (r) { return r.join('\t'); }).join('\n'); },
+  'preview-files': function () { previewFiles(); },
+  'gemini-save': function () {
+    var k = $('cfgGeminiKey').value.trim(); if (!k) { toast('Vui lòng dán API key.'); return; }
+    call('saveGeminiKey', { key: k }).then(function (cfg) { S.data.config = cfg; $('cfgGeminiKey').value = ''; toast('Đã lưu Gemini API key.'); render(); }).catch(fail);
+  },
+  'gemini-clear': function () { call('saveGeminiKey', { clear: true }).then(function (cfg) { S.data.config = cfg; toast('Đã xóa Gemini API key.'); render(); }).catch(fail); },
   'preview-paste': function () { call('importPreviewPaste', { text: $('pasteBox').value }).then(setPreview).catch(fail); },
   'preview-one': function (el) { var k = el.getAttribute('data-key'); if (el.checked) S.previewSel[k] = true; else delete S.previewSel[k]; $('previewBox').innerHTML = renderPreview(); },
   'preview-all': function (el) {
@@ -7958,7 +8063,7 @@ var A = {
       .then(function (users) { S.data.users = users; toast('Đã thêm tài khoản.'); render(); }).catch(fail);
   },
   'config-save': function () {
-    call('saveConfig', { FORM_SHEET_ID: $('cfgSheet').value, FORM_SHEET_TAB: $('cfgTab').value, DOC_FORM: $('cfgDoc').value, PHIEN_GIO: $('cfgHours').value })
+    call('saveConfig', { FORM_SHEET_ID: $('cfgSheet').value, FORM_SHEET_TAB: $('cfgTab').value, DOC_FORM: $('cfgDoc').value, PHIEN_GIO: $('cfgHours').value, GEMINI_MODEL: $('cfgGeminiModel') ? $('cfgGeminiModel').value : '' })
       .then(function (cfg) { S.data.config = cfg; toast('Đã lưu cấu hình.'); render(); }).catch(fail);
   },
   'seed-fake': function () { call('seedFake').then(loadAll).then(function () { S.edit = {}; toast('Đã nạp dữ liệu giả.'); go('candidates'); }).catch(fail); },
