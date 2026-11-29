@@ -6435,6 +6435,7 @@ var HT_DICT = {
   'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.': 'Unable to reach the server. Please check your connection and try again.', 'Thiếu địa chỉ máy chủ.': 'The server address is missing.',
   'Lỗi không xác định': 'Unknown error',
   '"Chỉ biểu mẫu" dùng được Danh sách, Hồ sơ, Nhập, Soạn mail, Kiểm tra giấy tờ, Mẫu mail, Tiêu chí và danh bạ; không vào được Tài khoản và hệ thống. "Xem báo cáo" chỉ xem Trang chủ, Báo cáo tuần, Ứng viên, Hồ sơ. Người được thêm mới hoặc được đặt lại mật khẩu sẽ phải tự đặt mật khẩu mới và tên hiển thị khi đăng nhập.': '"Forms only" accounts can use Candidates, Profiles, Import, Email builder, Document check, Email templates and Criteria & contacts, but not Accounts & system. "Report viewer" accounts can only view Home, Weekly report, Candidates and Profiles. New accounts, and accounts whose password has been reset, must set a new password and display name at their next sign-in.',
+  'Trùng họ tên + năm sinh': 'Duplicate name and year of birth', 'Không trùng họ tên + năm sinh': 'No duplicate name and year of birth',
   'Quản lý TA': 'TA Manager', 'Trưởng bộ phận kho': 'Warehouse Manager', 'Vị trí mong muốn ứng tuyển': 'Desired position', 'Bác sĩ công ty': 'Company doctor', 'HR Operations': 'HR Operations',
   'Chọn nhà máy': 'Select plant', 'Chờ': 'Pending', 'Dấu thời gian': 'Timestamp', 'Quản lý': 'Manager', 'Sàng lọc theo tiêu chí': 'Criteria screening',
   'Sửa cấu hình': 'Settings changed', 'Tạo tài khoản quản trị đầu tiên': 'First administrator account created', 'Tên, mã hoặc số điện thoại (không cần dấu)': 'Name, ID or phone number (accents optional)',
@@ -6493,7 +6494,9 @@ function lookup(s) {
 function tr(s) {
   if (lang !== 'en' || !s) return s;
   var lead = s.match(/^\s*/)[0], tail = s.match(/\s*$/)[0], core = s.trim();
-  if (!core || !VI_RE.test(core)) return s;
+  if (!core) return s;
+  // chữ không dấu (Xem theo, Kho...) vẫn dịch nếu có đúng trong từ điển
+  if (!VI_RE.test(core)) return Object.prototype.hasOwnProperty.call(HT_DICT, core) && HT_DICT[core] !== core ? lead + HT_DICT[core] + tail : s;
   var out = lookup(core);
   if (out == null) {
     for (var p = 0; p < HT_PATTERNS.length; p++) { var m = core.match(HT_PATTERNS[p][0]); if (m) { out = HT_PATTERNS[p][1](m); break; } }
@@ -7319,7 +7322,7 @@ function renderImport() {
       '<button class="btn primary" data-action="read-form" id="btnReadForm">Đọc câu trả lời mới</button>'
     : '<div class="field"><label for="pasteBox">Dán bảng từ Google Sheet/Excel (dòng đầu là tiêu đề cột)</label><textarea id="pasteBox" style="min-height:150px" placeholder="Họ tên&#9;Số điện thoại&#9;Ngày sinh&#9;Giới tính&#9;Chiều cao&#9;Bằng cấp&#9;Vị trí"></textarea></div>' +
       '<div class="actions" style="margin-top:10px"><button class="btn primary" data-action="preview-paste" id="btnPreviewPaste">Xem trước</button><button class="btn" data-action="sample-paste">Dùng dữ liệu mẫu</button></div>';
-  return head('Nhập và sàng lọc', 'Đưa ứng viên vào danh sách và chấm theo tiêu chí. Web không tự loại ai, bạn quyết định.') +
+  return head('Nhập ứng viên', 'Đưa ứng viên vào danh sách và chấm theo tiêu chí. Web không tự loại ai, bạn quyết định.') +
     '<div class="panel"><div class="panel-body">' + tabs + body + '</div></div>' +
     '<div id="previewBox">' + renderPreview() + '</div>';
 }
