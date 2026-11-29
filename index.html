@@ -6459,6 +6459,7 @@ var HT_DICT = {
   'Key được cất kín trên máy chủ và không hiện lại trên web. CV ứng viên sẽ được gửi tới Google Gemini để đọc: với gói miễn phí, Google có thể dùng dữ liệu để cải thiện sản phẩm. Vui lòng dùng gói trả phí hoặc được công ty cho phép trước khi đọc CV thật.': 'The key is stored securely on the server and is never shown again. Candidate CVs will be sent to Google Gemini for reading; on the free tier, Google may use the data to improve its products. Please use a paid tier or obtain company approval before reading real CVs.',
   'Mô hình (chính trước, dự phòng sau; cách nhau dấu phẩy)': 'Models (primary first, then backups; separated by commas)',
   'Mô hình key này dùng được:': 'Models available to this key:', 'Xem mô hình dùng được': 'Show available models', 'Lưu mô hình': 'Save models', '(không có)': '(none)',
+  'Đã lưu cấu hình và Gemini API key.': 'The settings and the Gemini API key have been saved.',
   'Lưu key': 'Save key', 'Xóa key': 'Remove key', 'Vui lòng dán API key.': 'Please paste the API key.', 'Đã lưu Gemini API key.': 'The Gemini API key has been saved.', 'Đã xóa Gemini API key.': 'The Gemini API key has been removed.',
   'Chưa có Gemini API key. Quản trị dán key ở màn Tài khoản và hệ thống.': 'No Gemini API key has been set. The administrator can add it under Accounts & system.',
   'API key không hợp lệ. Vui lòng dán đúng key lấy từ Google AI Studio.': 'Invalid API key. Please paste the key exactly as provided by Google AI Studio.',
@@ -8068,7 +8069,12 @@ var A = {
   },
   'config-save': function () {
     call('saveConfig', { FORM_SHEET_ID: $('cfgSheet').value, FORM_SHEET_TAB: $('cfgTab').value, DOC_FORM: $('cfgDoc').value, PHIEN_GIO: $('cfgHours').value, GEMINI_MODEL: $('cfgGeminiModel') ? $('cfgGeminiModel').value : '' })
-      .then(function (cfg) { S.data.config = cfg; toast('Đã lưu cấu hình.'); render(); }).catch(fail);
+      .then(function (cfg) {
+        // Có dán key ở khối Gemini thì lưu luôn key (tránh bấm nhầm nút)
+        var k = $('cfgGeminiKey') ? $('cfgGeminiKey').value.trim() : '';
+        return k ? call('saveGeminiKey', { key: k }).then(function (c2) { S.data.config = c2; toast('Đã lưu cấu hình và Gemini API key.'); render(); })
+          : (S.data.config = cfg, toast('Đã lưu cấu hình.'), render());
+      }).catch(fail);
   },
   'seed-fake': function () { call('seedFake').then(loadAll).then(function () { S.edit = {}; toast('Đã nạp dữ liệu giả.'); go('candidates'); }).catch(fail); },
   'confirm': function (el) {
