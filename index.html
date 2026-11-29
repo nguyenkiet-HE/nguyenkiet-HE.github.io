@@ -4424,9 +4424,9 @@ var NAV = [
   { group: 'Công cụ', edit: true },
   { id: 'mail', label: 'Soạn mail', edit: true },
   { id: 'forms', label: 'Biểu mẫu', edit: true },
-  { group: 'Cấu hình', admin: true },
-  { id: 'rules', label: 'Luật mail', admin: true },
-  { id: 'catalog', label: 'Danh mục', admin: true },
+  { group: 'Cấu hình', edit: true },
+  { id: 'rules', label: 'Luật mail', edit: true },
+  { id: 'catalog', label: 'Danh mục', edit: true },
   { id: 'admin', label: 'Quản trị', admin: true }
 ];
 
@@ -4525,6 +4525,7 @@ function call(action, payload) {
     busy(false);
     if (!r || !r.ok) {
       if (r && r.auth === false) { storeToken(''); setTimeout(function () { renderLogin(r.error); }, 0); }
+      if (r && r.mustChange) { setTimeout(function () { call('me').then(function (u) { S.user = u; renderFirstLogin(); }).catch(function () { }); }, 0); }
       throw new Error((r && r.error) || 'Lỗi không xác định');
     }
     return r.data;
@@ -4571,7 +4572,11 @@ function boot() {
     S.version = info.version;
     if (info.needSetup) { renderSetup(info); return; }
     if (!S.token) { renderLogin(); return; }
-    loadAll().then(showApp).catch(function () { storeToken(''); renderLogin(); });
+    call('me').then(function (u) {
+      S.user = u;
+      if (u.doiMatKhau) { renderFirstLogin(); return; }
+      return loadAll().then(showApp);
+    }).catch(function () { storeToken(''); renderLogin(); });
   }).catch(function (e) { $('loginSub').textContent = 'Không tải được trang: ' + e.message; });
 }
 
@@ -4598,6 +4603,23 @@ function renderLogin(msg) {
     '<div class="field"><label for="loginPassword">Mật khẩu</label><input id="loginPassword" type="password" autocomplete="current-password"></div>' +
     '<div class="login-error" id="loginError">' + esc(msg || '') + '</div>' +
     '<button class="btn primary" style="width:100%" id="loginBtn" type="submit" data-action="login">Đăng nhập</button>' +
+    '</form>';
+}
+
+// Lần đầu đăng nhập (hoặc sau khi quản trị đặt lại mật khẩu): bắt buộc đặt tên hiển thị + mật khẩu mới
+function renderFirstLogin(msg) {
+  $('app').classList.add('hidden'); $('loginScreen').classList.remove('hidden');
+  $('loginBox').innerHTML =
+    '<div class="login-brand">Chào mừng</div>' +
+    '<div class="login-sub">Lần đầu đăng nhập: chọn tên hiển thị và đặt mật khẩu của riêng bạn để tiếp tục.</div>' +
+    '<form id="firstLoginForm" autocomplete="on" onsubmit="return false">' +
+    '<input type="email" autocomplete="username" value="' + esc(S.user ? S.user.email : '') + '" hidden readonly>' +
+    '<div class="field"><label for="fiTen">Tên hiển thị</label><input id="fiTen" type="text" maxlength="60" value="' + esc(S.user ? S.user.ten : '') + '" placeholder="Ví dụ: Chị Phượng"></div>' +
+    '<div class="field"><label for="fiPw">Mật khẩu mới (ít nhất 8 ký tự)</label><input id="fiPw" type="password" autocomplete="new-password"></div>' +
+    '<div class="field"><label for="fiPw2">Nhập lại mật khẩu mới</label><input id="fiPw2" type="password" autocomplete="new-password"></div>' +
+    '<div class="login-error" id="loginError">' + esc(msg || '') + '</div>' +
+    '<button class="btn primary" style="width:100%" id="firstLoginBtn" type="submit">Lưu và vào web</button>' +
+    '<button class="btn" style="width:100%;margin-top:8px" type="button" data-action="logout" id="firstLoginOut">Đăng xuất</button>' +
     '</form>';
 }
 
@@ -5350,7 +5372,7 @@ function renderAdmin() {
     return '<tr><td data-label="Email">' + esc(u.email) + (me ? ' <span class="tag gray">Bạn</span>' : '') + '</td><td data-label="Tên">' + esc(u.ten) + '</td>' +
       '<td data-label="Quyền"><select data-user="' + i + '" data-uk="quyen"' + (me ? ' disabled' : '') + '>' + options(L.roles, u.quyen) + '</select></td>' +
       '<td data-label="Nhà máy"><select data-user="' + i + '" data-uk="nhaMay">' + options(L.factories, u.nhaMay) + '</select></td>' +
-      '<td data-label="Trạng thái"><select data-user="' + i + '" data-uk="trangThai"' + (me ? ' disabled' : '') + '>' + options(['Hoạt động', 'Khóa'], u.trangThai) + '</select>' + (u.khoaTam ? ' <span class="tag amber">Khóa tạm</span>' : '') + '</td>' +
+      '<td data-label="Trạng thái"><select data-user="' + i + '" data-uk="trangThai"' + (me ? ' disabled' : '') + '>' + options(['Hoạt động', 'Khóa'], u.trangThai) + '</select>' + (u.khoaTam ? ' <span class="tag amber">Khóa tạm</span>' : '') + (u.doiMatKhau ? ' <span class="tag gray">Chờ đổi mật khẩu</span>' : '') + '</td>' +
       '<td data-label=""><div class="actions"><button class="btn small" data-action="user-save" data-i="' + i + '">Lưu</button>' +
       (u.khoaTam ? '<button class="btn small" data-action="user-unlock" data-i="' + i + '">Mở khóa</button>' : '') +
       '<button class="btn small" data-action="user-reset-open" data-i="' + i + '">Đặt lại mật khẩu</button></div>' +
@@ -5369,7 +5391,7 @@ function renderAdmin() {
       '<div class="field"><label for="nuQuyen">Quyền</label><select id="nuQuyen">' + options(L.roles, 'Chỉ biểu mẫu') + '</select></div>' +
       '<div class="field"><label for="nuNhaMay">Nhà máy mặc định</label><select id="nuNhaMay">' + options(L.factories, 'PGTR') + '</select></div>' +
       '<div class="field"><label>&nbsp;</label><button class="btn primary" data-action="user-add">Thêm tài khoản</button></div></div>' +
-      '<div class="mini" style="margin-top:8px">"Chỉ biểu mẫu" dùng được Danh sách, Hồ sơ, Nhập, Soạn mail, Biểu mẫu; không vào được Luật mail, Danh mục, Quản trị.</div></div></div>' +
+      '<div class="mini" style="margin-top:8px">"Chỉ biểu mẫu" dùng được Danh sách, Hồ sơ, Nhập, Soạn mail, Biểu mẫu, Luật mail, Danh mục; không vào được Quản trị. "Xem báo cáo" chỉ xem Dashboard, Danh sách, Hồ sơ. Người được thêm mới hoặc được đặt lại mật khẩu sẽ phải tự đặt mật khẩu mới và tên hiển thị khi đăng nhập.</div></div></div>' +
     '<div class="panel"><div class="panel-head"><h2 style="margin:0">Đọc form ứng tuyển</h2></div><div class="panel-body">' +
       '<div class="kv"><label for="cfgSheet">Link sheet câu trả lời</label><input id="cfgSheet" value="' + esc(cfg.FORM_SHEET_ID) + '" placeholder="Dán link Google Sheet câu trả lời"></div>' +
       '<div class="kv"><label for="cfgTab">Tên tab (để trống = tab đầu)</label><input id="cfgTab" value="' + esc(cfg.FORM_SHEET_TAB) + '"></div>' +
@@ -5421,6 +5443,15 @@ var A = {
     renderLogin('Đã đăng xuất.');
   },
   'open-password': function () { go('password'); },
+  'first-login': function () {
+    var btn = $('firstLoginBtn');
+    if ($('fiPw').value !== $('fiPw2').value) { $('loginError').textContent = 'Hai mật khẩu không khớp.'; return; }
+    btn.disabled = true;
+    call('firstLogin', { ten: $('fiTen').value, newPassword: $('fiPw').value }).then(function (u) {
+      S.user = u;
+      return loadAll().then(function () { S.screen = isViewer() ? 'dashboard' : 'candidates'; showApp(); toast('Đã lưu. Chào mừng ' + (u.ten || '') + '!'); });
+    }).catch(function (e) { $('loginError').textContent = e.message; btn.disabled = false; });
+  },
   'password-save': function () {
     if ($('pwNew').value !== $('pwNew2').value) { toast('Hai mật khẩu mới không khớp.'); return; }
     call('changeMyPassword', { oldPassword: $('pwOld').value, newPassword: $('pwNew').value }).then(function () { toast('Đã đổi mật khẩu.'); go('candidates'); }).catch(fail);
@@ -5583,6 +5614,7 @@ var A = {
 
 function afterLogin(r) {
   storeToken(r.token);
+  if (r.user && r.user.doiMatKhau) { S.user = r.user; renderFirstLogin(); return Promise.resolve(); }
   return loadAll().then(function () { S.screen = isViewer() ? 'dashboard' : 'candidates'; showApp(); });
 }
 
@@ -5594,7 +5626,10 @@ document.addEventListener('click', function (e) {
   if (el.tagName === 'INPUT' && (el.type === 'checkbox' || el.type === 'radio')) { fn(el, e); return; }
   fn(el, e);
 });
-document.addEventListener('submit', function (e) { if (e.target && e.target.id === 'loginForm') { e.preventDefault(); A.login(); } });
+document.addEventListener('submit', function (e) {
+  if (e.target && e.target.id === 'loginForm') { e.preventDefault(); A.login(); }
+  if (e.target && e.target.id === 'firstLoginForm') { e.preventDefault(); A['first-login'](); }
+});
 window.addEventListener('beforeunload', function (e) {
   if (S.screen === 'profile' && dirtyCount() > 0) { e.preventDefault(); e.returnValue = ''; }
 });
