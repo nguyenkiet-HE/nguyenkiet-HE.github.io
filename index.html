@@ -3883,8 +3883,7 @@ function renderSetup(info) {
     '<div class="field"><label for="setupPw">Mật khẩu (ít nhất 8 ký tự)</label><input id="setupPw" type="password" autocomplete="new-password"></div>' +
     '<div class="field"><label for="setupPw2">Nhập lại mật khẩu</label><input id="setupPw2" type="password" autocomplete="new-password"></div>' +
     '<div class="login-error" id="loginError"></div>' +
-    '<button class="btn primary" style="width:100%" id="setupBtn" data-action="setup-admin">Tạo tài khoản</button>' +
-    '<div class="login-foot">Phiên bản ' + esc(S.version) + '</div>';
+    '<button class="btn primary" style="width:100%" id="setupBtn" data-action="setup-admin">Tạo tài khoản</button>';
 }
 
 function renderLogin(msg) {
@@ -3897,8 +3896,7 @@ function renderLogin(msg) {
     '<div class="field"><label for="loginPassword">Mật khẩu</label><input id="loginPassword" type="password" autocomplete="current-password"></div>' +
     '<div class="login-error" id="loginError">' + esc(msg || '') + '</div>' +
     '<button class="btn primary" style="width:100%" id="loginBtn" type="submit" data-action="login">Đăng nhập</button>' +
-    '</form>' +
-    '<div class="login-foot">Sai mật khẩu 5 lần sẽ bị khóa tạm 15 phút. Phiên bản ' + esc(S.version) + '</div>';
+    '</form>';
 }
 
 function loadAll() {
