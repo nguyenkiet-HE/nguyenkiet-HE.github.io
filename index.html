@@ -6167,6 +6167,7 @@ table, .stat-value, .dash-bar-num, .dash-table td { font-variant-numeric: tabula
 <body>
 <div id="loginScreen" class="login-screen">
   <div class="login-hero" aria-hidden="true"><div class="login-hero-text"><b>Hiring Tools</b><span>Hitachi Energy</span></div></div>
+  <div class="lang-slot login-lang" style="position:absolute;top:16px;right:16px;z-index:5"></div>
   <div class="login-box" id="loginBox">
     <div class="login-brand">Hiring Tools</div>
     <div class="login-sub" id="loginSub">Đang tải...</div>
@@ -6194,6 +6195,7 @@ table, .stat-value, .dash-bar-num, .dash-table td { font-variant-numeric: tabula
       <div class="top-right">
         <span class="busy hidden" id="busy" role="status" aria-live="polite">Đang xử lý...</span>
         <span id="factoryLabel"></span>
+        <span class="lang-slot"></span>
         <button class="btn small mobile-only" data-action="open-password">Đổi mật khẩu</button>
         <button class="btn small mobile-only" data-action="logout">Đăng xuất</button>
       </div>
@@ -6203,6 +6205,344 @@ table, .stat-value, .dash-bar-num, .dash-table td { font-variant-numeric: tabula
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+/* Song ngữ Anh/Việt (v10). Mã nguồn giao diện viết tiếng Việt; khi chọn EN, chữ hiển thị được dịch qua từ điển dưới đây.
+   - Dữ liệu (tên ứng viên, vị trí, nội dung mail gửi đi) KHÔNG dịch. Vùng nào không dịch thì gắn data-no-i18n.
+   - Chuỗi có số: viết {n}, số thật được điền lại theo thứ tự.
+   - Thêm chữ mới vào giao diện thì thêm bản dịch vào HT_DICT (từ ngữ trang trọng, lịch sự). */
+(function () {
+'use strict';
+var HT_DICT = {
+  // ---- khung, menu
+  'Hiring Tools': 'Hiring Tools', 'Tổng quan': 'Overview', 'Trang chủ': 'Home', 'Báo cáo tuần': 'Weekly report',
+  'Tuyển dụng': 'Recruitment', 'Ứng viên': 'Candidates', 'Hồ sơ ứng viên': 'Candidate profile', 'Nhập ứng viên': 'Import candidates',
+  'Công cụ': 'Tools', 'Soạn mail': 'Email builder', 'Kiểm tra giấy tờ': 'Document check', 'Thiết lập': 'Settings',
+  'Mẫu mail': 'Email templates', 'Tiêu chí và danh bạ': 'Criteria & contacts', 'Tài khoản và hệ thống': 'Accounts & system',
+  'Về Trang chủ': 'Back to Home', 'Đổi mật khẩu': 'Change password', 'Đăng xuất': 'Sign out', 'Đang tải...': 'Loading...',
+  'Đang xử lý...': 'Processing...', 'Nhà máy mặc định': 'Default plant',
+  // ---- quyền
+  'Quản trị': 'Administrator', 'Chỉ biểu mẫu': 'Forms only', 'Xem báo cáo': 'Report viewer',
+  // ---- đăng nhập
+  'Đăng nhập': 'Sign in', 'Đăng nhập bằng email công ty và mật khẩu được cấp.': 'Please sign in with your company email and the password provided to you.',
+  'Email công ty': 'Company email', 'Mật khẩu': 'Password', 'Đã đăng xuất.': 'You have been signed out.',
+  'Tạo tài khoản quản trị': 'Create administrator account', 'Tạo tài khoản': 'Create account',
+  'Tên hiển thị': 'Display name', 'Mật khẩu (ít nhất {n} ký tự)': 'Password (at least {n} characters)', 'Nhập lại mật khẩu': 'Confirm password',
+  'Chào mừng bạn': 'Welcome', 'Đây là lần đăng nhập đầu tiên. Vui lòng đặt tên hiển thị và mật khẩu riêng để tiếp tục.': 'This is your first sign-in. Please set your display name and a personal password to continue.',
+  'Mật khẩu mới (ít nhất {n} ký tự)': 'New password (at least {n} characters)', 'Nhập lại mật khẩu mới': 'Confirm new password',
+  'Lưu và vào web': 'Save and continue', 'Ví dụ: Anh Kiệt': 'e.g. Kiet Nguyen', 'Ví dụ: Chị Phượng': 'e.g. Phuong Tran',
+  'Mật khẩu hiện tại': 'Current password', 'Mật khẩu mới (≥ {n} ký tự)': 'New password (at least {n} characters)',
+  'Hai mật khẩu không khớp.': 'The two passwords do not match.', 'Hai mật khẩu mới không khớp.': 'The two new passwords do not match.',
+  'Đã đổi mật khẩu.': 'Your password has been changed.',
+  // ---- trang chủ
+  'Tổng quan tuyển dụng tuần này': 'Recruitment overview this week', 'Tìm ứng viên': 'Search candidates',
+  'Tìm ứng viên theo họ tên, số điện thoại hoặc mã': 'Search candidates by name, phone number or ID', 'Bộ lọc': 'Filters',
+  'Tính cả dữ liệu thử': 'Include test data', 'Thao tác thường dùng': 'Frequent tasks', 'Thư mời phỏng vấn': 'Interview invitation',
+  'Đề nghị HRBP duyệt offer': 'Request HRBP offer approval', 'Đăng ký khám sức khỏe': 'Health check registration', 'Xuất báo cáo': 'Export report',
+  'Tỉ lệ đến phỏng vấn': 'Interview attendance rate', '{n}/{n} ứng viên có lịch phỏng vấn trong tuần': '{n} of {n} scheduled candidates attended this week',
+  'Ứng viên theo bước': 'Candidates by stage', 'Tổng số đang xử lý: {n}': 'In progress: {n}', 'Việc cần làm': 'Action items',
+  'Cập nhật {n}:{n}': 'Updated {n}:{n}', 'Hiện không có công việc cần xử lý.': 'There are no pending action items.',
+  'Ưu tiên cao': 'High priority', 'Cần xử lý': 'Action needed', 'Theo dõi': 'Follow-up',
+  '{n} ứng viên phỏng vấn trong {n} ngày tới': '{n} candidate(s) interviewing in the next {n} days',
+  'Vui lòng xác nhận thư mời phỏng vấn đã được gửi tới quản lý xưởng.': 'Please confirm that the interview invitation has been sent to the workshop manager.',
+  'Soạn thư mời': 'Prepare invitation',
+  '{n} ứng viên đã phỏng vấn nhưng chưa có kết quả': '{n} interviewed candidate(s) without a result',
+  'Vui lòng cập nhật kết quả phỏng vấn để báo cáo tuần được chính xác.': 'Please update the interview results so that the weekly report is accurate.',
+  'Xem danh sách': 'View list', '{n} ứng viên chờ HRBP phê duyệt offer': '{n} candidate(s) awaiting HRBP offer approval',
+  'Vui lòng gửi mail đề nghị HRBP xác nhận offer.': 'Please send a request to the HRBP to confirm the offer.', 'Soạn mail gửi HRBP': 'Prepare email to HRBP',
+  '{n} hồ sơ sàng lọc cần xem xét': '{n} screened profile(s) require review',
+  'Hồ sơ chênh lệch nhẹ so với tiêu chí, vui lòng xem xét trước khi mời phỏng vấn.': 'These profiles deviate slightly from the criteria. Please review them before inviting candidates to interview.',
+  'Xem hồ sơ': 'View profiles', '{n} ứng viên ở bước khám sức khỏe': '{n} candidate(s) at the health check stage',
+  'Vui lòng đăng ký lịch khám với bác sĩ công ty.': 'Please register the health check with the company doctor.', 'Soạn mail đăng ký khám': 'Prepare health check email',
+  '{n} ứng viên đang hoàn thiện hồ sơ bản cứng': '{n} candidate(s) completing hard-copy documents',
+  'Vui lòng kiểm tra giấy tờ còn thiếu trước ngày nhận việc.': 'Please check for missing documents before the start date.',
+  '{n} so với tuần trước': '{n} vs. last week', '+{n} so với tuần trước': '+{n} vs. last week',
+  'Xu hướng {n} tuần gần nhất': 'Trend over the last {n} weeks',
+  // ---- số liệu, báo cáo tuần
+  'Tình hình tuyển dụng theo tuần: phỏng vấn, trúng tuyển, onboard, từ chối.': 'Weekly recruitment status: interviews, hires, onboarding and declines.',
+  'Xuất báo cáo (.xlsx)': 'Export report (.xlsx)', 'Chọn tuần': 'Select week', 'Lọc nhà máy': 'Filter by plant', 'Lọc xưởng': 'Filter by workshop',
+  'Tất cả nhà máy': 'All plants', 'Tất cả xưởng': 'All workshops', 'Tuần {n}/{n} – {n}/{n}/{n}': 'Week {n}/{n} – {n}/{n}/{n}',
+  'Lịch phỏng vấn': 'Scheduled interviews', 'Ứng viên có lịch trong tuần': 'Candidates scheduled this week', 'Đến phỏng vấn': 'Attended interviews',
+  'Tỉ lệ đến {n}%': 'Attendance rate {n}%', 'Tỉ lệ đến –': 'Attendance rate –', 'Trúng tuyển': 'Hired', 'Tỉ lệ chọn {n}%': 'Selection rate {n}%', 'Tỉ lệ chọn –': 'Selection rate –',
+  'Onboard': 'Onboarded', 'Đi làm trong tuần': 'Started work this week', 'Không đến PV': 'Interview no-show', 'Từ chối offer': 'Offer declined',
+  'Hủy onboard': 'Onboarding cancelled', 'Ứng tuyển qua form': 'Applications via form', 'Hồ sơ mới trong tuần': 'New applications this week',
+  'Theo xưởng': 'By workshop', 'Xưởng': 'Workshop', 'Lịch PV': 'Interviews', 'Đến PV': 'Attended', 'Chưa có dữ liệu trong tuần.': 'No data for this week.',
+  'Không đến, từ chối, hủy onboard': 'No-shows, declines and cancellations', 'Họ tên': 'Full name', 'Trường hợp': 'Case', 'Ngày': 'Date',
+  'Không có trường hợp nào trong tuần.': 'No cases this week.', 'Đã tạo file báo cáo.': 'The report file has been created.', 'Đã tạo file Excel.': 'The Excel file has been created.',
+  'Tuần': 'Week', 'Tuần tính từ thứ Hai': 'Weeks start on Monday',
+  // ---- bước, kết quả, danh mục cố định
+  'Sàng lọc': 'Screening', 'Mời PV': 'Interview invited', 'Phỏng vấn': 'Interview', 'Đánh giá': 'Evaluation', 'HRBP duyệt offer': 'HRBP offer approval',
+  'Gửi offer': 'Offer sent', 'Khám sức khỏe': 'Health check', 'Hồ sơ bản cứng': 'Hard-copy documents', 'Dừng': 'Stopped',
+  'Đạt': 'Passed', 'Chưa đạt': 'Not passed', 'Cần xem': 'Review needed', 'Chưa chấm': 'Not screened', 'Không chấm': 'Not assessed', 'Không đạt': 'Failed', 'Không đến': 'No-show', 'Chờ kết quả': 'Awaiting result',
+  'Không đạt PV': 'Failed interview', 'Không đạt KSK': 'Failed health check', 'Nghỉ trước hạn': 'Left early', 'Khác': 'Other',
+  'THPT 12/12': 'High school (grade 12)', 'Trung cấp': 'Vocational secondary', 'Cao đẳng': 'College', 'Đại học': 'University',
+  'Kho': 'Warehouse', 'Chất lượng': 'Quality', 'Bất kỳ': 'Any', 'Có': 'Yes', 'Không': 'No', 'Nam': 'Male', 'Nữ': 'Female',
+  'Hoạt động': 'Active', 'Khóa': 'Locked', 'BẬT': 'ON', 'TẮT': 'OFF', 'Chưa gán': 'Unassigned', 'Chưa gán xưởng': 'No workshop assigned', 'Chưa có': 'None',
+  'Nhờ HRBP xác nhận offer': 'HRBP offer confirmation request',
+  // ---- danh sách ứng viên
+  'Theo dõi hồ sơ và bước tuyển dụng': 'Track candidate profiles and recruitment stages', 'Thêm ứng viên': 'Add candidate',
+  'Tìm theo họ tên, số điện thoại hoặc mã (không cần dấu)': 'Search by name, phone number or ID (accents optional)',
+  'Tất cả bước': 'All stages', 'Tất cả kết quả': 'All results', 'Tất cả ngày PV': 'All interview dates', 'Lọc bước': 'Filter by stage',
+  'Lọc kết quả sàng lọc': 'Filter by screening result', 'Lọc ngày phỏng vấn': 'Filter by interview date', 'Sắp tới': 'Upcoming',
+  'Chuyển sang bước...': 'Move to stage...', 'Chuyển bước': 'Move stage', 'Bỏ chọn': 'Clear selection', 'Chọn tất cả': 'Select all',
+  'Mã': 'ID', 'SĐT': 'Phone', 'Vị trí': 'Position', 'Ngày PV': 'Interview date', 'Bước': 'Stage', 'Kết quả PV': 'Interview result',
+  'Kết quả sàng lọc': 'Screening result', 'Sàng lọc đạt': 'Passed screening', 'Kết quả Đạt': 'Result: Passed', 'Đang phỏng vấn': 'Interviewing',
+  'Mời PV đến Đánh giá': 'Invited to evaluation', 'Offer đến hồ sơ': 'Offer to documents', 'Chờ onboard': 'Awaiting onboarding',
+  'Theo nhà máy đang lọc': 'For the selected plant', 'Đang hiện {n} ứng viên': 'Showing {n} candidate(s)',
+  'Đã chọn {n} ứng viên · đang hiện {n}': '{n} candidate(s) selected · showing {n}',
+  'Đã chọn {n} ứng viên ({n} đang bị bộ lọc ẩn) · đang hiện {n}': '{n} candidate(s) selected ({n} hidden by filters) · showing {n}',
+  'Tích chọn ứng viên trong bảng trước.': 'Please select candidates in the table first.', 'Chọn bước cần chuyển.': 'Please select the target stage.',
+  'Chọn ít nhất một ứng viên.': 'Please select at least one candidate.', 'Họ tên ứng viên': 'Candidate name', 'Thêm': 'Add',
+  'Nhập họ tên ứng viên.': 'Please enter the candidate name.', '{n} ứng viên': '{n} candidate(s)', '{n} người': '{n} people', '{n} hồ sơ': '{n} profiles',
+  // ---- hồ sơ
+  'Chọn một ứng viên': 'Select a candidate', 'Chọn ứng viên': 'Select candidate', 'Quay lại danh sách': 'Back to list', 'Lưu hồ sơ': 'Save profile',
+  'Bỏ thay đổi': 'Discard changes', '{n} thay đổi chưa lưu': '{n} unsaved change(s)', 'Đã lưu {n} trường.': '{n} field(s) saved.',
+  'Không có thay đổi.': 'There are no changes.', 'Đã bỏ các thay đổi chưa lưu.': 'Unsaved changes have been discarded.',
+  'Còn {n} thay đổi chưa lưu. Bấm Lưu, hoặc bấm lại để rời và bỏ thay đổi.': 'There are {n} unsaved change(s). Please save, or click again to leave and discard them.',
+  'Cá nhân': 'Personal details', 'Học vấn và kinh nghiệm': 'Education and experience', 'Phỏng vấn và offer': 'Interview and offer',
+  'Khám sức khỏe và onboard': 'Health check and onboarding', 'Ngày sinh': 'Date of birth', 'Năm sinh': 'Year of birth', 'Giới tính': 'Gender',
+  'Số điện thoại': 'Phone number', 'Email': 'Email', 'Nơi ở hiện tại': 'Current address', 'Quê quán': 'Hometown', 'Chiều cao (cm)': 'Height (cm)',
+  'Cân nặng (kg)': 'Weight (kg)', 'Chiều cao, cân nặng (gốc)': 'Height and weight (original)', 'Bằng cấp': 'Education', 'Chuyên ngành - Trường': 'Major and school',
+  'Chứng chỉ': 'Certificates', 'Lịch sử làm việc': 'Work history', 'Nhà máy': 'Plant', 'Nhà máy ứng tuyển (form)': 'Plant applied for (form)',
+  'Quản lý trực tiếp': 'Line manager', 'Nguồn biết tin / người giới thiệu': 'Source / referrer', 'Lương hiện tại (triệu)': 'Current salary (million VND)',
+  'Lương kỳ vọng (triệu)': 'Expected salary (million VND)', 'Lương (gốc)': 'Salary (original)', 'Đã từng PV/làm tại công ty': 'Previously interviewed/worked at the company',
+  'Thời gian có thể PV': 'Interview availability', 'Ngày giờ PV': 'Interview date and time', 'Đánh giá PV': 'Interview assessment',
+  'Offer gross (triệu)': 'Gross offer (million VND)', 'Phụ cấp': 'Allowance', 'Ngày khám': 'Health check date', 'Nơi khám': 'Health check location',
+  'Kết quả khám': 'Health check result', 'Ngày onboard': 'Start date', 'Lý do dừng': 'Reason for stopping', 'Ngày dừng': 'Date stopped',
+  'Ghi chú': 'Notes', 'Nhắc nhở': 'Reminders', 'Hạn bước': 'Stage deadline', 'Bước hiện tại': 'Current stage', 'Bước muốn chuyển tới': 'Target stage',
+  'Nguồn tuyển (NIC/HE)': 'Recruitment source (NIC/HE)', 'Mã dòng form': 'Form row ID', 'Chấm theo tiêu chí': 'Screen against criteria',
+  'Bấm "Chấm theo tiêu chí" để xem chi tiết từng tiêu chí.': 'Click "Screen against criteria" to see the result for each criterion.',
+  'Kết quả kiểm tra': 'Check result', 'Lý do sàng lọc': 'Screening reasons', 'Cần kiểm tay': 'Manual check required', 'Lịch sử': 'History', 'Xem lịch sử': 'View history',
+  'Thời gian': 'Time', 'Người làm': 'User', 'Hành động': 'Action', 'Chi tiết': 'Details', 'Tuổi': 'Age', 'Chiều cao': 'Height', '{n} tuổi': '{n} years old',
+  'Chỉ có năm sinh, tuổi tính gần đúng': 'Only the year of birth is available; age is approximate', 'Chưa đặt ngưỡng': 'No threshold set',
+  'Tối thiểu THPT {n}/{n}': 'Minimum: high school (grade {n})', 'Nam ≥ {n} cm, nữ ≥ {n} cm': 'Male ≥ {n} cm, female ≥ {n} cm', '{n}–{n} tuổi': '{n}–{n} years old',
+  'Lệch {n} năm (trong biên)': 'Off by {n} year(s) (within margin)', 'Thiếu {n} cm': 'Short by {n} cm', 'Thiếu {n} cm (trong biên)': 'Short by {n} cm (within margin)',
+  'Thiếu {n}': '{n} missing', 'Trùng SĐT': 'Duplicate phone number', 'Không trùng': 'No duplicates', 'Kiểm tra lịch sử trước đây': 'Check previous history',
+  'Giới tính "Khác", cần kiểm tay': 'Gender is "Other"; manual check required', 'Không đọc được bằng cấp, cần kiểm tay': 'Education could not be read; manual check required',
+  'Có người giới thiệu: nếu là nhân viên công ty thì cần khai Relationship declaration': 'Referred candidate: if the referrer is an employee, a Relationship declaration is required',
+  'Ưu tiên': 'Preferred', 'Chuyên ngành kỹ thuật': 'Technical major', 'Tiêu chí': 'Criteria', 'Căn cứ': 'Basis', 'chưa ghi': 'not specified',
+  'Tiêu chí áp dụng': 'Applied criteria', 'Chưa ghi căn cứ': 'Basis not specified', 'Nguồn': 'Source', 'Giả': 'Test',
+  'Cập nhật lần cuối': 'Last updated', 'Phím tắt': 'Shortcut', 'Ctrl+S để lưu': 'Ctrl+S to save', 'Sửa hồ sơ': 'Profile edited',
+  'Đã lưu.': 'Saved.',
+  // ---- nhập ứng viên
+  'Nhập và sàng lọc': 'Import and screening', 'Đưa ứng viên vào danh sách và chấm theo tiêu chí. Web không tự loại ai, bạn quyết định.': 'Add candidates to the list and screen them against the criteria. The system does not reject anyone automatically; the decision remains yours.',
+  'Từ form ứng tuyển': 'From application form', 'Dán bảng': 'Paste table', 'Đọc câu trả lời mới': 'Read new responses',
+  'Web đọc các dòng mới của sheet câu trả lời (dòng đã nhập sẽ tự bỏ qua), chuẩn hóa và chấm theo tiêu chí.': 'The system reads new rows from the response sheet (rows already imported are skipped), standardises them and screens them against the criteria.',
+  'Đang TẮT đọc form (dữ liệu thật). Bật ở màn Quản trị sau khi đã báo HRBP.': 'Reading the form (live data) is currently OFF. It can be enabled under Accounts & system after informing the HRBP.',
+  'Đang BẬT đọc thẳng sheet câu trả lời form.': 'Reading directly from the form response sheet is ON.',
+  'Dán bảng từ Google Sheet/Excel (dòng đầu là tiêu đề cột)': 'Paste a table from Google Sheets/Excel (the first row must contain column headings)',
+  'Dùng dữ liệu mẫu': 'Use sample data', 'Xem trước': 'Preview', 'Ánh xạ cột ({n}/{n} cột nhận ra)': 'Column mapping ({n} of {n} columns recognised)',
+  'Cột nguồn': 'Source column', 'Trường hồ sơ': 'Profile field', 'Chọn tất cả ({n} đã chọn)': 'Select all ({n} selected)',
+  'Thêm {n} ứng viên': 'Add {n} candidate(s)', 'Thêm {n} ứng viên vào danh sách': 'Add {n} candidate(s) to the list', 'Đã thêm {n} ứng viên.': '{n} candidate(s) added.',
+  'Người "Chưa đạt" mặc định không tích. Muốn thêm thì tích tay, web không tự loại ai.': 'Candidates marked "Not passed" are unselected by default. Select them manually to add them; the system does not reject anyone automatically.',
+  'Đạt ({n})': 'Passed ({n})', 'Chưa đạt ({n})': 'Not passed ({n})', 'Cần xem ({n})': 'Review needed ({n})', '{n} lưu ý': '{n} note(s)',
+  '{n} hồ sơ · bỏ qua {n} dòng đã nhập': '{n} profile(s) · {n} previously imported row(s) skipped', 'Không có hồ sơ mới.': 'There are no new profiles.',
+  'Chỉ hiển thị 300 dòng mới nhất.': 'Only the 300 most recent rows are displayed.', 'Chưa dán dòng nào.': 'No rows have been pasted.',
+  'Cần dán cả dòng tiêu đề và ít nhất một dòng dữ liệu.': 'Please paste the heading row and at least one data row.',
+  'Không nhận ra cột nào. Dòng đầu phải là tiêu đề cột (Họ tên, Số điện thoại...).': 'No columns were recognised. The first row must contain column headings (Full name, Phone number...).',
+  // ---- soạn mail
+  'Web chỉ soạn để bạn copy sang Outlook, không tự gửi.': 'The system only prepares the email for you to copy into Outlook; it does not send anything.',
+  'Loại mail': 'Email type', 'Chọn ứng viên theo xưởng': 'Select candidates by workshop', 'Chọn cả xưởng': 'Select entire workshop',
+  'Hiện cả ứng viên ở bước khác': 'Show candidates at other stages', 'Tạo mail': 'Create email', 'Dùng {n} ứng viên đang chọn ở Danh sách': 'Use the {n} candidate(s) selected in the list',
+  '· Đã chọn {n}': '· {n} selected', '· {n} ứng viên': '· {n} candidate(s)', '{n} ứng viên, {n} liên hệ': '{n} candidate(s), {n} contact(s)',
+  'Tiêu đề': 'Subject', 'Copy tiêu đề': 'Copy subject', 'Copy nội dung': 'Copy body', 'Xem trước nội dung': 'Body preview',
+  'Ghi vào lịch sử ứng viên': 'Record in candidate history', 'Đã ghi lịch sử': 'Recorded', 'Đã copy nội dung': 'Body copied',
+  'Đã copy nội dung (có bảng). Gửi xong nhớ bấm "Ghi vào lịch sử ứng viên".': 'The body has been copied (including the table). After sending, please click "Record in candidate history".',
+  'Đã ghi vào lịch sử của {n} ứng viên.': 'Recorded in the history of {n} candidate(s).', 'Mail này đã ghi lịch sử rồi.': 'This email has already been recorded.',
+  'Đã xong {n}/{n} mail (đã copy nội dung và ghi lịch sử).': '{n} of {n} emails completed (body copied and recorded).',
+  'Danh sách ứng viên đã thay đổi sau khi tạo mail. Bấm "Tạo mail" lại để cập nhật.': 'The candidate selection has changed since the email was created. Please click "Create email" again to update it.',
+  'Chưa có người nhận (To). Điền ở Mẫu mail.': 'No recipient (To) has been set. Please add one under Email templates.',
+  'Đã xác nhận': 'Confirmed', 'ĐOÁN': 'UNVERIFIED', 'Chưa có địa chỉ': 'No address', 'Lời nhắc': 'Reminder',
+  'Phỏng vấn {n} ngày tới:': 'Interviews in the next {n} days:', 'Onboard {n} ngày tới:': 'Starting in the next {n} days:', 'Chờ HRBP duyệt offer:': 'Awaiting HRBP offer approval:',
+  'Chưa tải được thư viện xuất Excel. Kiểm tra mạng rồi thử lại.': 'The Excel export library could not be loaded. Please check your connection and try again.',
+  // ---- kiểm tra giấy tờ
+  'Kiểm tra hồ sơ còn thiếu trường nào trước khi điền biểu mẫu. Xuất file Word/Excel làm ở Giai đoạn {n}.': 'Check which fields are still missing before completing the forms. Word/Excel export will be available in phase {n}.',
+  'Mục đích': 'Purpose', 'Đủ thông tin': 'Complete', 'Biểu mẫu': 'Forms', 'Tạo yêu cầu nhân sự': 'Create HR request', 'Thông tin thí sinh gửi NIC': 'Candidate details for NIC',
+  'Gửi đối tác cung ứng': 'Send to staffing partner', 'Thông tin ứng viên sau phỏng vấn': 'Candidate details after interview', 'Bảng đăng ký khám sức khỏe': 'Health check registration sheet',
+  'Đăng ký khám': 'Health check registration', 'Đề xuất tuyển': 'Hiring proposal', 'Đánh giá phỏng vấn': 'Interview assessment', 'Ứng tuyển': 'Application',
+  'JR, Kết quả PV': 'JR, Interview result', 'JR, Cost center, Ngày onboard': 'JR, Cost center, Start date', 'Nơi khám, Cost center, Ngày khám, Ngày onboard': 'Health check location, Cost center, Health check date, Start date',
+  'Nút xuất file Word/Excel sẽ có ở giai đoạn sau. Hiện tại dùng bảng này để biết hồ sơ còn thiếu gì trước khi điền tay.': 'Word/Excel export will be added in a later phase. For now, please use this table to see what is missing before completing the forms manually.',
+  // ---- mẫu mail
+  'Mỗi nhà máy, loại mail và xưởng: gửi ai, Cc ai, nội dung. Dòng "Tất cả xưởng" dùng khi xưởng không có luật riêng.': 'For each plant, email type and workshop: recipients, Cc and content. The "All workshops" rule applies when a workshop has no specific rule.',
+  'Thêm luật': 'Add template', 'Luật {n}': 'Template {n}', 'Xóa luật': 'Delete template', 'Nhà máy:': 'Plant:',
+  'Tách mỗi xưởng một mail': 'One email per workshop', 'To (vai trò, tên, email; cách nhau dấu ;)': 'To (role, name or email; separated by ;)',
+  'Cột bảng': 'Table columns', 'Mở đầu': 'Opening', 'Lời kết': 'Closing', 'Chèn vào tiêu đề và nội dung:': 'Placeholders for subject and body:', 'Cột bảng:': 'Table columns:',
+  '"LM" = quản lý trực tiếp của ứng viên; tên vai trò (HRBP, Quản lý TA, Trưởng bộ phận kho) lấy từ Danh bạ; có thể ghi thẳng email.': '"LM" = the candidate\'s line manager; role names (HRBP, TA Manager, Warehouse Manager) are taken from Contacts; email addresses may also be entered directly.',
+  'Lưu luật mail PGHV': 'Save PGHV email templates', 'Lưu luật mail PGTR': 'Save PGTR email templates',
+  'Chép từ PGHV làm mẫu': 'Copy from PGHV as a starting point', 'Chép từ PGTR làm mẫu': 'Copy from PGTR as a starting point',
+  'PGTR chưa có dữ liệu ở mục này. Thêm dòng mới, hoặc': 'PGTR has no data in this section yet. Please add new rows, or',
+  'PGHV chưa có dữ liệu ở mục này. Thêm dòng mới, hoặc': 'PGHV has no data in this section yet. Please add new rows, or',
+  'rồi sửa lại và bấm Lưu.': 'then edit and click Save.',
+  'Đã chép {n} dòng từ PGHV. Sửa lại cho PGTR rồi bấm Lưu (chưa lưu thì chưa ghi).': '{n} row(s) copied from PGHV. Please adjust them for PGTR and click Save (nothing is stored until you save).',
+  'Đã chép {n} dòng từ PGTR. Sửa lại cho PGHV rồi bấm Lưu (chưa lưu thì chưa ghi).': '{n} row(s) copied from PGTR. Please adjust them for PGHV and click Save (nothing is stored until you save).',
+  // ---- tiêu chí và danh bạ
+  'Tiêu chí sàng lọc và danh bạ riêng từng nhà máy; vị trí dùng chung.': 'Screening criteria and contacts are kept per plant; positions are shared.',
+  'Tiêu chí sàng lọc': 'Screening criteria', 'Danh bạ': 'Contacts', 'Thêm dòng': 'Add row', 'Dán nhiều dòng từ Excel': 'Paste rows from Excel', 'Xóa': 'Delete',
+  'Lưu tiêu chí sàng lọc PGHV': 'Save PGHV screening criteria', 'Lưu tiêu chí sàng lọc PGTR': 'Save PGTR screening criteria',
+  'Lưu vị trí': 'Save positions', 'Lưu danh bạ PGHV': 'Save PGHV contacts', 'Lưu danh bạ PGTR': 'Save PGTR contacts',
+  'Chấm lại ứng viên đang ở bước Sàng lọc': 'Re-screen candidates at the Screening stage', 'Chấm lại bước Sàng lọc': 'Re-screen the Screening stage',
+  'Bằng cấp tối thiểu': 'Minimum education', 'Tuổi từ': 'Minimum age', 'Tuổi đến': 'Maximum age', 'Chiều cao tối thiểu nam (cm)': 'Minimum height, male (cm)',
+  'Chiều cao tối thiểu nữ (cm)': 'Minimum height, female (cm)', 'Biên cần xem - tuổi (năm)': 'Review margin - age (years)', 'Biên cần xem - chiều cao (cm)': 'Review margin - height (cm)',
+  'Căn cứ (JD/quy định)': 'Basis (JD/regulation)', 'Vị trí (đúng chữ trên form)': 'Position (exactly as on the form)', 'Tên gọi': 'Short name', 'Xưng hô (anh/chị)': 'Form of address (anh/chị)',
+  'Vai trò': 'Role', 'Đã xác nhận địa chỉ': 'Address confirmed',
+  'Ô tuổi để trống = chưa đặt ngưỡng (không chấm tuổi). Dòng của xưởng cụ thể được ưu tiên hơn dòng "Tất cả xưởng". Lệch trong biên = Cần xem, xa hơn = Chưa đạt, thiếu bằng cấp = Chưa đạt. Tuổi và chiều cao chỉ dùng khi có căn cứ JD/quy định: ghi vào cột Căn cứ.': 'An empty age field means no threshold (age is not assessed). A workshop-specific row takes precedence over the "All workshops" row. A deviation within the margin = Review needed; beyond it = Not passed; insufficient education = Not passed. Age and height may only be applied when supported by a JD or regulation, recorded in the Basis column.',
+  'Vị trí dùng chung cho cả hai nhà máy; cột Nhà máy cho biết vị trí thuộc đâu. Tên vị trí phải giống chữ trên form để web tự gán nhà máy, xưởng, quản lý. Ô trống = chưa gán.': 'Positions are shared by both plants; the Plant column indicates where each position belongs. Position names must match the form exactly so that plant, workshop and manager are assigned automatically. An empty field means not assigned.',
+  'Vai trò dùng trong Mẫu mail: HRBP, Quản lý TA, Trưởng bộ phận kho, LM. "Đã xác nhận địa chỉ" = Không thì mail hiện nhãn ĐOÁN.': 'Roles used in Email templates: HRBP, TA Manager, Warehouse Manager, LM. If "Address confirmed" is No, the email shows an UNVERIFIED label.',
+  'PGTR chưa có tiêu chí: ứng viên PGTR tạm chỉ được kiểm bằng cấp THPT {n}/{n}.': 'PGTR has no criteria yet: PGTR candidates are currently checked only for a high school diploma (grade {n}).',
+  'PGHV chưa có tiêu chí: ứng viên PGHV tạm chỉ được kiểm bằng cấp THPT {n}/{n}.': 'PGHV has no criteria yet: PGHV candidates are currently checked only for a high school diploma (grade {n}).',
+  'Thay toàn bộ bảng (không giữ dòng cũ)': 'Replace the entire table (existing rows are removed)', 'Thêm vào bảng': 'Add to table', 'Đóng': 'Close',
+  'Sau khi thêm, kiểm tra lại rồi bấm Lưu. Chưa lưu thì chưa ghi vào dữ liệu.': 'After adding, please review and click Save. Nothing is stored until you save.',
+  'Đã thêm {n} dòng vào bảng. Kiểm tra rồi bấm Lưu.': '{n} row(s) added to the table. Please review and click Save.',
+  'Đã lưu. Bấm "Chấm lại" để áp tiêu chí mới cho ứng viên đang ở bước Sàng lọc.': 'Saved. Click "Re-screen" to apply the new criteria to candidates at the Screening stage.',
+  // ---- tài khoản và hệ thống
+  'Tài khoản': 'Accounts', 'Tên': 'Name', 'Quyền': 'Permission', 'Trạng thái': 'Status', 'Lưu': 'Save', 'Mở khóa': 'Unlock', 'Đặt lại mật khẩu': 'Reset password',
+  'Lưu mật khẩu': 'Save password', 'Khóa tạm': 'Temporarily locked', 'Chờ đổi mật khẩu': 'Password change pending', 'Bạn': 'You', 'Thêm tài khoản': 'Add account',
+  'Mật khẩu tạm (≥ {n} ký tự)': 'Temporary password (at least {n} characters)', 'Đã thêm tài khoản.': 'The account has been added.', 'Đã lưu tài khoản.': 'The account has been saved.', 'Đã mở khóa.': 'The account has been unlocked.',
+  'Đọc form ứng tuyển': 'Application form import', 'Link sheet câu trả lời': 'Response sheet link', 'Dán link Google Sheet câu trả lời': 'Paste the Google Sheets response link',
+  'Tên tab (để trống = tab đầu)': 'Tab name (leave empty for the first tab)', 'Đọc thẳng sheet câu trả lời': 'Read the response sheet directly', 'Giữ đăng nhập (giờ)': 'Stay signed in (hours)',
+  'BẬT nghĩa là dữ liệu ứng viên thật đi vào web. Báo HRBP trước khi bật.': 'ON means that live candidate data enters the system. Please inform the HRBP before enabling it.',
+  'Lưu cấu hình': 'Save settings', 'Đã lưu cấu hình.': 'The settings have been saved.', 'Dữ liệu': 'Data', 'Xuất toàn bộ dữ liệu (.xlsx)': 'Export all data (.xlsx)',
+  'Dữ liệu thử': 'Test data', 'Chỉ dùng khi chạy thử, trước khi có dữ liệu thật': 'For testing only, before live data is available', 'Nạp dữ liệu giả': 'Load test data',
+  'Xóa dữ liệu giả': 'Delete test data', 'Bấm lần nữa để xác nhận': 'Click again to confirm', 'Đã nạp dữ liệu giả.': 'Test data has been loaded.', 'Đã xóa dữ liệu giả.': 'Test data has been deleted.',
+  'Nhật ký': 'Activity log', 'Xem {n} dòng gần nhất': 'View the latest {n} entries', '{n} dòng': '{n} rows',
+  // ---- lỗi từ máy chủ
+  'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.': 'Your session has expired. Please sign in again.', 'Vui lòng đặt mật khẩu mới trước khi dùng web.': 'Please set a new password before using the system.',
+  'Email hoặc mật khẩu không đúng.': 'The email or password is incorrect.', 'Email hoặc mật khẩu không đúng. Còn {n} lần thử.': 'The email or password is incorrect. {n} attempt(s) remaining.',
+  'Sai mật khẩu {n} lần. Tài khoản bị khóa tạm {n} phút.': 'Incorrect password entered {n} times. The account is locked for {n} minutes.',
+  'Sai mật khẩu quá nhiều lần. Thử lại sau {n} phút.': 'Too many incorrect attempts. Please try again in {n} minute(s).',
+  'Tài khoản đang bị khóa. Liên hệ quản trị.': 'This account is locked. Please contact the administrator.', 'Bạn không có quyền làm việc này.': 'You do not have permission to perform this action.',
+  'Tài khoản xem báo cáo chỉ được xem, không sửa dữ liệu.': 'Report viewer accounts can view data only and cannot make changes.', 'Mật khẩu hiện tại không đúng.': 'The current password is incorrect.',
+  'Mật khẩu cần ít nhất {n} ký tự.': 'The password must contain at least {n} characters.', 'Mật khẩu mới phải khác mật khẩu được cấp.': 'The new password must differ from the one provided to you.',
+  'Vui lòng nhập tên hiển thị.': 'Please enter a display name.', 'Tên hiển thị tối đa {n} ký tự.': 'The display name may contain at most {n} characters.',
+  'Email không hợp lệ.': 'The email address is invalid.', 'Email này đã có tài khoản.': 'An account already exists for this email.', 'Quyền không hợp lệ.': 'Invalid permission.',
+  'Không tìm thấy tài khoản.': 'The account could not be found.', 'Không tìm thấy ứng viên.': 'The candidate could not be found.', 'Không thể tự hạ quyền hoặc tự khóa tài khoản của mình.': 'You cannot lower the permission of, or lock, your own account.',
+  'Bước không hợp lệ.': 'Invalid stage.', 'Chưa chọn ứng viên nào.': 'No candidate has been selected.', 'Không sửa được bảng này.': 'This table cannot be edited.',
+  'Đã có tài khoản quản trị. Vui lòng đăng nhập.': 'An administrator account already exists. Please sign in.', 'Đã có dữ liệu giả rồi.': 'Test data has already been loaded.',
+  'Đã có dữ liệu thật, không nạp dữ liệu giả.': 'Live data already exists; test data will not be loaded.',
+  'Chưa có link sheet câu trả lời. Quản trị điền ở màn Quản trị.': 'No response sheet link has been set. The administrator can add it under Accounts & system.',
+  'Không mở được sheet câu trả lời. Kiểm tra link và quyền truy cập của tài khoản chạy web.': 'The response sheet could not be opened. Please check the link and the access rights of the account running the system.',
+  'Đang TẮT đọc form. Quản trị bật ở màn Quản trị (nhớ báo HRBP trước khi dùng dữ liệu thật).': 'Form reading is OFF. The administrator can enable it under Accounts & system (please inform the HRBP before using live data).',
+  'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.': 'Unable to reach the server. Please check your connection and try again.', 'Thiếu địa chỉ máy chủ.': 'The server address is missing.',
+  'Lỗi không xác định': 'Unknown error',
+  '"Chỉ biểu mẫu" dùng được Danh sách, Hồ sơ, Nhập, Soạn mail, Kiểm tra giấy tờ, Mẫu mail, Tiêu chí và danh bạ; không vào được Tài khoản và hệ thống. "Xem báo cáo" chỉ xem Trang chủ, Báo cáo tuần, Ứng viên, Hồ sơ. Người được thêm mới hoặc được đặt lại mật khẩu sẽ phải tự đặt mật khẩu mới và tên hiển thị khi đăng nhập.': '"Forms only" accounts can use Candidates, Profiles, Import, Email builder, Document check, Email templates and Criteria & contacts, but not Accounts & system. "Report viewer" accounts can only view Home, Weekly report, Candidates and Profiles. New accounts, and accounts whose password has been reset, must set a new password and display name at their next sign-in.',
+  'Quản lý TA': 'TA Manager', 'Trưởng bộ phận kho': 'Warehouse Manager', 'Vị trí mong muốn ứng tuyển': 'Desired position', 'Bác sĩ công ty': 'Company doctor', 'HR Operations': 'HR Operations',
+  'Chọn nhà máy': 'Select plant', 'Chờ': 'Pending', 'Dấu thời gian': 'Timestamp', 'Quản lý': 'Manager', 'Sàng lọc theo tiêu chí': 'Criteria screening',
+  'Sửa cấu hình': 'Settings changed', 'Tạo tài khoản quản trị đầu tiên': 'First administrator account created', 'Tên, mã hoặc số điện thoại (không cần dấu)': 'Name, ID or phone number (accents optional)',
+  'Tỉ lệ chọn': 'Selection rate', '{n} tuần gần nhất': 'Last {n} weeks', 'Ứng viên đang ở từng bước': 'Candidates at each stage', '{n}/{n}/{n}: {n} người': '{n}/{n}/{n}: {n} candidate(s)',
+  'Chọn một ứng viên ở Danh sách để xem hồ sơ.': 'Please select a candidate from the list to view the profile.', 'Mở danh sách': 'Open list',
+  'Họ và tên ứng viên': 'Candidate full name', 'Ngày/tháng/năm sinh': 'Date of birth', 'Chiều cao, cân nặng': 'Height and weight', 'Bằng cấp cao nhất': 'Highest qualification',
+  'Chuyên ngành học - Tên Trường': 'Major and school', 'Mức lương hiện tại và mức lương kỳ vọng': 'Current and expected salary', 'Nhà máy ứng tuyển': 'Plant applied for',
+  'Số điện thoại liên hệ': 'Contact phone number', 'Đăng nhập lần đầu: đặt tên và mật khẩu mới': 'First sign-in: name and new password set', 'Không tải được trang: ': 'The page could not be loaded: '
+};
+// Chuỗi có tên/ngày ở giữa: dịch theo mẫu (phần trong ngoặc được dịch tiếp nếu có trong từ điển)
+var HT_PATTERNS = [
+  [/^Hiring Tools \/ (.+)$/, function (m) { return 'Hiring Tools / ' + tr(m[1]); }],
+  [/^Xin chào, (.+)$/, function (m) { return 'Hello, ' + m[1]; }],
+  [/^Đã lưu thông tin\. Chào mừng (.+) đến với Hiring Tools\.$/, function (m) { return 'Your details have been saved. Welcome to Hiring Tools, ' + m[1] + '.'; }],
+  [/^Chọn (.+)$/, function (m) { return 'Select ' + tr(m[1]); }],
+  [/^Nhà máy mặc định: (.+)$/, function (m) { return 'Default plant: ' + m[1]; }],
+  [/^Trùng với (.+) \(cùng đợt nhập\)$/, function (m) { return 'Duplicate of ' + m[1] + ' (same import batch)'; }],
+  [/^Trùng với (.+)$/, function (m) { return 'Duplicate of ' + m[1]; }],
+  [/^Thiếu "(.+)" ở (\d+) người$/, function (m) { return '"' + tr(m[1]) + '" missing for ' + m[2] + ' candidate(s)'; }],
+  [/^Chưa có địa chỉ mail của "(.+)"\. Thêm ở Tiêu chí và danh bạ > Danh bạ\.$/, function (m) { return 'No email address for "' + m[1] + '". Please add it under Criteria & contacts > Contacts.'; }],
+  [/^Địa chỉ chưa xác nhận \(ĐOÁN\): (.+)\. Kiểm tra trước khi gửi\.$/, function (m) { return 'Unverified addresses (UNVERIFIED): ' + m[1] + '. Please check before sending.'; }],
+  [/^(\d+) ứng viên có ngày phỏng vấn đã qua \((.+)\)\.$/, function (m) { return m[1] + ' candidate(s) have an interview date in the past (' + m[2] + ').'; }],
+  [/^(\d+) ứng viên không ở bước hợp với loại mail này \((.+)\)\.$/, function (m) { return m[1] + ' candidate(s) are not at a stage suited to this email type (' + m[2] + ').'; }],
+  [/^(\d+) ứng viên chưa có kết quả PV "Đạt"\.$/, function (m) { return m[1] + ' candidate(s) do not yet have an interview result of "Passed".'; }],
+  [/^Chưa có luật mail "(.+)" cho (.+)\. Thêm ở màn Mẫu mail \(chọn nhà máy (.+)\)\.$/, function (m) { return 'There is no "' + tr(m[1]) + '" template for ' + m[2] + '. Please add one under Email templates (select plant ' + m[3] + ').'; }],
+  [/^Đang hiện ứng viên ở bước: (.+)\.$/, function (m) { return 'Showing candidates at stages: ' + m[1].split(', ').map(tr).join(', ') + '.'; }],
+  [/^Soạn mail: (.+)$/, function (m) { return 'Email: ' + tr(m[1]); }],
+  [/^Lần đầu mở web\. Chỉ email (.+) được tạo tài khoản này\.$/, function (m) { return 'First launch. Only ' + m[1] + ' may create this account.'; }],
+  [/^Chỉ email (.+) được tạo tài khoản quản trị đầu tiên\.$/, function (m) { return 'Only ' + m[1] + ' may create the first administrator account.'; }],
+  [/^Tài khoản, đọc form, dữ liệu và nhật ký\. Phiên bản (.+)$/, function (m) { return 'Accounts, form import, data and activity log. Version ' + m[1]; }],
+  [/^Cần giữ một dòng "(.+)"(?: cho (.+))?\.$/, function (m) { return 'Please keep one "' + tr(m[1]) + '" row' + (m[2] ? ' for ' + m[2] : '') + '.'; }],
+  [/^Xưởng "(.+)" bị lặp\.$/, function (m) { return 'Workshop "' + tr(m[1]) + '" is duplicated.'; }],
+  [/^Không thấy tab "(.+)"\.?$/, function (m) { return 'Tab "' + m[1] + '" was not found.'; }],
+  [/^(Thứ hai|Thứ ba|Thứ tư|Thứ năm|Thứ sáu|Thứ bảy|Chủ nhật), (.+?) · Tuần (.+)$/, function (m) { return WEEKDAY[m[1]] + ', ' + m[2] + ' · Week ' + m[3]; }],
+  [/^(.+) bởi (\S+@\S+)$/, function (m) { return tr(m[1]) + ' by ' + m[2]; }],
+  [/^Dán các dòng từ Excel\/Google Sheet, cột theo đúng thứ tự: (.+)$/, function (m) { return 'Paste rows from Excel/Google Sheets with the columns in this order: ' + m[1].split(' | ').map(tr).join(' | '); }],
+  [/^Đã chọn (\d+)$/, function (m) { return m[1] + ' selected'; }],
+  [/^(.+) · (\d+) ứng viên$/, function (m) { return tr(m[1]) + ' · ' + m[2] + ' candidate(s)'; }]
+];
+var WEEKDAY = { 'Thứ hai': 'Monday', 'Thứ ba': 'Tuesday', 'Thứ tư': 'Wednesday', 'Thứ năm': 'Thursday', 'Thứ sáu': 'Friday', 'Thứ bảy': 'Saturday', 'Chủ nhật': 'Sunday' };
+
+var LANG_KEY = 'ht_lang';
+function getLang() { try { return localStorage.getItem(LANG_KEY) === 'vi' ? 'vi' : 'en'; } catch (e) { return 'en'; } }
+var lang = getLang();
+var VI_RE = /[À-ỹĐđ]/;
+
+function lookup(s) {
+  if (Object.prototype.hasOwnProperty.call(HT_DICT, s)) return HT_DICT[s];
+  var nums = s.match(/\d+(?:[.,]\d+)?/g);
+  if (nums) {
+    var key = s.replace(/\d+(?:[.,]\d+)?/g, '{n}');
+    if (Object.prototype.hasOwnProperty.call(HT_DICT, key)) { var i = 0; return HT_DICT[key].replace(/\{n\}/g, function () { return nums[i++]; }); }
+  }
+  return null;
+}
+function tr(s) {
+  if (lang !== 'en' || !s) return s;
+  var lead = s.match(/^\s*/)[0], tail = s.match(/\s*$/)[0], core = s.trim();
+  if (!core || !VI_RE.test(core)) return s;
+  var out = lookup(core);
+  if (out == null) {
+    for (var p = 0; p < HT_PATTERNS.length; p++) { var m = core.match(HT_PATTERNS[p][0]); if (m) { out = HT_PATTERNS[p][1](m); break; } }
+  }
+  if (out == null && core.indexOf(' · ') > 0) out = core.split(' · ').map(tr).join(' · ');
+  if (out == null && core.indexOf(' → ') > 0) out = core.split(' → ').map(tr).join(' → ');
+  if (out == null && /^[^:]{2,40}: .+/.test(core)) { var k = core.indexOf(': '); var a = lookup(core.slice(0, k)); if (a != null) out = a + ': ' + tr(core.slice(k + 2)); }
+  return out == null ? s : lead + out + tail;
+}
+
+var ATTRS = ['placeholder', 'aria-label', 'title'];
+function skip(el) { return !el || (el.closest && el.closest('script,style,textarea,[data-no-i18n]')); }
+function doNode(n) {
+  if (n.nodeType === 3) {
+    if (skip(n.parentElement)) return;
+    var v = n.nodeValue, t = tr(v); if (t !== v) n.nodeValue = t; return;
+  }
+  if (n.nodeType !== 1 || skip(n)) return;
+  ATTRS.forEach(function (k) { var v = n.getAttribute(k); if (v) { var t = tr(v); if (t !== v) n.setAttribute(k, t); } });
+}
+function translateTree(root) {
+  if (lang !== 'en' || !root) return;
+  doNode(root);
+  if (root.nodeType !== 1) return;
+  var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT), n;
+  while ((n = w.nextNode())) doNode(n);
+}
+var obs = null;
+function start() {
+  document.documentElement.lang = lang;
+  fillSlots();
+  if (lang !== 'en') return;
+  translateTree(document.body);
+  obs = new MutationObserver(function (ms) {
+    ms.forEach(function (m) {
+      if (m.type === 'characterData') doNode(m.target);
+      else m.addedNodes.forEach(translateTree);
+    });
+  });
+  obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+}
+function setLang(l) {
+  try { localStorage.setItem(LANG_KEY, l); } catch (e) { }
+  location.reload();
+}
+// Nút EN | VI: gắn vào phần tử có id truyền vào (thanh trên, màn đăng nhập)
+function switcher() {
+  var b = function (l) { return '<button type="button" class="btn small lang-btn' + (lang === l ? ' primary' : '') + '" data-lang="' + l + '" aria-pressed="' + (lang === l) + '">' + l.toUpperCase() + '</button>'; };
+  return '<span class="lang-switch" role="group" aria-label="Language / Ngôn ngữ" data-no-i18n>' + b('en') + b('vi') + '</span>';
+}
+function fillSlots() { document.querySelectorAll('.lang-slot').forEach(function (el) { el.innerHTML = switcher(); }); }
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('.lang-btn');
+  if (b && b.getAttribute('data-lang') !== lang) setLang(b.getAttribute('data-lang'));
+});
+window.HT_I18N = { tr: tr, lang: function () { return lang; }, switcher: switcher, translateTree: translateTree, dict: HT_DICT };
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+
 <script>window.HT_API_URL = "https://script.google.com/macros/s/AKfycbz7Z6CnAh8tTkPlwWGcamqrIbaOslqi7AVYLssa9d8MSm8z4Go5Ur3S3IXDVkmNJ9U/exec";</script>
 <script>
 /* Hộp công cụ tuyển dụng - phần chạy trên trình duyệt. Gọi máy chủ qua google.script.run.api(token, action, payload). */
@@ -7176,7 +7516,7 @@ function renderMailCards() {
       '<div class="mail-row"><label for="subj' + i + '">Tiêu đề</label><input id="subj' + i + '" data-mail-field="subject" data-i="' + i + '" value="' + esc(c.subject) + '">' + doneBtn(c, i, 'subject', 'copy-subject', 'Copy tiêu đề', 'Đã copy tiêu đề') + '</div>' +
       '<div class="form-grid two" style="margin:10px 0"><div class="field"><label for="intro' + i + '">Mở đầu</label><textarea id="intro' + i + '" data-mail-field="intro" data-i="' + i + '">' + esc(c.intro) + '</textarea></div>' +
       '<div class="field"><label for="outro' + i + '">Lời kết</label><textarea id="outro' + i + '" data-mail-field="outro" data-i="' + i + '">' + esc(c.outro) + '</textarea></div></div>' +
-      '<div class="field-label" style="margin-bottom:6px">Xem trước nội dung</div><div class="mail-preview" id="mailPreview' + i + '">' + mailHtml(c) + '</div>' +
+      '<div class="field-label" style="margin-bottom:6px">Xem trước nội dung</div><div class="mail-preview" data-no-i18n id="mailPreview' + i + '">' + mailHtml(c) + '</div>' +
       '<div class="actions" style="margin-top:12px">' + doneBtn(c, i, 'body', 'copy-body', 'Copy nội dung', 'Đã copy nội dung', 'primary', 'copyBody' + i) +
       doneBtn(c, i, 'log', 'log-mail', 'Ghi vào lịch sử ứng viên', 'Đã ghi lịch sử', '', 'logMail' + i) + '</div></div></div>';
   }).join('');
