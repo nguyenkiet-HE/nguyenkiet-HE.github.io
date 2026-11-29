@@ -6234,7 +6234,18 @@ var HT_DICT = {
   'Hai mật khẩu không khớp.': 'The two passwords do not match.', 'Hai mật khẩu mới không khớp.': 'The two new passwords do not match.',
   'Đã đổi mật khẩu.': 'Your password has been changed.',
   // ---- trang chủ
-  'Tổng quan tuyển dụng tuần này': 'Recruitment overview this week', 'Tìm ứng viên': 'Search candidates',
+  'Tổng quan tuyển dụng tuần này': 'Recruitment overview this week',
+  'Tổng quan tuyển dụng': 'Recruitment Overview', 'Xem theo': 'View by', 'Kỳ báo cáo': 'Reporting period',
+  'Tháng': 'Month', 'Quý': 'Quarter', 'Năm': 'Year',
+  '{n}/{n} ứng viên có lịch phỏng vấn trong tuần này': '{n} of {n} scheduled candidates attended this week',
+  '{n}/{n} ứng viên có lịch phỏng vấn trong tháng này': '{n} of {n} scheduled candidates attended this month',
+  '{n}/{n} ứng viên có lịch phỏng vấn trong quý này': '{n} of {n} scheduled candidates attended this quarter',
+  '{n}/{n} ứng viên có lịch phỏng vấn trong năm này': '{n} of {n} scheduled candidates attended this year',
+  '{n} so với tháng trước': '{n} vs. last month', '+{n} so với tháng trước': '+{n} vs. last month',
+  '{n} so với quý trước': '{n} vs. last quarter', '+{n} so với quý trước': '+{n} vs. last quarter',
+  '{n} so với năm trước': '{n} vs. last year', '+{n} so với năm trước': '+{n} vs. last year',
+  'Xu hướng {n} tháng gần nhất': 'Trend over the last {n} months', 'Xu hướng {n} quý gần nhất': 'Trend over the last {n} quarters', 'Xu hướng {n} năm gần nhất': 'Trend over the last {n} years',
+  'Tháng {n}/{n} ({n}/{n} – {n}/{n}/{n})': 'Month {n}/{n} ({n}/{n} – {n}/{n}/{n})', 'Quý {n}/{n} ({n}/{n} – {n}/{n}/{n})': 'Quarter {n}/{n} ({n}/{n} – {n}/{n}/{n})', 'Năm {n}': 'Year {n}', 'Tìm ứng viên': 'Search candidates',
   'Tìm ứng viên theo họ tên, số điện thoại hoặc mã': 'Search candidates by name, phone number or ID', 'Bộ lọc': 'Filters',
   'Tính cả dữ liệu thử': 'Include test data', 'Thao tác thường dùng': 'Frequent tasks', 'Thư mời phỏng vấn': 'Interview invitation',
   'Đề nghị HRBP duyệt offer': 'Request HRBP offer approval', 'Đăng ký khám sức khỏe': 'Health check registration', 'Xuất báo cáo': 'Export report',
@@ -6457,7 +6468,7 @@ var HT_PATTERNS = [
   [/^Cần giữ một dòng "(.+)"(?: cho (.+))?\.$/, function (m) { return 'Please keep one "' + tr(m[1]) + '" row' + (m[2] ? ' for ' + m[2] : '') + '.'; }],
   [/^Xưởng "(.+)" bị lặp\.$/, function (m) { return 'Workshop "' + tr(m[1]) + '" is duplicated.'; }],
   [/^Không thấy tab "(.+)"\.?$/, function (m) { return 'Tab "' + m[1] + '" was not found.'; }],
-  [/^(Thứ hai|Thứ ba|Thứ tư|Thứ năm|Thứ sáu|Thứ bảy|Chủ nhật), (.+?) · Tuần (.+)$/, function (m) { return WEEKDAY[m[1]] + ', ' + m[2] + ' · Week ' + m[3]; }],
+  [/^(Thứ hai|Thứ ba|Thứ tư|Thứ năm|Thứ sáu|Thứ bảy|Chủ nhật), (.+?) · (.+)$/, function (m) { return WEEKDAY[m[1]] + ', ' + m[2] + ' · ' + tr(m[3]); }],
   [/^(.+) bởi (\S+@\S+)$/, function (m) { return tr(m[1]) + ' by ' + m[2]; }],
   [/^Dán các dòng từ Excel\/Google Sheet, cột theo đúng thứ tự: (.+)$/, function (m) { return 'Paste rows from Excel/Google Sheets with the columns in this order: ' + m[1].split(' | ').map(tr).join(' | '); }],
   [/^Đã chọn (\d+)$/, function (m) { return m[1] + ' selected'; }],
@@ -6935,12 +6946,41 @@ function homeTodos(pool) {
   if (docs.length) out.push({ lv: 'low', tag: 'Theo dõi', title: docs.length + ' ứng viên đang hoàn thiện hồ sơ bản cứng', text: 'Vui lòng kiểm tra giấy tờ còn thiếu trước ngày nhận việc.', btn: 'Kiểm tra giấy tờ', go: 'forms' });
   return out;
 }
+// Kỳ xem ở Trang chủ: tuần (mặc định), tháng, quý, năm
+var PERIODS = [{ v: 'week', t: 'Tuần', unit: 'tuần' }, { v: 'month', t: 'Tháng', unit: 'tháng' }, { v: 'quarter', t: 'Quý', unit: 'quý' }, { v: 'year', t: 'Năm', unit: 'năm' }];
+function periodStart(d, p) {
+  if (p === 'week') return weekStart(d);
+  if (p === 'month') return new Date(d.getFullYear(), d.getMonth(), 1);
+  if (p === 'quarter') return new Date(d.getFullYear(), Math.floor(d.getMonth() / 3) * 3, 1);
+  return new Date(d.getFullYear(), 0, 1);
+}
+function periodAdd(start, p, n) {
+  if (p === 'week') return addDays(start, 7 * n);
+  if (p === 'month') return new Date(start.getFullYear(), start.getMonth() + n, 1);
+  if (p === 'quarter') return new Date(start.getFullYear(), start.getMonth() + 3 * n, 1);
+  return new Date(start.getFullYear() + n, 0, 1);
+}
+function periodShort(start, p) {
+  if (p === 'week') return fmtD(start);
+  if (p === 'month') return ('0' + (start.getMonth() + 1)).slice(-2) + '/' + start.getFullYear();
+  if (p === 'quarter') return 'Q' + (Math.floor(start.getMonth() / 3) + 1) + '/' + start.getFullYear();
+  return String(start.getFullYear());
+}
+function periodLong(start, p) {
+  var end = addDays(periodAdd(start, p, 1), -1);
+  if (p === 'week') return 'Tuần ' + fmtD(start) + ' – ' + fmtDY(end);
+  if (p === 'month') return 'Tháng ' + periodShort(start, p) + ' (' + fmtD(start) + ' – ' + fmtDY(end) + ')';
+  if (p === 'quarter') return 'Quý ' + (Math.floor(start.getMonth() / 3) + 1) + '/' + start.getFullYear() + ' (' + fmtD(start) + ' – ' + fmtDY(end) + ')';
+  return 'Năm ' + start.getFullYear();
+}
 function renderHome() {
-  if (!S.home) S.home = { nhaMay: S.user.nhaMay === 'PGTR' ? 'PGTR' : 'PGHV', fake: false };
+  if (!S.home) S.home = { nhaMay: S.user.nhaMay === 'PGTR' ? 'PGTR' : 'PGHV', fake: false, period: 'week' };
+  if (!S.home.period) S.home.period = 'week';
   var f = S.home, pool = homePool(), hasFake = cands().some(function (c) { return c.nguon === 'Giả'; });
-  var thisWeek = weekStart(new Date());
-  var weeks = []; for (var i = 6; i >= 0; i--) weeks.push(addDays(thisWeek, -7 * i));
-  var ms = weeks.map(function (w) { return weekMetrics(pool, w, addDays(w, 7)); });
+  var P = f.period, unit = PERIODS.filter(function (x) { return x.v === P; })[0].unit;
+  var thisP = periodStart(new Date(), P);
+  var weeks = []; for (var i = 6; i >= 0; i--) weeks.push(periodAdd(thisP, P, -i));
+  var ms = weeks.map(function (w) { return weekMetrics(pool, w, periodAdd(w, P, 1)); });
   var m = ms[ms.length - 1], prev = ms[ms.length - 2];
   var series = function (k) { return ms.map(function (x) { return x[k].length; }); };
   var ten = (S.user.ten || '').trim().split(/\s+/).pop() || '';
@@ -6949,10 +6989,12 @@ function renderHome() {
   var h = '<div class="home">';
   h += '<div class="home-top"><div class="home-search"><input id="homeSearch" type="search" placeholder="Tìm ứng viên theo họ tên, số điện thoại hoặc mã" aria-label="Tìm ứng viên" autocomplete="off"></div>' +
     '<div class="home-hello">Xin chào, ' + esc(S.user.ten || '') + '</div></div>';
-  h += '<div class="page-head home-head"><div><h1>Tổng quan tuyển dụng tuần này</h1><div class="subtitle">' + dayNames[now.getDay()] + ', ' + fmtDY(now) +
-    ' · Tuần ' + fmtD(thisWeek) + ' – ' + fmtDY(addDays(thisWeek, 6)) + '</div></div>' +
+  h += '<div class="page-head home-head"><div><h1>Tổng quan tuyển dụng</h1><div class="subtitle">' + dayNames[now.getDay()] + ', ' + fmtDY(now) +
+    ' · ' + periodLong(thisP, P) + '</div></div>' +
     '<div class="actions"><button class="btn" data-action="nav" data-screen="dashboard" id="btnHomeReport">Báo cáo tuần</button></div></div>';
-  h += '<div class="home-filters"><span class="home-filter-label">Bộ lọc</span>' +
+  h += '<div class="home-filters"><span class="home-filter-label">Xem theo</span><span class="actions" role="group" aria-label="Kỳ báo cáo">' +
+    PERIODS.map(function (x) { return '<button class="btn small' + (x.v === P ? ' primary' : '') + '" aria-pressed="' + (x.v === P) + '" data-action="home-period" data-period="' + x.v + '" id="homePeriod-' + x.v + '">' + x.t + '</button>'; }).join('') +
+    '</span><span class="home-filter-label">Bộ lọc</span>' +
     '<select id="homeFactory" aria-label="Nhà máy">' + options(['PGHV', 'PGTR'], f.nhaMay, 'Tất cả nhà máy') + '</select>' +
     (hasFake ? '<label class="select-all"><input type="checkbox" id="homeFake"' + (f.fake ? ' checked' : '') + '> Tính cả dữ liệu thử</label>' : '') + '</div>';
   if (!isViewer()) {
@@ -6976,7 +7018,7 @@ function renderHome() {
   h += '<div class="home-grid"><div class="home-main">';
   h += '<section class="home-card home-overview"><div class="home-gauge"><h3>Tỉ lệ đến phỏng vấn</h3>' + gaugeSvg(rate) +
     '<div class="home-gauge-value">' + (m.lichPV.length ? Math.round(rate * 100) + '<small>%</small>' : '–') + '</div>' +
-    '<div class="home-gauge-note">' + m.denPV.length + '/' + m.lichPV.length + ' ứng viên có lịch phỏng vấn trong tuần</div></div>' +
+    '<div class="home-gauge-note">' + m.denPV.length + '/' + m.lichPV.length + ' ứng viên có lịch phỏng vấn trong ' + unit + ' này</div></div>' +
     '<div class="home-steps"><div class="home-card-head"><h3>Ứng viên theo bước</h3><span class="home-live">Tổng số đang xử lý: ' + counts.reduce(function (a, b) { return a + b; }, 0) + '</span></div>' + bars + '</div></section>';
   var todos = homeTodos(pool);
   S.homeTodos = todos;
@@ -6990,12 +7032,12 @@ function renderHome() {
     var now_ = m[k].length, before = prev[k].length, d = now_ - before;
     return '<div class="home-kpi' + (tone ? ' tone-' + tone : '') + '"><span class="home-kpi-icon" aria-hidden="true"></span><div class="home-kpi-body"><div class="home-kpi-label">' + esc(lbl) + '</div>' +
       '<div class="home-kpi-value">' + now_ + '</div></div><div class="home-kpi-trend">' + sparkSvg(series(k)) +
-      '<span class="home-delta ' + (d > 0 ? 'up' : d < 0 ? 'down' : 'flat') + '">' + (d > 0 ? '+' : '') + d + ' so với tuần trước</span></div></div>';
+      '<span class="home-delta ' + (d > 0 ? 'up' : d < 0 ? 'down' : 'flat') + '">' + (d > 0 ? '+' : '') + d + ' so với ' + unit + ' trước</span></div></div>';
   };
   h += kpi('Lịch phỏng vấn', 'lichPV') + kpi('Đến phỏng vấn', 'denPV') + kpi('Trúng tuyển', 'trungTuyen', 'good') + kpi('Onboard', 'onboard');
-  h += '<section class="home-trend"><div class="home-card-head"><h3>Xu hướng 7 tuần gần nhất</h3><span class="home-legend"><i class="l1"></i>Lịch phỏng vấn <i class="l2"></i>Trúng tuyển</span></div>' +
+  h += '<section class="home-trend"><div class="home-card-head"><h3>Xu hướng 7 ' + unit + ' gần nhất</h3><span class="home-legend"><i class="l1"></i>Lịch phỏng vấn <i class="l2"></i>Trúng tuyển</span></div>' +
     trendSvg(weeks, series('lichPV'), series('trungTuyen')) +
-    '<div class="home-trend-axis">' + weeks.map(function (w) { return '<span>' + fmtD(w) + '</span>'; }).join('') + '</div></section>';
+    '<div class="home-trend-axis">' + weeks.map(function (w) { return '<span>' + periodShort(w, P) + '</span>'; }).join('') + '</div></section>';
   h += '</div></div></div>';
   return h;
 }
@@ -7761,6 +7803,7 @@ var A = {
     call('changeMyPassword', { oldPassword: $('pwOld').value, newPassword: $('pwNew').value }).then(function () { toast('Đã đổi mật khẩu.'); go('candidates'); }).catch(fail);
   },
   'nav': function (el, e) { e.preventDefault(); go(el.getAttribute('data-screen')); },
+  'home-period': function (el) { S.home.period = el.getAttribute('data-period'); render(); },
   'home-go': function (el) {
     var g = el.getAttribute('data-go'), mt = el.getAttribute('data-mail-type');
     if (g === 'mail' && mt) { S.mailType = mt; S.mailCards = []; }
