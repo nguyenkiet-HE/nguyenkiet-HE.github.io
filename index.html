@@ -7,9 +7,8 @@
 <title>Hiring Tools</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;550;600;650;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Khung nhìn: ChatGPT v7 (Brand Center) + phần Dashboard (29/11/2026). Không sửa tay; gửi ChatGPT sửa. */
 
 /* =========================================================
    HITACHI ENERGY — RECRUITMENT TOOLKIT
@@ -3653,8 +3652,6 @@ button {
   }
 }
 
-/* ===== Dashboard add-on (ChatGPT) ===== */
-
 /* =========================================================
    HITACHI ENERGY — DASHBOARD ADD-ON
    Brand Center style | Clean, analytical, no gradients
@@ -4350,6 +4347,15 @@ table.dash-table a {
   outline: 2px solid var(--red-2);
   outline-offset: 2px;
 }
+/* Font (ChatGPT đề xuất 29/11, Kiệt chọn phương án C: Plus Jakarta Sans) */
+:root {
+  --font: "Plus Jakarta Sans", Arial, sans-serif;
+}
+body, button, input, select, textarea, table { font-family: var(--font); }
+.page-head h1 { font-weight: 400; letter-spacing: -0.025em; line-height: 1.2; }
+h2, h3, .panel-head h2, .panel-head h3 { letter-spacing: -0.01em; line-height: 1.35; }
+table, .stat-value, .dash-bar-num, .dash-table td { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+.page-head h1, .dash-title { overflow-wrap: break-word; text-wrap: pretty; }
 </style>
 
 <style>
@@ -4411,7 +4417,7 @@ var S = {
   importTab: 'form', preview: null, previewSel: {}, previewFactory: '',
   catalogTab: 'criteria', edit: {}, screenResult: null, history: null, logRows: null,
   formsMa: '', formsResult: null, confirmKey: '', resetFor: '',
-  dirty: {}, leaveArmed: '', mailAllSteps: false, mailStale: false
+  dirty: {}, leaveArmed: '', mailAllSteps: false, mailStale: false, site: ''
 };
 
 var NAV = [
@@ -4542,6 +4548,25 @@ function label(key) {
   return f ? f[1] : (MAIL_COL_LABELS[key] || key);
 }
 function cands() { return S.data.candidates; }
+// Nhà máy (PGHV/PGTR): tiêu chí, danh bạ, luật mail tách riêng; dòng không ghi PGTR tính là PGHV
+var SITE_T = { TIEU_CHI: 1, DANH_BA: 1, LUAT_MAIL: 1 };
+var SRC_OF = { TIEU_CHI: 'criteria', VI_TRI: 'positions', DANH_BA: 'contacts', LUAT_MAIL: 'rules' };
+function siteOf(r) { return r && String(r.nhaMay || '').trim() === 'PGTR' ? 'PGTR' : 'PGHV'; }
+function curSite() { if (!S.site) S.site = S.user && S.user.nhaMay === 'PGTR' ? 'PGTR' : 'PGHV'; return S.site; }
+function ekey(t) { return SITE_T[t] ? t + '@' + curSite() : t; }
+function tname(k) { return String(k).split('@')[0]; }
+function siteRows(t, site) { var rows = S.data[SRC_OF[t]]; return SITE_T[t] ? rows.filter(function (r) { return siteOf(r) === (site || curSite()); }) : rows; }
+function siteSwitch() {
+  return '<div class="actions" role="group" aria-label="Chọn nhà máy">' + ['PGHV', 'PGTR'].map(function (f) {
+    return '<button class="btn' + (curSite() === f ? ' primary' : '') + '" aria-pressed="' + (curSite() === f) + '" data-action="site" data-site="' + f + '" id="site-' + f + '">' + f + '</button>';
+  }).join('') + '</div>';
+}
+function siteEmptyBox(t) {
+  var other = curSite() === 'PGHV' ? 'PGTR' : 'PGHV';
+  if (S.edit[ekey(t)].length || !siteRows(t, other).length) return '';
+  return '<div class="notice">' + curSite() + ' chưa có dữ liệu ở mục này. Thêm dòng mới, hoặc ' +
+    '<button class="btn small" data-action="site-copy" data-t="' + ekey(t) + '" id="btnSiteCopy-' + t + '">Chép từ ' + other + ' làm mẫu</button> rồi sửa lại và bấm Lưu.</div>';
+}
 function findCand(ma) { return cands().filter(function (c) { return c.ma === ma; })[0]; }
 function matchFactory(c, f) { return !f || c.nhaMay === f || c.nhaMay === 'Bất kỳ' || !c.nhaMay; }
 function resultTag(v) {
@@ -5096,9 +5121,9 @@ function updateMailList() {
   $('mailSelCount').textContent = ' · Đã chọn ' + Object.keys(S.mailSel).length;
 }
 
-function findContacts(token, groupCands) {
+function findContacts(token, groupCands, site) {
   var t = norm(token); if (!t) return [];
-  var cs = S.data.contacts;
+  var all = S.data.contacts, cs = site ? all.filter(function (x) { return siteOf(x) === site; }) : all;
   if (t === 'lm') {
     var out = [];
     uniq(groupCands.map(function (c) { return c.lm; })).forEach(function (name) {
@@ -5111,10 +5136,14 @@ function findContacts(token, groupCands) {
     });
     return out;
   }
-  var byRole = cs.filter(function (x) { return norm(x.vaiTro) === t; });
-  if (byRole.length) return byRole;
-  var byName = cs.filter(function (x) { return norm(x.ten) === t || norm(x.tenGoi) === t || norm(x.email) === t; });
-  if (byName.length) return byName;
+  // vai trò/tên: tìm trong danh bạ của nhà máy trước, không có thì tìm cả hai (HRBP, Quản lý TA dùng chung)
+  var pools = cs === all ? [cs] : [cs, all];
+  for (var pi = 0; pi < pools.length; pi++) {
+    var byRole = pools[pi].filter(function (x) { return norm(x.vaiTro) === t; });
+    if (byRole.length) return byRole;
+    var byName = pools[pi].filter(function (x) { return norm(x.ten) === t || norm(x.tenGoi) === t || norm(x.email) === t; });
+    if (byName.length) return byName;
+  }
   if (/@/.test(token)) return [{ ten: token, email: token.trim(), daXacNhan: 'Không' }];
   return [{ ten: token, email: '', daXacNhan: 'Không', missing: true }];
 }
@@ -5126,25 +5155,36 @@ function buildMailCards() {
   var picked = cands().filter(function (c) { return S.mailSel[c.ma]; });
   if (!picked.length) { toast('Chọn ít nhất một ứng viên.'); return; }
   var type = S.mailType, ALL = S.data.lists.allWorkshops;
-  var rules = S.data.rules.filter(function (r) { return r.loaiMail === type; });
-  if (!rules.length) { toast('Chưa có luật mail cho loại "' + type + '". Thêm ở màn Luật mail.'); return; }
-  var baseRule = rules.filter(function (r) { return r.xuong === ALL; })[0] || rules[0];
-  var split = baseRule.tachTheoXuong !== 'Không';
-  var groups = {};
-  picked.forEach(function (c) { var g = split ? (c.xuong || 'Chưa gán xưởng') : 'Tất cả'; (groups[g] = groups[g] || []).push(c); });
+  var sites = uniq(picked.map(siteOf));
+  var rulesBy = {}, missing = [];
+  sites.forEach(function (st) {
+    var rs = S.data.rules.filter(function (r) { return r.loaiMail === type && siteOf(r) === st; });
+    if (rs.length) rulesBy[st] = rs; else missing.push(st);
+  });
+  if (missing.length) { toast('Chưa có luật mail "' + type + '" cho ' + missing.join(', ') + '. Thêm ở màn Luật mail (chọn nhà máy ' + missing.join(', ') + ').'); return; }
+  var groups = {}, gInfo = {};
+  picked.forEach(function (c) {
+    var st = siteOf(c), rs = rulesBy[st];
+    var base = rs.filter(function (r) { return r.xuong === ALL; })[0] || rs[0];
+    var split = base.tachTheoXuong !== 'Không';
+    var x = split ? (c.xuong || 'Chưa gán xưởng') : 'Tất cả';
+    var g = sites.length > 1 ? st + ' · ' + x : x;
+    if (!groups[g]) { groups[g] = []; gInfo[g] = { site: st, xuong: x, split: split, base: base, rules: rs }; }
+    groups[g].push(c);
+  });
   S.mailCards = Object.keys(groups).sort().map(function (g) {
-    var arr = groups[g];
-    var rule = (split && rules.filter(function (r) { return r.xuong === g; })[0]) || baseRule;
-    var to = dedupe([].concat.apply([], String(rule.to || '').split(';').map(function (t) { return findContacts(t, arr); })));
+    var arr = groups[g], gi = gInfo[g], split = gi.split, site = gi.site;
+    var rule = (split && gi.rules.filter(function (r) { return r.xuong === gi.xuong; })[0]) || gi.base;
+    var to = dedupe([].concat.apply([], String(rule.to || '').split(';').map(function (t) { return findContacts(t, arr, site); })));
     var toKeys = {}; to.forEach(function (x) { toKeys[norm(x.email || x.ten)] = 1; });
-    var cc = dedupe([].concat.apply([], String(rule.cc || '').split(';').map(function (t) { return findContacts(t, arr); })))
+    var cc = dedupe([].concat.apply([], String(rule.cc || '').split(';').map(function (t) { return findContacts(t, arr, site); })))
       .filter(function (x) { return !toKeys[norm(x.email || x.ten)]; });
     var named = to.filter(function (x) { return x.tenGoi; });
     var tenTo = named.length ? named.map(function (x) { return (x.xungHo || 'anh/chị') + ' ' + x.tenGoi; }).join(', ') : 'anh/chị';
     var xungTo = named.length === 1 ? (named[0].xungHo || 'anh/chị') : (named.length > 1 && named.every(function (x) { return x.xungHo === named[0].xungHo; }) ? named[0].xungHo + ' ' : 'anh/chị').trim();
     if (named.length > 1 && xungTo !== 'anh/chị') xungTo = 'các ' + xungTo;
     var vars = {
-      xuong: split ? g : uniq(arr.map(function (c) { return c.xuong; })).join(', '), soLuong: arr.length, tenTo: tenTo, xungTo: xungTo,
+      xuong: split ? gi.xuong : uniq(arr.map(function (c) { return c.xuong; })).join(', '), soLuong: arr.length, tenTo: tenTo, xungTo: xungTo,
       viTri: uniq(arr.map(function (c) { return c.viTri; })).join(', '), ngayPV: uniq(arr.map(function (c) { return String(c.ngayPV || '').slice(0, 10); })).join(', '),
       ngayKham: uniq(arr.map(function (c) { return c.ngayKham; })).join(', '), ngayOnboard: uniq(arr.map(function (c) { return c.ngayOnboard; })).join(', ')
     };
@@ -5287,21 +5327,23 @@ function renderForms() {
 
 // ---------------- Luật mail ----------------
 function renderRules() {
-  if (!S.edit.LUAT_MAIL) S.edit.LUAT_MAIL = S.data.rules.map(function (r) { return Object.assign({}, r); });
+  var K = ekey('LUAT_MAIL');
+  if (!S.edit[K]) S.edit[K] = siteRows('LUAT_MAIL').map(function (r) { return Object.assign({}, r); });
   var L = S.data.lists;
-  var cards = S.edit.LUAT_MAIL.map(function (r, i) {
+  var cards = S.edit[K].map(function (r, i) {
     var f = function (k, lbl, inner, wide) { return '<div class="field' + (wide ? ' wide' : '') + '"><label>' + esc(lbl) + '</label>' + inner + '</div>'; };
-    var inp = function (k) { return '<input data-edit="LUAT_MAIL" data-i="' + i + '" data-k="' + k + '" value="' + esc(r[k]) + '">'; };
-    var ta = function (k) { return '<textarea data-edit="LUAT_MAIL" data-i="' + i + '" data-k="' + k + '">' + esc(r[k]) + '</textarea>'; };
-    var sel = function (k, list) { var l = list.slice(); if (r[k] && l.indexOf(r[k]) < 0) l.push(r[k]); return '<select data-edit="LUAT_MAIL" data-i="' + i + '" data-k="' + k + '">' + options(l, r[k]) + '</select>'; };
-    return '<div class="rule-card"><div class="inline" style="margin-bottom:10px"><b>Luật ' + (i + 1) + '</b><span class="right"></span><button class="btn small danger" data-action="row-delete" data-t="LUAT_MAIL" data-i="' + i + '">Xóa luật</button></div><div class="rule-grid">' +
+    var inp = function (k) { return '<input data-edit="' + K + '" data-i="' + i + '" data-k="' + k + '" value="' + esc(r[k]) + '">'; };
+    var ta = function (k) { return '<textarea data-edit="' + K + '" data-i="' + i + '" data-k="' + k + '">' + esc(r[k]) + '</textarea>'; };
+    var sel = function (k, list) { var l = list.slice(); if (r[k] && l.indexOf(r[k]) < 0) l.push(r[k]); return '<select data-edit="' + K + '" data-i="' + i + '" data-k="' + k + '">' + options(l, r[k]) + '</select>'; };
+    return '<div class="rule-card"><div class="inline" style="margin-bottom:10px"><b>Luật ' + (i + 1) + '</b><span class="right"></span><button class="btn small danger" data-action="row-delete" data-t="' + K + '" data-i="' + i + '">Xóa luật</button></div><div class="rule-grid">' +
       f('loaiMail', 'Loại mail', sel('loaiMail', L.mailTypes)) + f('xuong', 'Xưởng', sel('xuong', [L.allWorkshops].concat(workshops()))) + f('tachTheoXuong', 'Tách mỗi xưởng một mail', sel('tachTheoXuong', ['Có', 'Không'])) +
       f('to', 'To (vai trò, tên, email; cách nhau dấu ;)', inp('to')) + f('cc', 'Cc', inp('cc')) + f('cot', 'Cột bảng', inp('cot')) +
       f('tieuDe', 'Tiêu đề', inp('tieuDe'), true) + f('moDau', 'Mở đầu', ta('moDau'), true) + f('loiKet', 'Lời kết', ta('loiKet'), true) + f('loiNhac', 'Lời nhắc', inp('loiNhac'), true) +
       '</div></div>';
   }).join('');
-  return head('Luật mail', 'Mỗi loại mail và xưởng: gửi ai, Cc ai, nội dung. Dòng "' + L.allWorkshops + '" dùng khi xưởng không có luật riêng.',
-      '<button class="btn" data-action="rule-add">Thêm luật</button><button class="btn primary" data-action="table-save" data-t="LUAT_MAIL" id="btnSaveRules">Lưu luật mail</button>') +
+  return head('Luật mail', 'Mỗi nhà máy, loại mail và xưởng: gửi ai, Cc ai, nội dung. Dòng "' + L.allWorkshops + '" dùng khi xưởng không có luật riêng.',
+      '<button class="btn" data-action="rule-add">Thêm luật</button><button class="btn primary" data-action="table-save" data-t="' + K + '" id="btnSaveRules">Lưu luật mail ' + curSite() + '</button>') +
+    '<div class="inline" style="margin-bottom:12px"><b>Nhà máy:</b> ' + siteSwitch() + '</div>' + siteEmptyBox('LUAT_MAIL') +
     '<div class="notice"><b>To/Cc:</b> "LM" = quản lý trực tiếp của ứng viên; tên vai trò (HRBP, Quản lý TA, Trưởng bộ phận kho) lấy từ Danh bạ; có thể ghi thẳng email.<br>' +
     '<b>Chèn vào tiêu đề và nội dung:</b> {xuong} {soLuong} {tenTo} {xungTo} {viTri} {ngayPV} {ngayKham} {ngayOnboard}.<br>' +
     '<b>Cột bảng:</b> ' + esc(Object.keys(MAIL_COL_LABELS).filter(function (k) { return k !== 'stt'; }).join('; ')) + '.</div>' + cards;
@@ -5326,40 +5368,42 @@ function colDefs(t) {
 function schemaLabel(t, k) { var f = S.data.schema[t].filter(function (x) { return x[0] === k; })[0]; return f ? f[1] : k; }
 
 function renderCatalog() {
-  var tab = CATALOG[S.catalogTab], t = tab.t;
-  if (!S.edit[t]) S.edit[t] = S.data[tab.src].map(function (r) { return Object.assign({}, r); });
+  var tab = CATALOG[S.catalogTab], t = tab.t, K = ekey(t);
+  if (!S.edit[K]) S.edit[K] = siteRows(t).map(function (r) { return Object.assign({}, r); });
   var defs = colDefs(t);
   var tabs = '<div class="tabs" role="tablist">' + Object.keys(CATALOG).map(function (k) {
     return '<button class="tab' + (S.catalogTab === k ? ' active' : '') + '" role="tab" aria-selected="' + (S.catalogTab === k) + '" data-action="catalog-tab" data-tab="' + k + '" id="tabCatalog-' + k + '">' + esc(CATALOG[k].ten) + '</button>';
   }).join('') + '</div>';
   var note = t === 'TIEU_CHI' ? '<div class="notice">Ô tuổi để trống = chưa đặt ngưỡng (không chấm tuổi). Dòng của xưởng cụ thể được ưu tiên hơn dòng "' + esc(S.data.lists.allWorkshops) + '". Lệch trong biên = Cần xem, xa hơn = Chưa đạt, thiếu bằng cấp = Chưa đạt. Tuổi và chiều cao chỉ dùng khi có căn cứ JD/quy định: ghi vào cột Căn cứ.</div>'
-    : t === 'VI_TRI' ? '<div class="notice">Tên vị trí phải giống chữ trên form để web tự gán nhà máy, xưởng, quản lý. Ô trống = chưa gán.</div>'
+    : t === 'VI_TRI' ? '<div class="notice">Vị trí dùng chung cho cả hai nhà máy; cột Nhà máy cho biết vị trí thuộc đâu. Tên vị trí phải giống chữ trên form để web tự gán nhà máy, xưởng, quản lý. Ô trống = chưa gán.</div>'
     : '<div class="notice">Vai trò dùng trong Luật mail: HRBP, Quản lý TA, Trưởng bộ phận kho, LM. "Đã xác nhận địa chỉ" = Không thì mail hiện nhãn ĐOÁN.</div>';
   var h = '<table class="editor"><thead><tr>' + defs.map(function (d) { return '<th>' + esc(schemaLabel(t, d.k)) + '</th>'; }).join('') + '<th></th></tr></thead><tbody>';
-  S.edit[t].forEach(function (r, i) {
+  S.edit[K].forEach(function (r, i) {
     h += '<tr>' + defs.map(function (d) {
-      var attrs = 'data-edit="' + t + '" data-i="' + i + '" data-k="' + d.k + '" aria-label="' + esc(schemaLabel(t, d.k)) + '"';
+      var attrs = 'data-edit="' + K + '" data-i="' + i + '" data-k="' + d.k + '" aria-label="' + esc(schemaLabel(t, d.k)) + '"';
       var inner = d.type === 'select' ? '<select ' + attrs + '>' + options(d.opts.indexOf(r[d.k]) >= 0 || !r[d.k] ? d.opts : d.opts.concat([r[d.k]]), r[d.k]) + '</select>'
         : '<input ' + attrs + (d.type === 'number' ? ' inputmode="decimal"' : '') + (d.list ? ' list="' + d.list + '"' : '') + ' value="' + esc(r[d.k]) + '">';
       return '<td data-label="' + esc(schemaLabel(t, d.k)) + '">' + inner + '</td>';
-    }).join('') + '<td data-label=""><button class="btn small danger" data-action="row-delete" data-t="' + t + '" data-i="' + i + '">Xóa</button></td></tr>';
+    }).join('') + '<td data-label=""><button class="btn small danger" data-action="row-delete" data-t="' + K + '" data-i="' + i + '">Xóa</button></td></tr>';
   });
   h += '</tbody></table>';
   var dl = '<datalist id="dlContacts">' + S.data.contacts.map(function (p) { return '<option value="' + esc(p.ten) + '">'; }).join('') + '</datalist>' +
     '<datalist id="dlRoles"><option value="HRBP"><option value="Quản lý TA"><option value="Trưởng bộ phận kho"><option value="LM"></datalist>';
-  var pasteBox = S.pasteFor === t
+  var pasteBox = S.pasteFor === K
     ? '<div class="panel"><div class="panel-body"><div class="field"><label for="catalogPaste">Dán các dòng từ Excel/Google Sheet, cột theo đúng thứ tự: ' + esc(defs.map(function (d) { return schemaLabel(t, d.k); }).join(' | ')) + '</label>' +
       '<textarea id="catalogPaste" style="min-height:140px" placeholder="Mỗi dòng một bản ghi, các cột cách nhau bằng phím Tab"></textarea></div>' +
-      '<div class="actions" style="margin-top:10px"><button class="btn primary" data-action="paste-apply" data-t="' + t + '" id="btnPasteApply">Thêm vào bảng</button>' +
+      '<div class="actions" style="margin-top:10px"><button class="btn primary" data-action="paste-apply" data-t="' + K + '" id="btnPasteApply">Thêm vào bảng</button>' +
       '<label class="select-all"><input type="checkbox" id="pasteReplace"> Thay toàn bộ bảng (không giữ dòng cũ)</label>' +
-      '<button class="btn" data-action="paste-open" data-t="' + t + '">Đóng</button></div>' +
+      '<button class="btn" data-action="paste-open" data-t="' + K + '">Đóng</button></div>' +
       '<div class="mini" style="margin-top:6px">Sau khi thêm, kiểm tra lại rồi bấm Lưu. Chưa lưu thì chưa ghi vào dữ liệu.</div></div></div>'
     : '';
-  return head('Danh mục', 'Tiêu chí sàng lọc, vị trí và danh bạ dùng cho cả web.') + tabs + note + dl + pasteBox +
+  var siteBar = SITE_T[t] ? '<div class="inline" style="margin-bottom:12px"><b>Nhà máy:</b> ' + siteSwitch() + '</div>' + siteEmptyBox(t) +
+      (t === 'TIEU_CHI' && !S.edit[K].length ? '<div class="notice warning">' + curSite() + ' chưa có tiêu chí: ứng viên ' + curSite() + ' tạm chỉ được kiểm bằng cấp THPT 12/12.</div>' : '') : '';
+  return head('Danh mục', 'Tiêu chí sàng lọc và danh bạ riêng từng nhà máy; vị trí dùng chung.') + tabs + siteBar + note + dl + pasteBox +
     '<div class="panel"><div class="table-wrap">' + h + '</div><div class="panel-body actions">' +
-    '<button class="btn" data-action="row-add" data-t="' + t + '">Thêm dòng</button>' +
-    '<button class="btn" data-action="paste-open" data-t="' + t + '" id="btnPasteOpen-' + t + '">Dán nhiều dòng từ Excel</button>' +
-    '<button class="btn primary" data-action="table-save" data-t="' + t + '" id="btnSave-' + t + '">Lưu ' + esc(tab.ten.toLowerCase()) + '</button>' +
+    '<button class="btn" data-action="row-add" data-t="' + K + '">Thêm dòng</button>' +
+    '<button class="btn" data-action="paste-open" data-t="' + K + '" id="btnPasteOpen-' + t + '">Dán nhiều dòng từ Excel</button>' +
+    '<button class="btn primary" data-action="table-save" data-t="' + K + '" id="btnSave-' + t + '">Lưu ' + esc(tab.ten.toLowerCase()) + (SITE_T[t] ? ' ' + curSite() : '') + '</button>' +
     (t === 'TIEU_CHI' ? '<button class="btn" data-action="rescreen-all">Chấm lại ứng viên đang ở bước Sàng lọc</button>' : '') +
     '</div></div>';
 }
@@ -5438,7 +5482,7 @@ var A = {
     storeToken(''); S.data = null; S.user = null; S._factoryInit = false;
     S.filters = { q: '', nhaMay: '', xuong: '', buoc: '', ketQua: '', ngayPV: '' };
     S.sel = {}; S.mailSel = {}; S.mailCards = []; S.mailQ = ''; S.preview = null; S.previewSel = {};
-    S.edit = {}; S.screenResult = null; S.history = null; S.logRows = null; S.formsMa = ''; S.formsResult = null; S.profileMa = ''; S.screen = 'candidates';
+    S.edit = {}; S.site = ''; S.screenResult = null; S.history = null; S.logRows = null; S.formsMa = ''; S.formsResult = null; S.profileMa = ''; S.screen = 'candidates';
     if (t) { var keep = S.token; S.token = t; rawCall('logout', null).catch(function () { }); S.token = keep; }
     renderLogin('Đã đăng xuất.');
   },
@@ -5534,7 +5578,7 @@ var A = {
   'catalog-tab': function (el) { S.catalogTab = el.getAttribute('data-tab'); render(); },
   'paste-open': function (el) { var t = el.getAttribute('data-t'); S.pasteFor = S.pasteFor === t ? '' : t; render(); var ta = $('catalogPaste'); if (ta) ta.focus(); },
   'paste-apply': function (el) {
-    var t = el.getAttribute('data-t'), defs = colDefs(t);
+    var K = el.getAttribute('data-t'), t = tname(K), defs = colDefs(t);
     var lines = String($('catalogPaste').value || '').replace(/\r/g, '').split('\n').filter(function (l) { return l.trim(); });
     if (!lines.length) { toast('Chưa dán dòng nào.'); return; }
     var first = lines[0].split('\t').map(norm);
@@ -5542,25 +5586,31 @@ var A = {
     var rows = lines.map(function (l) {
       var cells = l.split('\t'), o = {};
       S.data.schema[t].forEach(function (f) { o[f[0]] = ''; });
+      if (SITE_T[t]) o.nhaMay = curSite();
       defs.forEach(function (d, i) { o[d.k] = String(cells[i] == null ? '' : cells[i]).trim(); });
       return o;
     });
-    S.edit[t] = $('pasteReplace').checked ? rows : S.edit[t].concat(rows);
+    S.edit[K] = $('pasteReplace').checked ? rows : S.edit[K].concat(rows);
     S.pasteFor = ''; render();
     toast('Đã thêm ' + rows.length + ' dòng vào bảng. Kiểm tra rồi bấm Lưu.');
   },
-  'row-add': function (el) { var t = el.getAttribute('data-t'); var o = {}; S.data.schema[t].forEach(function (f) { o[f[0]] = ''; }); if (t === 'DANH_BA') o.daXacNhan = 'Không'; S.edit[t].push(o); render(); },
+  'row-add': function (el) { var K = el.getAttribute('data-t'), t = tname(K); var o = {}; S.data.schema[t].forEach(function (f) { o[f[0]] = ''; }); if (t === 'DANH_BA') o.daXacNhan = 'Không'; if (SITE_T[t]) o.nhaMay = curSite(); S.edit[K].push(o); render(); },
   'row-delete': function (el) { var t = el.getAttribute('data-t'); S.edit[t].splice(+el.getAttribute('data-i'), 1); render(); },
   'rule-add': function () {
     var o = {}; S.data.schema.LUAT_MAIL.forEach(function (f) { o[f[0]] = ''; });
-    o.loaiMail = S.data.lists.mailTypes[0]; o.xuong = S.data.lists.allWorkshops; o.tachTheoXuong = 'Có'; o.cc = 'HRBP; Quản lý TA'; o.cot = 'hoTen;namSinh;sdt;viTri';
-    S.edit.LUAT_MAIL.push(o); render();
+    o.loaiMail = S.data.lists.mailTypes[0]; o.xuong = S.data.lists.allWorkshops; o.tachTheoXuong = 'Có'; o.cc = 'HRBP; Quản lý TA'; o.cot = 'hoTen;namSinh;sdt;viTri'; o.nhaMay = curSite();
+    S.edit[ekey('LUAT_MAIL')].push(o); render();
+  },
+  'site': function (el) { S.site = el.getAttribute('data-site'); S.pasteFor = ''; render(); },
+  'site-copy': function (el) {
+    var K = el.getAttribute('data-t'), t = tname(K), other = curSite() === 'PGHV' ? 'PGTR' : 'PGHV';
+    S.edit[K] = siteRows(t, other).map(function (r) { var o = Object.assign({}, r); o.nhaMay = curSite(); return o; });
+    render(); toast('Đã chép ' + S.edit[K].length + ' dòng từ ' + other + '. Sửa lại cho ' + curSite() + ' rồi bấm Lưu (chưa lưu thì chưa ghi).');
   },
   'table-save': function (el) {
-    var t = el.getAttribute('data-t');
-    call('saveTable', { name: t, rows: S.edit[t] }).then(function (rows) {
-      var src = { TIEU_CHI: 'criteria', VI_TRI: 'positions', DANH_BA: 'contacts', LUAT_MAIL: 'rules' }[t];
-      S.data[src] = rows; S.edit[t] = rows.map(function (r) { return Object.assign({}, r); });
+    var K = el.getAttribute('data-t'), t = tname(K), site = SITE_T[t] ? K.split('@')[1] : '';
+    call('saveTable', { name: t, nhaMay: site, rows: S.edit[K] }).then(function (rows) {
+      S.data[SRC_OF[t]] = rows; S.edit[K] = siteRows(t, site).map(function (r) { return Object.assign({}, r); });
       toast('Đã lưu.' + (t === 'TIEU_CHI' ? ' Bấm "Chấm lại" để áp tiêu chí mới cho ứng viên đang ở bước Sàng lọc.' : '')); render();
     }).catch(fail);
   },
