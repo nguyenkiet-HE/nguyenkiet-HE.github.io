@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;550;600;650;700&display=swap" rel="stylesheet">
 <style>
-/* Khung nhìn: ChatGPT v7 (29/11/2026) - theo UX/UI Hitachi Energy Brand Center + bảng màu chính thức. Không sửa tay; gửi ChatGPT sửa. */
+/* Khung nhìn: ChatGPT v7 (Brand Center) + phần Dashboard (29/11/2026). Không sửa tay; gửi ChatGPT sửa. */
 
 /* =========================================================
    HITACHI ENERGY — RECRUITMENT TOOLKIT
@@ -3652,6 +3652,704 @@ button {
     border-radius: 6px;
   }
 }
+
+/* ===== Dashboard add-on (ChatGPT) ===== */
+
+/* =========================================================
+   HITACHI ENERGY — DASHBOARD ADD-ON
+   Brand Center style | Clean, analytical, no gradients
+   Append this block AFTER the existing stylesheet
+   ========================================================= */
+
+
+/* =========================================================
+   01. DASHBOARD TITLE
+   ========================================================= */
+
+h2.dash-title {
+  margin: 28px 0 16px;
+
+  color: var(--gray-6);
+
+  font-family: var(--font);
+  font-size: 22px;
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+
+
+/* =========================================================
+   02. DASHBOARD KPI GRID
+   Scoped styles: do not affect regular .stats / .stat
+   ========================================================= */
+
+.stats.dash-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+
+  width: 100%;
+  margin: 0 0 24px;
+
+  background: transparent;
+}
+
+
+/* Base KPI card */
+
+.stats.dash-kpis > .stat {
+  position: relative;
+  isolation: auto;
+
+  min-width: 0;
+  min-height: 112px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+
+  padding: 15px 16px;
+
+  overflow: hidden;
+
+  color: var(--gray-6);
+  background: var(--white);
+
+  border: 1px solid var(--gray-2);
+  border-radius: 4px;
+
+  box-shadow: none;
+
+  transform: none;
+  transition: border-color var(--transition);
+}
+
+/* Remove decorative circles and gradient effects from global .stat */
+
+.stats.dash-kpis > .stat::before,
+.stats.dash-kpis > .stat::after {
+  display: none;
+  content: none;
+}
+
+.stats.dash-kpis > .stat:hover {
+  transform: none;
+  background: var(--white);
+  border-color: var(--gray-3);
+  box-shadow: none;
+}
+
+
+/* KPI label */
+
+.stats.dash-kpis > .stat .stat-label {
+  display: block;
+
+  margin: 0 0 8px;
+
+  color: var(--gray-5);
+
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+
+/* KPI number */
+
+.stats.dash-kpis > .stat .stat-value {
+  display: block;
+
+  color: var(--gray-6);
+
+  font-size: 30px;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -.025em;
+
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* KPI note */
+
+.stats.dash-kpis > .stat .stat-note {
+  display: block;
+
+  margin: 7px 0 0;
+
+  color: var(--gray-5);
+
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 400;
+}
+
+
+/* Highlight: successful recruitment */
+
+.stats.dash-kpis > .stat.stat-good {
+  padding-top: 13px;
+
+  border-top: 3px solid var(--red-1);
+}
+
+.stats.dash-kpis > .stat.stat-good .stat-value {
+  color: var(--red-1);
+}
+
+
+/* Warning / negative outcome KPIs */
+
+.stats.dash-kpis > .stat.stat-warn {
+  background: var(--gray-1);
+  border-color: var(--gray-2);
+}
+
+.stats.dash-kpis > .stat.stat-warn:hover {
+  background: var(--gray-1);
+  border-color: var(--gray-3);
+}
+
+.stats.dash-kpis > .stat.stat-warn .stat-value {
+  color: var(--gray-5);
+}
+
+.stats.dash-kpis > .stat.stat-warn .stat-label,
+.stats.dash-kpis > .stat.stat-warn .stat-note {
+  color: var(--gray-5);
+}
+
+
+/* =========================================================
+   03. DASHBOARD DATA TABLE
+   ========================================================= */
+
+table.dash-table {
+  width: 100%;
+  min-width: 620px;
+
+  margin: 0;
+
+  color: var(--gray-6);
+  background: var(--white);
+
+  border-collapse: separate;
+  border-spacing: 0;
+
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+
+/* Header */
+
+table.dash-table thead th {
+  padding: 11px 13px;
+
+  color: var(--gray-6);
+  background: var(--gray-1);
+
+  border-bottom: 1px solid var(--gray-2);
+
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 700;
+
+  text-align: center;
+  white-space: nowrap;
+}
+
+table.dash-table thead th:first-child {
+  text-align: left;
+}
+
+
+/* Cells */
+
+table.dash-table tbody td {
+  padding: 11px 13px;
+
+  color: var(--gray-6);
+  background: var(--white);
+
+  border-bottom: 1px solid var(--gray-2);
+
+  font-size: 13px;
+  line-height: 1.45;
+
+  text-align: center;
+  vertical-align: middle;
+
+  font-variant-numeric: tabular-nums;
+}
+
+table.dash-table tbody td:first-child {
+  min-width: 150px;
+
+  color: var(--gray-6);
+
+  text-align: left;
+  font-weight: 600;
+
+  font-variant-numeric: normal;
+}
+
+
+/* Hover */
+
+table.dash-table tbody tr:hover td {
+  background: var(--gray-1);
+}
+
+
+/* Selected row */
+
+table.dash-table tbody tr.is-selected td {
+  background: #FFF0F0;
+}
+
+table.dash-table tbody tr.is-selected td:first-child {
+  box-shadow: inset 2px 0 0 var(--red-1);
+}
+
+
+/* Last row */
+
+table.dash-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+
+/* Links */
+
+table.dash-table a {
+  color: var(--red-2);
+  font-weight: 700;
+}
+
+
+/* =========================================================
+   04. DASHBOARD HORIZONTAL BAR CHART
+   Structure:
+   .dash-bars
+     > .dash-bar
+       > .dash-bar-label
+       > .dash-bar-track
+         > .dash-bar-fill
+       > .dash-bar-num
+   ========================================================= */
+
+.dash-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 4px 0;
+}
+
+
+/* One chart row */
+
+.dash-bars > .dash-bar {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 42px;
+
+  align-items: center;
+  gap: 12px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+}
+
+
+/* Step label */
+
+.dash-bar-label {
+  min-width: 0;
+
+  color: var(--gray-6);
+
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 500;
+
+  overflow-wrap: break-word;
+}
+
+
+/* Track */
+
+.dash-bar-track {
+  position: relative;
+
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+  height: 10px;
+
+  overflow: hidden;
+
+  background: var(--gray-1);
+
+  border-radius: 999px;
+}
+
+
+/* Fill */
+
+.dash-bar-fill {
+  display: block;
+
+  width: 0;
+  height: 100%;
+
+  background: var(--gray-6);
+
+  border-radius: 999px;
+
+  transition: width .3s ease;
+}
+
+
+/* Highlight the final bar */
+
+.dash-bars > .dash-bar:last-child .dash-bar-fill {
+  background: var(--red-1);
+}
+
+
+/* Numeric value */
+
+.dash-bar-num {
+  min-width: 0;
+
+  color: var(--gray-6);
+
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 700;
+
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* =========================================================
+   05. DASHBOARD SECTION SPACING
+   Keep existing .section-grid two-column layout
+   ========================================================= */
+
+.section-grid:has(.dash-bars),
+.section-grid:has(.dash-table) {
+  align-items: start;
+}
+
+.section-grid > .panel {
+  min-width: 0;
+}
+
+.section-grid .panel-head {
+  min-height: 48px;
+}
+
+.section-grid .panel-body {
+  min-width: 0;
+}
+
+
+/* =========================================================
+   06. DASHBOARD RESPONSIVE — TABLET
+   ========================================================= */
+
+@media (max-width: 1050px) {
+  .stats.dash-kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .stats.dash-kpis > .stat {
+    min-height: 104px;
+    padding: 13px;
+  }
+
+  .stats.dash-kpis > .stat .stat-value {
+    font-size: 27px;
+  }
+
+  .dash-bars > .dash-bar {
+    grid-template-columns: 125px minmax(0, 1fr) 38px;
+    gap: 9px;
+  }
+}
+
+
+/* =========================================================
+   07. DASHBOARD RESPONSIVE — MOBILE
+   ========================================================= */
+
+@media (max-width: 650px) {
+
+  h2.dash-title {
+    margin: 21px 0 12px;
+
+    font-size: 18px;
+    line-height: 1.35;
+  }
+
+
+  /* KPI cards: 2 columns */
+
+  .stats.dash-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+
+    margin-bottom: 18px;
+  }
+
+  .stats.dash-kpis > .stat {
+    min-width: 0;
+    min-height: 94px;
+    height: auto;
+
+    padding: 11px 12px;
+  }
+
+  .stats.dash-kpis > .stat.stat-good {
+    padding-top: 9px;
+  }
+
+  .stats.dash-kpis > .stat .stat-label {
+    margin-bottom: 5px;
+
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .stats.dash-kpis > .stat .stat-value {
+    font-size: 25px;
+    line-height: 1.1;
+  }
+
+  .stats.dash-kpis > .stat .stat-note {
+    margin-top: 5px;
+
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+
+  /* Dashboard table uses existing mobile card pattern */
+
+  .table-wrap table.dash-table {
+    width: 100%;
+    min-width: 0;
+
+    border-collapse: separate;
+    border-spacing: 0 9px;
+  }
+
+  .table-wrap table.dash-table thead {
+    display: none;
+  }
+
+  .table-wrap table.dash-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .table-wrap table.dash-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 0 10px;
+
+    width: 100%;
+    margin-bottom: 9px;
+    padding: 9px 11px;
+
+    background: var(--white);
+
+    border: 1px solid var(--gray-2);
+    border-radius: 4px;
+  }
+
+  .table-wrap table.dash-table tbody td {
+    min-width: 0;
+
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 5px;
+
+    padding: 6px 0;
+
+    color: var(--gray-6);
+    background: transparent;
+
+    border: 0;
+
+    font-size: 12px;
+    line-height: 1.4;
+
+    text-align: left;
+
+    overflow-wrap: anywhere;
+  }
+
+  .table-wrap table.dash-table tbody td::before {
+    content: attr(data-label);
+
+    flex: 0 0 68px;
+    max-width: 68px;
+
+    color: var(--gray-5);
+
+    font-size: 12px;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+
+  .table-wrap table.dash-table tbody td:first-child {
+    grid-column: 1 / -1;
+
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+
+    padding-bottom: 8px;
+
+    border-bottom: 1px solid var(--gray-2);
+
+    font-weight: 700;
+  }
+
+  .table-wrap table.dash-table tbody td:first-child::before {
+    content: attr(data-label);
+  }
+
+  .table-wrap table.dash-table tbody tr:hover td {
+    background: transparent;
+  }
+
+  .table-wrap table.dash-table tbody tr.is-selected {
+    background: #FFF0F0;
+    box-shadow: inset 2px 0 0 var(--red-1);
+  }
+
+  .table-wrap table.dash-table tbody tr.is-selected td {
+    background: transparent;
+  }
+
+
+  /* Bar chart: compact labels and tracks */
+
+  .dash-bars {
+    gap: 14px;
+  }
+
+  .dash-bars > .dash-bar {
+    grid-template-columns: minmax(82px, 105px) minmax(0, 1fr) 34px;
+    gap: 7px;
+  }
+
+  .dash-bar-label {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .dash-bar-track {
+    height: 9px;
+  }
+
+  .dash-bar-num {
+    font-size: 12px;
+  }
+
+
+  /* Keep dashboard section grid in one column on mobile */
+
+  .section-grid:has(.dash-bars),
+  .section-grid:has(.dash-table) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+}
+
+
+/* =========================================================
+   08. VERY SMALL MOBILE
+   ========================================================= */
+
+@media (max-width: 390px) {
+  .stats.dash-kpis {
+    gap: 7px;
+  }
+
+  .stats.dash-kpis > .stat {
+    min-height: 88px;
+    padding: 10px;
+  }
+
+  .stats.dash-kpis > .stat .stat-value {
+    font-size: 23px;
+  }
+
+  .dash-bars > .dash-bar {
+    grid-template-columns: minmax(72px, 90px) minmax(0, 1fr) 30px;
+    gap: 6px;
+  }
+
+  .dash-bar-label,
+  .dash-bar-num {
+    font-size: 12px;
+  }
+}
+
+
+/* =========================================================
+   09. DASHBOARD ACCESSIBILITY & OVERFLOW SAFETY
+   ========================================================= */
+
+.dash-title,
+.dash-kpis,
+.dash-kpis > .stat,
+.dash-table,
+.dash-bars,
+.dash-bar,
+.dash-bar-label,
+.dash-bar-track {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dash-kpis *,
+.dash-table *,
+.dash-bars * {
+  overflow-wrap: break-word;
+}
+
+.dash-kpis .stat-value,
+.dash-bar-num,
+.dash-table td {
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-kpis .stat:focus-visible,
+.dash-table tr:focus-visible {
+  outline: 2px solid var(--red-2);
+  outline-offset: 2px;
+}
 </style>
 
 <style>
@@ -3717,13 +4415,15 @@ var S = {
 };
 
 var NAV = [
+  { group: 'Báo cáo' },
+  { id: 'dashboard', label: 'Dashboard' },
   { group: 'Tuyển dụng' },
   { id: 'candidates', label: 'Danh sách ứng viên', count: true },
   { id: 'profile', label: 'Hồ sơ ứng viên' },
-  { id: 'import', label: 'Nhập và sàng lọc' },
-  { group: 'Công cụ' },
-  { id: 'mail', label: 'Soạn mail' },
-  { id: 'forms', label: 'Biểu mẫu' },
+  { id: 'import', label: 'Nhập và sàng lọc', edit: true },
+  { group: 'Công cụ', edit: true },
+  { id: 'mail', label: 'Soạn mail', edit: true },
+  { id: 'forms', label: 'Biểu mẫu', edit: true },
   { group: 'Cấu hình', admin: true },
   { id: 'rules', label: 'Luật mail', admin: true },
   { id: 'catalog', label: 'Danh mục', admin: true },
@@ -3751,11 +4451,11 @@ var PROFILE_GROUPS = [
   { ten: 'Cá nhân', fields: ['hoTen', 'ngaySinh', 'gioiTinh', 'sdt', 'email', 'noiO', 'queQuan', 'chieuCao', 'canNang', 'chieuCaoGoc'] },
   { ten: 'Học vấn và kinh nghiệm', fields: ['bangCap', 'chuyenNganh', 'chungChi', 'lichSuLamViec'] },
   { ten: 'Ứng tuyển', fields: ['nhaMayUngTuyen', 'viTri', 'nhaMay', 'xuong', 'lm', 'nguonBietTin', 'daTungPV', 'thoiGianPV', 'luongGoc', 'luongHienTai', 'luongKyVong', 'nguonNIC'] },
-  { ten: 'Phỏng vấn và offer', fields: ['ngayPV', 'ketQuaPV', 'offerGross', 'phuCap', 'jr', 'costCenter'] },
+  { ten: 'Phỏng vấn và offer', fields: ['ngayPV', 'ketQuaPV', 'offerGross', 'phuCap', 'jr', 'costCenter', 'danhGiaPV'] },
   { ten: 'Khám sức khỏe và onboard', fields: ['noiKham', 'ngayKham', 'ketQuaKham', 'ngayOnboard'] },
-  { ten: 'Theo dõi', fields: ['buoc', 'hanBuoc', 'ketQuaSangLoc', 'lyDoSangLoc', 'canKiemTay', 'nhacNho', 'ghiChu'] }
+  { ten: 'Theo dõi', fields: ['buoc', 'hanBuoc', 'lyDoDung', 'ngayDung', 'ketQuaSangLoc', 'lyDoSangLoc', 'canKiemTay', 'nhacNho', 'ghiChu'] }
 ];
-var LONG_FIELDS = { lichSuLamViec: 1, lyDoSangLoc: 1, ghiChu: 1, nhacNho: 1, daTungPV: 1 };
+var LONG_FIELDS = { danhGiaPV: 1,  lichSuLamViec: 1, lyDoSangLoc: 1, ghiChu: 1, nhacNho: 1, daTungPV: 1 };
 
 var SAMPLE_PASTE = [
   ['Dấu thời gian', 'Họ và tên ứng viên', 'Ngày/tháng/năm sinh', 'Giới tính', 'Số điện thoại liên hệ', 'Chiều cao, cân nặng', 'Bằng cấp cao nhất', 'Chuyên ngành học - Tên Trường', 'Nhà máy ứng tuyển', 'Vị trí mong muốn ứng tuyển', 'Bạn biết đến thông tin tuyển dụng qua đâu?', 'Mức lương hiện tại và mức lương kỳ vọng', 'Bạn đã từng tham gia phỏng vấn/làm việc tại nhà máy nào của Hitachi Energy Việt Nam chưa?'],
@@ -3834,6 +4534,8 @@ function fail(e) { toast(e && e.message ? e.message : String(e)); }
 function storeToken(t) { S.token = t || ''; try { if (t) localStorage.setItem('hctd_token', t); else localStorage.removeItem('hctd_token'); } catch (e) { } }
 function readToken() { try { return localStorage.getItem('hctd_token') || ''; } catch (e) { return ''; } }
 function isAdmin() { return S.user && S.user.quyen === 'Quản trị'; }
+function isViewer() { return S.user && S.user.quyen === 'Xem báo cáo'; }
+function navAllowed(n) { return !(n.admin && !isAdmin()) && !(n.edit && isViewer()); }
 function label(key) {
   var f = (S.data.schema.UNG_VIEN || []).filter(function (x) { return x[0] === key; })[0];
   return f ? f[1] : (MAIL_COL_LABELS[key] || key);
@@ -3921,7 +4623,7 @@ function showApp() {
 function renderNav() {
   var h = '';
   NAV.forEach(function (n) {
-    if (n.admin && !isAdmin()) return;
+    if (!navAllowed(n)) return;
     if (n.group) { h += '<div class="nav-label">' + esc(n.group) + '</div>'; return; }
     var cnt = n.count ? '<span class="nav-number">' + cands().filter(function (c) { return matchFactory(c, S.user.nhaMay); }).length + '</span>' : '';
     h += '<button class="' + (S.screen === n.id ? 'active' : '') + '"' + (S.screen === n.id ? ' aria-current="page"' : '') + ' data-action="nav" data-screen="' + n.id + '" id="nav-' + n.id + '">' + esc(n.label) + cnt + '</button>';
@@ -3942,7 +4644,7 @@ function go(screen) {
   }
   S.leaveArmed = '';
   var item = NAV.filter(function (n) { return n.id === screen; })[0];
-  if (!item || (item.admin && !isAdmin())) screen = 'candidates';
+  if (!item || !navAllowed(item)) screen = isViewer() ? 'dashboard' : 'candidates';
   if (screen === 'password') item = { label: 'Đổi mật khẩu' };
   S.screen = screen;
   renderNav();
@@ -3952,10 +4654,108 @@ function go(screen) {
 }
 
 function render() {
-  var fn = { candidates: renderCandidates, profile: renderProfile, import: renderImport, mail: renderMail, forms: renderForms, rules: renderRules, catalog: renderCatalog, admin: renderAdmin, password: renderPassword }[S.screen];
+  var fn = { dashboard: renderDashboard, candidates: renderCandidates, profile: renderProfile, import: renderImport, mail: renderMail, forms: renderForms, rules: renderRules, catalog: renderCatalog, admin: renderAdmin, password: renderPassword }[S.screen];
   $('content').innerHTML = fn ? fn() : '';
   if (S.screen === 'candidates') updateCandidateTable();
   if (S.screen === 'mail') updateMailList();
+  if (isViewer()) document.querySelectorAll('#content [data-field]').forEach(function (el) { el.disabled = true; });
+}
+
+// ---------------- Dashboard (báo cáo theo tuần) ----------------
+function weekStart(d) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); var wd = (x.getDay() + 6) % 7; x.setDate(x.getDate() - wd); return x; }
+function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function fmtD(d) { return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2); }
+function fmtDY(d) { return fmtD(d) + '/' + d.getFullYear(); }
+function inRange(s, a, b) { var d = parseVnDate(s); return !!d && d >= a && d < b; }
+var DASH_STEPS = ['Sàng lọc', 'Mời PV', 'Phỏng vấn', 'Đánh giá', 'HRBP duyệt offer', 'Gửi offer', 'Khám sức khỏe', 'Hồ sơ bản cứng', 'Onboard'];
+function dashPool() {
+  var f = S.dash || {};
+  return cands().filter(function (c) {
+    if (c.nguon === 'Giả' && !f.fake) return false;
+    if (f.nhaMay && !matchFactory(c, f.nhaMay)) return false;
+    if (f.xuong && (c.xuong || '') !== f.xuong) return false;
+    return true;
+  });
+}
+function weekMetrics(pool, a, b) {
+  var inPV = pool.filter(function (c) { return inRange(c.ngayPV, a, b); });
+  var stopIn = function (reason) { return pool.filter(function (c) { return c.lyDoDung === reason && inRange(c.ngayDung || c.ngayPV, a, b); }); };
+  return {
+    ungTuyen: pool.filter(function (c) { return c.nguon === 'Form ứng tuyển' && inRange(c.ngayNhap, a, b); }),
+    lichPV: inPV,
+    denPV: inPV.filter(function (c) { return c.ketQuaPV === 'Đạt' || c.ketQuaPV === 'Không đạt'; }),
+    khongDen: inPV.filter(function (c) { return c.ketQuaPV === 'Không đến'; }),
+    trungTuyen: inPV.filter(function (c) { return c.ketQuaPV === 'Đạt'; }),
+    tuChoiOffer: stopIn('Từ chối offer'),
+    huyOnboard: stopIn('Hủy onboard'),
+    onboard: pool.filter(function (c) { return c.buoc === 'Onboard' && inRange(c.ngayOnboard, a, b); })
+  };
+}
+function pct(n, d) { return d ? Math.round(n * 100 / d) + '%' : '–'; }
+function renderDashboard() {
+  S.dash = S.dash || { nhaMay: S.user.nhaMay === 'Bất kỳ' ? '' : (S.user.nhaMay || ''), xuong: '', week: '', fake: false };
+  var f = S.dash, pool = dashPool();
+  var thisWeek = weekStart(new Date());
+  var latest = null;
+  pool.forEach(function (c) { var d = parseVnDate(c.ngayPV); if (d && d < addDays(thisWeek, 7) && (!latest || d > latest)) latest = d; });
+  var weekSel = f.week ? parseVnDate(f.week) : (latest ? weekStart(latest) : thisWeek);
+  var weeks = []; for (var i = 7; i >= 0; i--) weeks.push(addDays(thisWeek, -7 * i));
+  if (!weeks.some(function (w) { return +w === +weekSel; })) weeks.push(weekSel);
+  weeks.sort(function (x, y) { return x - y; });
+  var m = weekMetrics(pool, weekSel, addDays(weekSel, 7));
+  var kpi = function (lbl, arr, note, tone) {
+    return '<div class="stat' + (tone ? ' stat-' + tone : '') + '"><div class="stat-label">' + esc(lbl) + '</div><div class="stat-value">' + arr.length + '</div><div class="stat-note">' + esc(note || '') + '</div></div>';
+  };
+  var weekOpts = weeks.slice().reverse().map(function (w) { return { v: fmtDY(w), t: 'Tuần ' + fmtD(w) + ' – ' + fmtDY(addDays(w, 6)) }; });
+  var h = head('Dashboard', 'Tình hình tuyển dụng theo tuần: phỏng vấn, trúng tuyển, onboard, từ chối.',
+    '<button class="btn" data-action="dash-export" id="btnDashExport">Xuất báo cáo (.xlsx)</button>');
+  h += '<div class="panel"><div class="toolbar">' +
+    '<select id="dashWeek" aria-label="Chọn tuần">' + options(weekOpts, fmtDY(weekSel)) + '</select>' +
+    '<select id="dashFactory" aria-label="Lọc nhà máy">' + options(['PGHV', 'PGTR'], f.nhaMay, 'Tất cả nhà máy') + '</select>' +
+    '<select id="dashWorkshop" aria-label="Lọc xưởng">' + options(workshops(), f.xuong, 'Tất cả xưởng') + '</select>' +
+    (cands().some(function (c) { return c.nguon === 'Giả'; }) ? '<label class="select-all"><input type="checkbox" id="dashFake"' + (f.fake ? ' checked' : '') + '> Tính cả dữ liệu thử</label>' : '') +
+    '</div></div>';
+  h += '<h2 class="dash-title">Tuần ' + fmtD(weekSel) + ' – ' + fmtDY(addDays(weekSel, 6)) + '</h2>';
+  h += '<div class="stats dash-kpis">' +
+    kpi('Lịch phỏng vấn', m.lichPV, 'Ứng viên có lịch trong tuần') +
+    kpi('Đến phỏng vấn', m.denPV, 'Tỉ lệ đến ' + pct(m.denPV.length, m.lichPV.length)) +
+    kpi('Trúng tuyển', m.trungTuyen, 'Tỉ lệ chọn ' + pct(m.trungTuyen.length, m.denPV.length), 'good') +
+    kpi('Onboard', m.onboard, 'Đi làm trong tuần') +
+    kpi('Không đến PV', m.khongDen, '', 'warn') +
+    kpi('Từ chối offer', m.tuChoiOffer, '', 'warn') +
+    kpi('Hủy onboard', m.huyOnboard, '', 'warn') +
+    kpi('Ứng tuyển qua form', m.ungTuyen, 'Hồ sơ mới trong tuần') + '</div>';
+  var ws = uniq(m.lichPV.map(function (c) { return c.xuong || 'Chưa gán'; }).concat(m.onboard.map(function (c) { return c.xuong || 'Chưa gán'; })));
+  h += '<div class="section-grid"><div class="panel"><div class="panel-head"><h3 style="margin:0">Theo xưởng</h3></div><div class="table-wrap"><table class="dash-table"><thead><tr><th>Xưởng</th><th>Lịch PV</th><th>Đến PV</th><th>Trúng tuyển</th><th>Onboard</th></tr></thead><tbody>' +
+    (ws.length ? ws.map(function (w) {
+      var by = function (arr) { return arr.filter(function (c) { return (c.xuong || 'Chưa gán') === w; }).length; };
+      return '<tr><td data-label="Xưởng"><b>' + esc(w) + '</b></td><td data-label="Lịch PV">' + by(m.lichPV) + '</td><td data-label="Đến PV">' + by(m.denPV) + '</td><td data-label="Trúng tuyển">' + by(m.trungTuyen) + '</td><td data-label="Onboard">' + by(m.onboard) + '</td></tr>';
+    }).join('') : '<tr><td colspan="5" class="muted">Chưa có dữ liệu trong tuần.</td></tr>') + '</tbody></table></div></div>';
+  var watch = m.tuChoiOffer.concat(m.huyOnboard, m.khongDen);
+  h += '<div class="panel"><div class="panel-head"><h3 style="margin:0">Không đến, từ chối, hủy onboard</h3></div><div class="table-wrap"><table class="dash-table"><thead><tr><th>Họ tên</th><th>Xưởng</th><th>Trường hợp</th><th>Ngày</th></tr></thead><tbody>' +
+    (watch.length ? watch.map(function (c) {
+      var why = c.ketQuaPV === 'Không đến' && !c.lyDoDung ? 'Không đến PV' : c.lyDoDung;
+      return '<tr><td data-label="Họ tên"><a href="#" data-action="open-profile" data-ma="' + esc(c.ma) + '">' + esc(c.hoTen) + '</a></td><td data-label="Xưởng">' + esc(c.xuong || '') + '</td><td data-label="Trường hợp"><span class="tag ' + (why === 'Không đến PV' ? 'gray' : 'red') + '">' + esc(why) + '</span></td><td data-label="Ngày">' + esc(c.ngayDung || c.ngayPV) + '</td></tr>';
+    }).join('') : '<tr><td colspan="4" class="muted">Không có trường hợp nào trong tuần.</td></tr>') + '</tbody></table></div></div></div>';
+  h += '<div class="panel"><div class="panel-head"><h3 style="margin:0">8 tuần gần nhất</h3><span class="mini">Tuần tính từ thứ Hai</span></div><div class="table-wrap"><table class="dash-table" id="dashWeekly"><thead><tr><th>Tuần</th><th>Lịch PV</th><th>Đến PV</th><th>Trúng tuyển</th><th>Tỉ lệ chọn</th><th>Onboard</th><th>Không đến</th><th>Từ chối offer</th><th>Hủy onboard</th></tr></thead><tbody>' +
+    weeks.slice().reverse().map(function (w) {
+      var x = weekMetrics(pool, w, addDays(w, 7)), cur = +w === +weekSel;
+      return '<tr' + (cur ? ' class="is-selected"' : '') + '><td data-label="Tuần">' + fmtD(w) + ' – ' + fmtD(addDays(w, 6)) + '</td><td data-label="Lịch PV">' + x.lichPV.length + '</td><td data-label="Đến PV">' + x.denPV.length + '</td><td data-label="Trúng tuyển"><b>' + x.trungTuyen.length + '</b></td><td data-label="Tỉ lệ chọn">' + pct(x.trungTuyen.length, x.denPV.length) + '</td><td data-label="Onboard">' + x.onboard.length + '</td><td data-label="Không đến">' + x.khongDen.length + '</td><td data-label="Từ chối offer">' + x.tuChoiOffer.length + '</td><td data-label="Hủy onboard">' + x.huyOnboard.length + '</td></tr>';
+    }).join('') + '</tbody></table></div></div>';
+  var nowStep = DASH_STEPS.map(function (st) { return { st: st, n: pool.filter(function (c) { return c.buoc === st; }).length }; });
+  var max = Math.max.apply(null, nowStep.map(function (x) { return x.n; }).concat([1]));
+  var soon = pool.filter(function (c) { return c.buoc !== 'Onboard' && c.buoc !== 'Dừng' && inRange(c.ngayOnboard, todayStart(), addDays(todayStart(), 15)); });
+  var pvSoon = pool.filter(function (c) { return inRange(c.ngayPV, todayStart(), addDays(todayStart(), 8)) && !c.ketQuaPV; });
+  h += '<div class="section-grid"><div class="panel"><div class="panel-head"><h3 style="margin:0">Ứng viên đang ở từng bước</h3></div><div class="panel-body dash-bars">' +
+    nowStep.map(function (x) { return '<div class="dash-bar"><span class="dash-bar-label">' + esc(x.st) + '</span><span class="dash-bar-track"><span class="dash-bar-fill" style="width:' + Math.round(x.n * 100 / max) + '%"></span></span><span class="dash-bar-num">' + x.n + '</span></div>'; }).join('') +
+    '</div></div><div class="panel"><div class="panel-head"><h3 style="margin:0">Sắp tới</h3></div><div class="panel-body">' +
+    '<div class="mini" style="margin-bottom:6px"><b>Phỏng vấn 7 ngày tới:</b> ' + pvSoon.length + ' ứng viên</div>' +
+    uniq(pvSoon.map(function (c) { return String(c.ngayPV).slice(0, 10); })).map(function (d) { return '<div class="note-line">' + esc(d) + ': ' + pvSoon.filter(function (c) { return String(c.ngayPV).slice(0, 10) === d; }).length + ' người</div>'; }).join('') +
+    '<div class="mini" style="margin:12px 0 6px"><b>Onboard 14 ngày tới:</b> ' + soon.length + ' ứng viên</div>' +
+    soon.map(function (c) { return '<div class="note-line">' + esc(c.ngayOnboard) + ' · ' + esc(c.hoTen) + ' · ' + esc(c.xuong || '') + '</div>'; }).join('') +
+    '<div class="mini" style="margin:12px 0 6px"><b>Chờ HRBP duyệt offer:</b> ' + pool.filter(function (c) { return c.buoc === 'HRBP duyệt offer'; }).length + ' ứng viên</div>' +
+    '</div></div></div>';
+  return h;
 }
 
 function head(title, sub, actions) {
@@ -3982,7 +4782,7 @@ function renderCandidates() {
   var dates = uniq(cands().map(function (c) { return String(c.ngayPV || '').slice(0, 10); })).sort(function (a, b) {
     return a.split('/').reverse().join('') < b.split('/').reverse().join('') ? 1 : -1;
   });
-  return head('Danh sách ứng viên', 'Theo dõi hồ sơ và bước tuyển dụng',
+  return head('Danh sách ứng viên', 'Theo dõi hồ sơ và bước tuyển dụng', isViewer() ? '' :
       '<button class="btn" data-action="add-candidate-open" id="btnAddCandidate">Thêm ứng viên</button>' +
       '<button class="btn" data-action="nav" data-screen="import">Nhập và sàng lọc</button>' +
       '<button class="btn primary" data-action="mail-from-selection" id="btnMailSelected">Soạn mail</button>') +
@@ -4020,13 +4820,15 @@ function updateCandidateTable() {
     '<select id="bulkStep" aria-label="Bước muốn chuyển tới" style="width:auto">' + options(S.data.lists.steps, '', 'Chuyển sang bước...') + '</select>' +
     '<button class="btn small" data-action="bulk-step"' + (selCount ? '' : ' disabled') + '>Chuyển bước</button>' +
     '<button class="btn small" data-action="clear-selection"' + (selCount ? '' : ' disabled') + '>Bỏ chọn</button>';
+  if (isViewer()) $('bulkBar').innerHTML = '<span class="muted">Đang hiện ' + list.length + ' ứng viên</span>';
   if (!list.length) { $('candTableWrap').innerHTML = '<div class="empty">Không có ứng viên khớp bộ lọc.</div>'; return; }
   var allSel = list.every(function (c) { return S.sel[c.ma]; });
   var showFactory = !S.filters.nhaMay; // đang lọc một nhà máy thì ẩn cột Nhà máy cho bảng gọn
-  var h = '<table><thead><tr><th><input type="checkbox" data-action="select-all" id="selAll"' + (allSel ? ' checked' : '') + ' aria-label="Chọn tất cả"></th>' +
+  var ro = isViewer();
+  var h = '<table><thead><tr>' + (ro ? '' : '<th><input type="checkbox" data-action="select-all" id="selAll"' + (allSel ? ' checked' : '') + ' aria-label="Chọn tất cả"></th>') +
     '<th>Mã</th><th>Họ tên</th><th>SĐT</th><th>Vị trí</th><th>Xưởng</th>' + (showFactory ? '<th>Nhà máy</th>' : '') + '<th>Ngày PV</th><th>Sàng lọc</th><th>Bước</th><th>Quản lý</th></tr></thead><tbody>';
   list.forEach(function (c) {
-    h += '<tr' + (S.sel[c.ma] ? ' class="is-selected"' : '') + '><td><input type="checkbox" data-action="select-one" data-ma="' + esc(c.ma) + '"' + (S.sel[c.ma] ? ' checked' : '') + ' aria-label="Chọn ' + esc(c.hoTen) + '"></td>' +
+    h += '<tr' + (S.sel[c.ma] ? ' class="is-selected"' : '') + '>' + (ro ? '' : '<td><input type="checkbox" data-action="select-one" data-ma="' + esc(c.ma) + '"' + (S.sel[c.ma] ? ' checked' : '') + ' aria-label="Chọn ' + esc(c.hoTen) + '"></td>') +
       '<td data-label="Mã">' + esc(c.ma) + '</td>' +
       '<td data-label="Họ tên"><a href="#" data-action="open-profile" data-ma="' + esc(c.ma) + '">' + esc(c.hoTen || '(chưa có tên)') + '</a></td>' +
       '<td data-label="SĐT">' + esc(c.sdt) + '</td>' +
@@ -4047,7 +4849,7 @@ function fieldInput(key, value) {
   var L = S.data.lists, id = 'pf-' + key;
   var sel = {
     gioiTinh: ['Nam', 'Nữ', 'Khác'], nhaMay: L.factories, buoc: L.steps, ketQuaSangLoc: ['Đạt', 'Cần xem', 'Chưa đạt'],
-    ketQuaPV: ['Đạt', 'Không đạt', 'Chờ'], ketQuaKham: ['Đạt', 'Không đạt', 'Chờ kết quả'], nguonNIC: ['NIC', 'HE'], xuong: workshops()
+    ketQuaPV: ['Đạt', 'Không đạt', 'Không đến', 'Chờ'], lyDoDung: L.stopReasons || [], ketQuaKham: ['Đạt', 'Không đạt', 'Chờ kết quả'], nguonNIC: ['NIC', 'HE'], xuong: workshops()
   }[key];
   if (sel) {
     var list = sel.slice(); if (value && list.indexOf(value) < 0) list.push(value);
@@ -4070,7 +4872,16 @@ function renderProfile() {
     var cls = c.buoc === 'Dừng' ? '' : i < cur ? 'done' : i === cur ? 'current' : '';
     return '<div class="step ' + cls + '"><div class="step-dot"></div>' + esc(s) + '</div>';
   }).join('') + '</div></div>';
-  var groups = PROFILE_GROUPS.map(function (g) {
+  var VIEW_HIDE = { chieuCaoGoc: 1, luongGoc: 1, canKiemTay: 1, nhacNho: 1, lyDoSangLoc: 1, hanBuoc: 1 };
+  var groups = isViewer() ? PROFILE_GROUPS.map(function (g) {
+    // Tài khoản xem báo cáo: chỉ hiện thông tin đã có, dạng nhãn - giá trị, không có ô nhập
+    var items = g.fields.filter(function (k) { return !VIEW_HIDE[k] && String(c[k] || '').trim(); });
+    if (!items.length) return '';
+    return '<div class="panel"><div class="panel-head"><h3 style="margin:0">' + esc(g.ten) + '</h3></div><div class="panel-body"><div class="info-grid">' +
+      items.map(function (k) {
+        return '<div class="info-item"' + (LONG_FIELDS[k] ? ' style="grid-column:1/-1"' : '') + '><label>' + esc(label(k)) + '</label><div>' + esc(c[k]).replace(/ \| /g, '<br>') + '</div></div>';
+      }).join('') + '</div></div></div>';
+  }).join('') : PROFILE_GROUPS.map(function (g) {
     return '<div class="panel"><div class="panel-head"><h3 style="margin:0">' + esc(g.ten) + '</h3></div><div class="panel-body"><div class="form-grid">' +
       g.fields.map(function (k) {
         return '<div class="field' + (LONG_FIELDS[k] ? '" style="grid-column:1/-1' : '') + '"><label for="pf-' + k + '">' + esc(label(k)) + '</label>' + fieldInput(k, c[k]) + '</div>';
@@ -4082,7 +4893,7 @@ function renderProfile() {
   var hist = S.history && S.history.ma === c.ma ? renderHistory(S.history.rows) : '<button class="btn small" data-action="load-history">Xem lịch sử</button>';
   return head(c.hoTen || '(chưa có tên)', c.ma + ' · ' + (c.viTri || 'Chưa có vị trí') + (c.xuong ? ' · ' + c.xuong : '') + (c.nguon ? ' · Nguồn: ' + c.nguon : ''),
       '<button class="btn" data-action="nav" data-screen="candidates">Quay lại danh sách</button>' +
-      '<button class="btn primary" data-action="save-profile" id="btnSaveProfile">Lưu hồ sơ</button>') +
+      (isViewer() ? '' : '<button class="btn primary" data-action="save-profile" id="btnSaveProfile">Lưu hồ sơ</button>')) +
     '<div class="inline">' + resultTag(c.ketQuaSangLoc) + '<span class="tag blue">' + esc(c.buoc) + '</span>' +
       (c.hanBuoc ? '<span class="tag gray">Hạn: ' + esc(c.hanBuoc) + '</span>' : '') +
       (c.canKiemTay ? '<span class="tag amber">Cần kiểm tay: ' + esc(c.canKiemTay) + '</span>' : '') + '</div>' +
@@ -4755,12 +5566,24 @@ var A = {
       toast('Đã tạo file Excel.');
     }).catch(fail);
   },
+  'dash-export': function () {
+    if (!window.XLSX) { toast('Chưa tải được thư viện xuất Excel. Kiểm tra mạng rồi thử lại.'); return; }
+    var t = $('dashWeekly'); if (!t) return;
+    var wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.table_to_sheet(t), 'Theo tuan');
+    var pool = dashPool();
+    var rows = [['Mã', 'Họ tên', 'Xưởng', 'Nhà máy', 'Ngày PV', 'Kết quả PV', 'Bước', 'Ngày onboard', 'Lý do dừng', 'Ngày dừng']]
+      .concat(pool.map(function (c) { return [c.ma, c.hoTen, c.xuong, c.nhaMay, c.ngayPV, c.ketQuaPV, c.buoc, c.ngayOnboard, c.lyDoDung, c.ngayDung]; }));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Ung vien');
+    XLSX.writeFile(wb, 'bao-cao-tuyen-dung-' + new Date().toISOString().slice(0, 10) + '.xlsx');
+    toast('Đã tạo file báo cáo.');
+  },
   'load-log': function () { call('readLog').then(function (rows) { S.logRows = rows; render(); }).catch(fail); }
 };
 
 function afterLogin(r) {
   storeToken(r.token);
-  return loadAll().then(function () { S.screen = 'candidates'; showApp(); });
+  return loadAll().then(function () { S.screen = isViewer() ? 'dashboard' : 'candidates'; showApp(); });
 }
 
 document.addEventListener('click', function (e) {
@@ -4802,6 +5625,10 @@ document.addEventListener('change', function (e) {
     updateMailList();
   }
   if (t.id === 'mailAllSteps') { S.mailAllSteps = t.checked; updateMailList(); }
+  if (t.id === 'dashWeek') { S.dash.week = t.value; render(); }
+  if (t.id === 'dashFactory') { S.dash.nhaMay = t.value; render(); }
+  if (t.id === 'dashWorkshop') { S.dash.xuong = t.value; render(); }
+  if (t.id === 'dashFake') { S.dash.fake = t.checked; render(); }
   if (t.id === 'mailFactory') { S.filters.nhaMay = t.value; updateMailList(); }
   if (t.id === 'previewFactory') { S.previewFactory = t.value; $('previewBox').innerHTML = renderPreview(); }
   if (t.id === 'formsMa') { S.formsMa = t.value; S.formsResult = null; render(); }
