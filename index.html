@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Hiring Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--red1:#FA000F;--red2:#CC0000;--g1:#F4F4F4;--g5:#4D4D4D;--g6:#222222;--black:#0C0C0C}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Hitachi Sans",Inter,Arial,sans-serif;color:var(--g6);background:#fff;display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.hero{position:relative;overflow:hidden;background:radial-gradient(circle at 30% 25%,#ff2a33 0,var(--red1) 28%,#a8000c 58%,var(--black) 100%);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:48px}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;border:56px solid rgba(255,255,255,.06)}
+.hero:before{width:720px;height:720px;left:-260px;top:-300px}
+.hero:after{width:620px;height:620px;right:-320px;bottom:-280px}
+.hero h1{position:relative;font-size:clamp(40px,6vw,72px);font-weight:400;margin:0 0 10px;line-height:1.05}
+.hero p{position:relative;margin:0;font-size:18px}
+.side{display:flex;flex-direction:column;justify-content:center;padding:48px;max-width:520px}
+.side h2{color:var(--red1);font-weight:400;font-size:34px;margin:0 0 12px}
+.side p{color:var(--g5);line-height:1.6;margin:0 0 24px}
+.btn{display:inline-block;background:var(--red1);color:#fff;text-decoration:none;font-weight:600;padding:14px 22px;border-radius:4px}
+.btn:hover{background:var(--red2)}
+.btn:focus-visible{outline:2px solid var(--g6);outline-offset:3px}
+.note{font-size:13px;color:var(--g5);margin-top:18px}
+@media(max-width:700px){body{grid-template-columns:1fr;grid-template-rows:220px 1fr}.hero{padding:24px}.side{padding:24px}}
+</style>
+</head>
+<body>
+<section class="hero" aria-hidden="true"><h1>Hiring Tools</h1><p>Hitachi Energy</p></section>
+<main class="side">
+  <h2>Opening Hiring Tools…</h2>
+  <p>Internal recruitment workspace. You will be redirected to the secure sign-in page.</p>
+  <a class="btn" id="go" href="https://script.google.com/macros/s/AKfycbz7Z6CnAh8tTkPlwWGcamqrIbaOslqi7AVYLssa9d8MSm8z4Go5Ur3S3IXDVkmNJ9U/exec">Open Hiring Tools</a>
+  <p class="note">If nothing happens, click the button above.</p>
+</main>
+<script>setTimeout(function(){location.replace(document.getElementById('go').href)},600);</script>
+</body>
+</html>
