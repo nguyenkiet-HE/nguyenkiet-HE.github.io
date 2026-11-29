@@ -6156,6 +6156,9 @@ table, .stat-value, .dash-bar-num, .dash-table td { font-variant-numeric: tabula
     animation-iteration-count: 1 !important;
   }
 }
+/* Sửa nhỏ bố cục (29/11): nút ở chân thanh bên không tràn chữ khi giao diện tiếng Anh */
+.sidebar-actions { flex-wrap: wrap; }
+.sidebar-actions .btn { white-space: normal; line-height: 1.2; padding-left: 8px; padding-right: 8px; text-align: center; }
 </style>
 
 <style>
@@ -6881,8 +6884,8 @@ function go(screen) {
   }
   S.leaveArmed = '';
   var item = NAV.filter(function (n) { return n.id === screen; })[0];
-  if (!item || !navAllowed(item)) screen = 'home';
   if (screen === 'password') item = { label: 'Đổi mật khẩu' };
+  else if (!item || !navAllowed(item)) screen = 'home';
   S.screen = screen;
   renderNav();
   $('breadcrumb').textContent = 'Hiring Tools / ' + ((NAV.filter(function (n) { return n.id === screen; })[0] || item || {}).label || '');
