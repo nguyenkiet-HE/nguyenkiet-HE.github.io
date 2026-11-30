@@ -739,6 +739,11 @@ a:focus-visible,
   text-align: center;
 }
 
+/* Sửa thông tin ở bước xem trước */
+.pv-edit { margin-top: 8px; }
+.pv-edit > summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--gray-5, #555); }
+.pv-edit .field { margin-bottom: 0; }
+
 /* Đổi mật khẩu: 1 dòng, khung rộng vừa chữ; Đăng xuất: khung gọn */
 .profile .sidebar-actions .btn[data-action="open-password"] {
   flex: 1 1 auto;
@@ -6464,6 +6469,13 @@ var HT_DICT = {
   'Chưa có Gemini API key: hiện chỉ đọc được tệp Excel/CSV.': 'No Gemini API key has been set: only Excel/CSV files can be read at present.',
   'Dán key ở màn Tài khoản và hệ thống.': 'Please add the key under Accounts & system.', 'Vui lòng nhờ Quản trị cài key.': 'Please ask the administrator to set up the key.',
   'Tệp ứng viên (.xlsx, .xls, .csv, .pdf, .docx, .jpg, .png; tối đa {n} MB mỗi tệp)': 'Candidate files (.xlsx, .xls, .csv, .pdf, .docx, .jpg, .png; up to {n} MB each)',
+  'Bộ phận': 'Department', 'Nơi ở': 'Address', 'Chiều cao (cm)': 'Height (cm)', 'Cân nặng (kg)': 'Weight (kg)',
+  'Tự nhận (theo tên tệp)': 'Auto-detect (from file name)', 'Tự nhận trong bộ phận này': 'Auto-detect within this department',
+  'Để trống thì web tự nhận bộ phận và vị trí từ tên tệp (vd "PV NV KHO PGHV"). Chọn ở đây sẽ áp cho tất cả tệp trong lần đọc này.': 'If left empty, the system detects the department and position from the file name (e.g. "PV NV KHO PGHV"). A choice made here applies to all files in this reading.',
+  'Sửa thông tin': 'Edit details', 'Cập nhật và chấm lại': 'Update and re-screen',
+  'Đã sửa, cần bấm Cập nhật và chấm lại trước khi thêm.': 'Edited: please click Update and re-screen before adding.',
+  'Đã cập nhật và chấm lại.': 'Updated and re-screened.',
+  'Có hồ sơ đã sửa nhưng chưa chấm lại. Vui lòng bấm "Cập nhật và chấm lại" ở hồ sơ đó trước khi thêm.': 'Some edited profiles have not been re-screened. Please click "Update and re-screen" on those profiles before adding.',
   'Đọc tệp và xem trước': 'Read files and preview', 'Một số tệp chưa đọc được:': 'Some files could not be read:',
   'Vui lòng chọn ít nhất một tệp.': 'Please select at least one file.', 'Không đọc được ứng viên nào từ các tệp đã chọn.': 'No candidates could be read from the selected files.',
   'Đang đọc {n} tệp (CV đọc bằng AI, mỗi tệp khoảng {n}-{n} giây)...': 'Reading {n} file(s) (CVs are read by AI, about {n}-{n} seconds each)...', 'Đang đọc {n} tệp...': 'Reading {n} file(s)...',
@@ -6613,7 +6625,7 @@ var S = {
   screen: 'home', profileMa: '',
   filters: { q: '', nhaMay: '', xuong: '', buoc: '', ketQua: '', ngayPV: '' },
   sel: {}, mailSel: {}, mailType: '', mailQ: '', mailCards: [],
-  importTab: 'form', preview: null, previewSel: {}, previewFactory: '',
+  importTab: 'form', preview: null, previewSel: {}, previewFactory: '', pvOpen: {}, pvDirty: {}, fileChoice: { xuong: '', viTri: '' },
   catalogTab: 'criteria', edit: {}, screenResult: null, history: null, logRows: null,
   formsMa: '', formsResult: null, confirmKey: '', resetFor: '',
   dirty: {}, leaveArmed: '', mailAllSteps: false, mailStale: false, site: ''
@@ -7366,6 +7378,9 @@ function renderImport() {
   var fileBody = '<p class="muted">Chọn một hoặc nhiều tệp. Excel/CSV: dòng đầu là tiêu đề cột, web tự nhận cột. CV (PDF, Word .docx, ảnh): web gửi tới AI Gemini để đọc họ tên, ngày sinh, số điện thoại, học vấn, kinh nghiệm. Kết quả luôn hiện ở bước xem trước để bạn kiểm tra trước khi thêm.</p>' +
       ((cfg || {}).HAS_GEMINI_KEY ? ''
         : '<div class="notice warning">Chưa có Gemini API key: hiện chỉ đọc được tệp Excel/CSV. ' + (isAdmin() ? 'Dán key ở màn Tài khoản và hệ thống.' : 'Vui lòng nhờ Quản trị cài key.') + '</div>') +
+      '<div class="form-grid two" style="margin-bottom:6px"><div class="field"><label for="fileXuong">Bộ phận</label><select id="fileXuong">' + options(positionWorkshops(), S.fileChoice.xuong, 'Tự nhận (theo tên tệp)') + '</select></div>' +
+      '<div class="field"><label for="filePos">Vị trí</label><select id="filePos">' + filePosOptions() + '</select></div></div>' +
+      '<p class="mini" style="margin:0 0 10px">Để trống thì web tự nhận bộ phận và vị trí từ tên tệp (vd "PV NV KHO PGHV"). Chọn ở đây sẽ áp cho tất cả tệp trong lần đọc này.</p>' +
       '<div class="field"><label for="importFiles">Tệp ứng viên (.xlsx, .xls, .csv, .pdf, .docx, .jpg, .png; tối đa 8 MB mỗi tệp)</label><input id="importFiles" type="file" multiple accept=".xlsx,.xls,.csv,.pdf,.docx,.jpg,.jpeg,.png,.webp,.txt"></div>' +
       '<div class="actions" style="margin-top:10px"><button class="btn primary" data-action="preview-files" id="btnPreviewFiles">Đọc tệp và xem trước</button></div>' +
       (S.fileErrors && S.fileErrors.length ? '<div class="notice warning" id="fileErrors"><b>Một số tệp chưa đọc được:</b><br>' + S.fileErrors.map(esc).join('<br>') + '</div>' : '');
@@ -7378,6 +7393,34 @@ function renderImport() {
   return head('Nhập ứng viên', 'Đưa ứng viên vào danh sách và chấm theo tiêu chí. Web không tự loại ai, bạn quyết định.') +
     '<div class="panel"><div class="panel-body">' + tabs + body + '</div></div>' +
     '<div id="previewBox">' + renderPreview() + '</div>';
+}
+
+function positionWorkshops() {
+  var out = S.data.lists.workshops.filter(function (w) { return w !== S.data.lists.allWorkshops && w !== 'Khác'; });
+  S.data.positions.forEach(function (p) { if (p.xuong && out.indexOf(p.xuong) < 0) out.push(p.xuong); });
+  return out;
+}
+function filePosOptions() {
+  var x = S.fileChoice.xuong;
+  var KW = { 'Kho': /kho/i, 'Chất lượng': /chất lượng/i, 'Spacer': /spacer|đĩa cách điện/i, 'Interrupter': /interrupter/i, 'Pole': /pole/i };
+  var list = S.data.positions.filter(function (p) { return p.viTri && (!x || p.xuong === x || (!p.xuong && KW[x] && KW[x].test(p.viTri))); }).map(function (p) { return p.viTri; });
+  return options(list, S.fileChoice.viTri, x ? 'Tự nhận trong bộ phận này' : 'Tự nhận (theo tên tệp)');
+}
+function pvItem(key) { return S.preview && S.preview.items.filter(function (it) { return it.key === key; })[0]; }
+function pvEditor(it) {
+  var c = it.candidate, k = it.key, base = 'pv-' + k + '-';
+  var inp = function (f, label) { return '<div class="field"><label for="' + esc(base + f) + '">' + label + '</label><input id="' + esc(base + f) + '" data-pv-key="' + esc(k) + '" data-pv-field="' + f + '" value="' + esc(c[f]) + '"></div>'; };
+  var sel = function (f, label, list, empty) {
+    if (c[f] && list.indexOf(c[f]) < 0) list = list.concat([c[f]]);
+    return '<div class="field"><label for="' + esc(base + f) + '">' + label + '</label><select id="' + esc(base + f) + '" data-pv-key="' + esc(k) + '" data-pv-field="' + f + '">' + options(list, c[f], empty) + '</select></div>';
+  };
+  var poss = S.data.positions.map(function (p) { return p.viTri; }).filter(String);
+  return '<details class="pv-edit"' + (S.pvOpen[k] ? ' open' : '') + ' data-pv-details="' + esc(k) + '"><summary>Sửa thông tin</summary><div class="form-grid two" style="margin-top:8px">' +
+    inp('hoTen', 'Họ tên') + inp('sdt', 'Số điện thoại') + inp('ngaySinh', 'Ngày sinh') + sel('gioiTinh', 'Giới tính', ['Nam', 'Nữ'], '(trống)') +
+    inp('chieuCao', 'Chiều cao (cm)') + inp('canNang', 'Cân nặng (kg)') + sel('bangCap', 'Bằng cấp', S.data.lists.degrees, '(trống)') + sel('viTri', 'Vị trí', poss, '(trống)') +
+    inp('noiO', 'Nơi ở') + inp('queQuan', 'Quê quán') + '</div>' +
+    '<div class="actions" style="margin-top:8px"><button class="btn small primary" data-action="pv-rescreen" data-key="' + esc(k) + '">Cập nhật và chấm lại</button>' +
+    (S.pvDirty[k] ? ' <span class="mini">Đã sửa, cần bấm Cập nhật và chấm lại trước khi thêm.</span>' : '') + '</div></details>';
 }
 
 function renderPreview() {
@@ -7405,6 +7448,7 @@ function renderPreview() {
       h += '<div class="preview-card"><div class="preview-head"><label><input type="checkbox" data-action="preview-one" data-key="' + it.key + '"' + (S.previewSel[it.key] ? ' checked' : '') + '>' +
         '<span><strong>' + esc(c.hoTen || '(chưa có tên)') + '</strong><br><span class="preview-meta">' + esc([c.sdt, c.viTri, c.nhaMay, c.xuong || 'Chưa gán xưởng'].filter(String).join(' · ')) + '</span></span></label>' +
         '<span class="inline">' + r.uuTien.map(function (u) { return '<span class="tag blue">' + esc(u) + '</span>'; }).join('') + resultTag(r.ketQua) + '</span></div>';
+      h += pvEditor(it);
       h += '<div style="margin-top:8px">' + r.tieuChi.map(function (t) {
         return '<div class="crit"><div class="crit-name">' + esc(t.ten) + '</div><div class="crit-val">' + esc(t.giaTri) + '</div><div class="crit-th muted">' + esc(t.nguong) + '</div><div>' +
           (t.kq === 'Không chấm' ? '<span class="tag gray">Không chấm</span>' : resultTag(t.kq)) + '</div>' + (t.ghiChu ? '<div class="crit-note">' + esc(t.ghiChu) + '</div>' : '') + '</div>';
@@ -7460,10 +7504,10 @@ function previewFiles() {
       var tsv = XLSX.utils.sheet_to_csv(ws, { FS: '\t', blankrows: false, dateNF: 'dd/mm/yyyy' });
       // ô nhiều dòng: sheet_to_csv bọc trong ngoặc kép; gộp lại 1 dòng
       tsv = tsv.replace(/"([^"]*)"/g, function (m, inner) { return inner.replace(/\s*\n\s*/g, '; '); });
-      return call('importPreviewPaste', { text: tsv }).catch(function (e) {
+      return call('importPreviewPaste', { text: tsv, name: f.name, choice: S.fileChoice }).catch(function (e) {
         // Excel không có dòng tiêu đề chuẩn -> giao Gemini đọc nội dung bảng
         if (String(e && e.message || e).indexOf('Không nhận ra cột nào') >= 0 && (S.data.config || {}).HAS_GEMINI_KEY) {
-          return call('parseCv', { files: [{ name: f.name, text: tsv }] }).then(function (r) { (r.errors || []).forEach(function (m) { S.fileErrors.push(m); }); return r; });
+          return call('parseCv', { files: [{ name: f.name, text: tsv }], choice: S.fileChoice }).then(function (r) { (r.errors || []).forEach(function (m) { S.fileErrors.push(m); }); return r; });
         }
         throw e;
       });
@@ -7478,7 +7522,7 @@ function previewFiles() {
     jobs.push(Promise.all(prep).then(function (payload) {
       var batches = []; for (var i = 0; i < payload.length; i += 5) batches.push(payload.slice(i, i + 5));
       return batches.reduce(function (acc, b) {
-        return acc.then(function (arr) { return call('parseCv', { files: b }).then(function (r) { (r.errors || []).forEach(function (e) { S.fileErrors.push(e); }); arr.push(r); return arr; }); });
+        return acc.then(function (arr) { return call('parseCv', { files: b, choice: S.fileChoice }).then(function (r) { (r.errors || []).forEach(function (e) { S.fileErrors.push(e); }); arr.push(r); return arr; }); });
       }, Promise.resolve([])).then(function (arr) { return mergePreviews(arr); });
     }).catch(function (e) { S.fileErrors.push(e.message || String(e)); return null; }));
   }
@@ -7492,7 +7536,7 @@ function previewFiles() {
 }
 
 function setPreview(p) {
-  S.preview = p; S.previewSel = {};
+  S.preview = p; S.previewSel = {}; S.pvOpen = {}; S.pvDirty = {};
   p.items.forEach(function (it) { if (it.screen.ketQua !== 'Chưa đạt' && !it.trungCu) S.previewSel[it.key] = true; });
   $('previewBox').innerHTML = renderPreview();
   if (p.truncated) toast('Chỉ hiển thị 300 dòng mới nhất.');
@@ -8003,7 +8047,17 @@ var A = {
     S.preview.items.forEach(function (it) { if (!matchFactory(it.candidate, S.previewFactory)) return; if (el.checked) S.previewSel[it.key] = true; else delete S.previewSel[it.key]; });
     $('previewBox').innerHTML = renderPreview();
   },
+  'pv-rescreen': function (el) {
+    var k = el.getAttribute('data-key'), it = pvItem(k); if (!it) return;
+    call('importRescreen', { candidate: it.candidate }).then(function (r) {
+      r.key = it.key; S.preview.items[S.preview.items.indexOf(it)] = r;
+      delete S.pvDirty[k]; S.pvOpen[k] = true;
+      $('previewBox').innerHTML = renderPreview(); toast('Đã cập nhật và chấm lại.');
+    }).catch(fail);
+  },
   'import-commit': function () {
+    var dirty = S.preview.items.filter(function (it) { return S.previewSel[it.key] && S.pvDirty[it.key]; });
+    if (dirty.length) { toast('Có hồ sơ đã sửa nhưng chưa chấm lại. Vui lòng bấm "Cập nhật và chấm lại" ở hồ sơ đó trước khi thêm.'); return; }
     var items = S.preview.items.filter(function (it) { return S.previewSel[it.key] && matchFactory(it.candidate, S.previewFactory); }).map(function (it) { return it.candidate; });
     call('importCommit', { items: items }).then(function (r) {
       S.data.candidates = r.candidates; S.preview = null; S.previewSel = {};
@@ -8160,6 +8214,18 @@ document.addEventListener('input', function (e) {
   var t = e.target;
   if (t.hasAttribute('data-filter') && t.tagName === 'INPUT') { S.filters[t.getAttribute('data-filter')] = t.value; updateCandidateTable(); }
   if (t.id === 'mailQ') { S.mailQ = t.value; updateMailList(); }
+  if (t.hasAttribute('data-pv-field')) {
+    var pit = pvItem(t.getAttribute('data-pv-key')), pf = t.getAttribute('data-pv-field');
+    if (pit) {
+      pit.candidate[pf] = t.value; S.pvDirty[pit.key] = true; S.pvOpen[pit.key] = true;
+      if (pf === 'viTri') {
+        var pp = S.data.positions.filter(function (x) { return x.viTri === t.value; })[0];
+        if (pp) { pit.candidate.xuong = pp.xuong || ''; if (pp.nhaMay) pit.candidate.nhaMay = pp.nhaMay; }
+      }
+    }
+  }
+  if (t.id === 'fileXuong') { S.fileChoice.xuong = t.value; S.fileChoice.viTri = ''; var fp = $('filePos'); if (fp) fp.innerHTML = filePosOptions(); }
+  if (t.id === 'filePos') S.fileChoice.viTri = t.value;
   if (t.hasAttribute('data-field') && S.screen === 'profile') trackProfileField(t);
   if (t.hasAttribute('data-edit')) S.edit[t.getAttribute('data-edit')][+t.getAttribute('data-i')][t.getAttribute('data-k')] = t.value;
   if (t.hasAttribute('data-mail-field')) {
