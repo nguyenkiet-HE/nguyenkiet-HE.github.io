@@ -6477,6 +6477,17 @@ var HT_DICT = {
   'Vui lòng gửi mail Pre-onboarding để tạo hồ sơ nhân sự.': 'Please send the Pre-onboarding email so that the employee records can be created.',
   '{n} ứng viên đã khám sức khỏe đạt': '{n} candidate(s) have passed the health check',
   'Chưa có ứng viên nào có kết quả khám "Đạt".': 'No candidate has a health check result of "Passed" yet.',
+  'Tờ khai thông tin ứng viên': 'Candidate information sheet',
+  'In sẵn cho mỗi ứng viên: tờ khai thông tin (2 trang) và mẫu khai báo mối quan hệ (1 trang), A4 đứng, nối liền trong một tệp. Không điền sẵn lương.': 'Prints, for each candidate, the information sheet (2 pages) and the relationship declaration form (1 page), A4 portrait, in one file. Salary is not pre-filled.',
+  'In 2 mặt: chèn 1 trang trắng sau mỗi ứng viên để không dính sang người kế tiếp': 'Double-sided: add a blank page after each candidate so pages do not run into the next candidate',
+  'Kèm mẫu khai báo mối quan hệ (điền sẵn họ tên và vị trí ứng tuyển)': 'Include the relationship declaration form (full name and position pre-filled)',
+  'Nơi làm việc': 'Work location', 'Để trống nếu muốn ứng viên tự điền': 'Leave empty if the candidate will fill it in',
+  'Vị trí ứng tuyển': 'Position applied', 'Theo hồ sơ ứng viên': 'From the candidate profile', 'Để trống': 'Leave empty', 'Giống nhau cho cả lô': 'Same for the whole batch',
+  'Vị trí dùng chung': 'Shared position', 'Đồng thời thêm ứng viên chưa có vào danh sách (kiểm trùng theo họ tên + năm sinh)': 'Also add candidates who are not yet on the list (duplicates are checked by full name + year of birth)',
+  'In tờ khai ({n} hồ sơ)': 'Print information sheets ({n} profiles)', 'Vị trí in trên tờ khai (sửa riêng cho người này)': 'Position printed on the sheet (edit for this candidate only)',
+  'In tờ khai người này': 'Print this candidate’s sheet', 'Hồ sơ chưa có họ tên.': 'This profile has no full name.', 'Chưa có hồ sơ nào để in.': 'There is no profile to print.',
+  'Có hồ sơ đã sửa nhưng chưa chấm lại. Vui lòng bấm "Cập nhật và chấm lại" ở hồ sơ đó trước khi in.': 'Some edited profiles have not been re-screened. Please click "Update and re-screen" on those profiles before printing.',
+  'Đã thêm {n} ứng viên mới vào danh sách.': '{n} new candidate(s) have been added to the list.',
   'Sửa thông tin': 'Edit details', 'Cập nhật và chấm lại': 'Update and re-screen',
   'Đã sửa, cần bấm Cập nhật và chấm lại trước khi thêm.': 'Edited: please click Update and re-screen before adding.',
   'Đã cập nhật và chấm lại.': 'Updated and re-screened.',
@@ -6630,7 +6641,7 @@ var S = {
   screen: 'home', profileMa: '',
   filters: { q: '', nhaMay: '', xuong: '', buoc: '', ketQua: '', ngayPV: '' },
   sel: {}, mailSel: {}, mailType: '', mailQ: '', mailCards: [], preEnd: '',
-  importTab: 'form', preview: null, previewSel: {}, previewFactory: '', pvOpen: {}, pvDirty: {}, fileChoice: { xuong: '', viTri: '' },
+  importTab: 'form', preview: null, previewSel: {}, previewFactory: '', pvOpen: {}, pvDirty: {}, sheet: { work: 'Nhà máy thiết bị điện cao thế', mode: 'ho-so', posAll: '', addNew: true, rel: true, duplex: true }, fileChoice: { xuong: '', viTri: '' },
   catalogTab: 'criteria', edit: {}, screenResult: null, history: null, logRows: null,
   formsMa: '', formsResult: null, confirmKey: '', resetFor: '',
   dirty: {}, leaveArmed: '', mailAllSteps: false, mailStale: false, site: ''
@@ -7484,6 +7495,183 @@ function renderImport() {
     '<div id="previewBox">' + renderPreview() + '</div>';
 }
 
+// ---------------- Tờ khai thông tin ứng viên (in khi đến phỏng vấn) ----------------
+var SHEET_WORKS = ['Nhà máy thiết bị điện cao thế', 'Nhà máy biến áp'];
+// Tách "2013-2015: Chuyên viên sale- Công ty A" thành {time, pos, cty}
+function parseExperience(text) {
+  var parts = String(text || '').split(/\n|\s\|\s|;\s+(?=[-•]?\s*\d)/).map(function (x) { return x.trim(); }).filter(String);
+  var rows = [];
+  parts.forEach(function (line) {
+    var l = line.replace(/^[-•\s]+/, '');
+    var m = l.match(/^((?:\d{1,2}[\/.])?\d{4})\s*(?:-|–|—|đến|to)\s*((?:\d{1,2}[\/.])?\d{4}|nay|hiện tại|hiện nay|present)\s*[:\-]?\s*(.*)$/i);
+    var time = '', rest = l;
+    if (m) { time = m[1].replace(/\./g, '/') + ' - ' + m[2].replace(/\./g, '/'); rest = (m[3] || '').trim(); }
+    var pos = '', cty = rest, k;
+    if ((k = rest.search(/\s+tại\s+/i)) > 0) { pos = rest.slice(0, k).trim(); cty = rest.slice(k).replace(/^\s+tại\s+/i, '').trim(); }
+    else if ((k = rest.search(/\s*[-–]\s+/)) > 0) { pos = rest.slice(0, k).trim(); cty = rest.slice(k).replace(/^\s*[-–]\s+/, '').trim(); }
+    else if ((k = rest.indexOf(',')) > 0) { pos = rest.slice(0, k).trim(); cty = rest.slice(k + 1).trim(); }
+    if (time || pos || cty) rows.push({ time: time, pos: pos, cty: cty });
+  });
+  if (rows.length > 5) {
+    var tail = rows.slice(4);
+    rows = rows.slice(0, 4).concat([{ time: tail.map(function (r) { return r.time; }).filter(String).join('; '), pos: tail.map(function (r) { return r.pos; }).filter(String).join('; '), cty: tail.map(function (r) { return r.cty; }).filter(String).join('; ') }]);
+  }
+  return rows;
+}
+// "Chuyên ngành - Trường" -> {nganh, truong}; bằng cấp không có ngành thì chỉ điền trường nếu có
+function splitMajorSchool(text, bangCap) {
+  var t = String(text || '').trim();
+  if (!t || /^(không|-|n\/a)$/i.test(t) || norm(t) === norm(bangCap)) return { nganh: '', truong: '' };
+  var m = t.match(/^(.*?)\s*[-–]\s+(.*)$/) || t.match(/^(.*?)\s*[-–]\s*(.*)$/);
+  if (m && m[1] && m[2]) return { nganh: m[1].trim(), truong: m[2].trim() };
+  return { nganh: '', truong: t };
+}
+function sheetPos(it) {
+  if (typeof it.sheetPos === 'string') return it.sheetPos;
+  if (S.sheet.mode === 'trong') return '';
+  if (S.sheet.mode === 'chung') return S.sheet.posAll;
+  return it.candidate.viTri || '';
+}
+// Bố cục theo mẫu Word "00. BC - to khai thong tin ung vien (ban Word).docx" (Kiệt duyệt 30/11): dòng chấm, ô tích, bảng KN 5 dòng
+function sheetPage(c, work, pos) {
+  var e = esc, ms = splitMajorSchool(c.chuyenNganh, c.bangCap), ex = parseExperience(c.lichSuLamViec);
+  var L = function (en, vi, q) { return '<span class="lb">' + en + '/ <i>' + vi + (q ? '' : ':') + '</i></span>'; };
+  var F = function (v, w) { return '<span class="fill' + (w ? ' fw' : '') + '"' + (w ? ' style="flex:0 0 ' + w + '"' : '') + '>' + e(v || '') + '</span>'; };
+  var line = function (en, vi, v, cls) { return '<div class="r' + (cls ? ' ' + cls : '') + '">' + L(en, vi) + F(v) + '</div>'; };
+  var two = function (en1, vi1, v1, w1, en2, vi2, v2, cls) { return '<div class="r' + (cls ? ' ' + cls : '') + '">' + L(en1, vi1) + F(v1, w1) + L(en2, vi2) + F(v2) + '</div>'; };
+  var blank = function () { return '<div class="r">' + F('') + '</div>'; };
+  var box = function (on) { return '<span class="bx">' + (on ? '&#9746;' : '&#9744;') + '</span>'; };
+  var opts = function (list, val) { return list.map(function (o) { return '<span class="op">' + box(val && o[2] && o[2].test(val)) + ' ' + o[0] + '/ <i>' + o[1] + '</i></span>'; }).join(''); };
+  var choice = function (en, vi, list, val, nl) {
+    var q = /\?$/.test(vi);
+    return nl ? '<div class="r q">' + L(en, vi, q) + '</div><div class="r ind">' + opts(list, val) + '</div>'
+      : '<div class="r">' + L(en, vi, q) + opts(list, val) + '</div>';
+  };
+  var head = function (en, vi) { return '<div class="h">' + en + '<i>/ ' + vi + '</i></div>'; };
+  var YN = [['Yes', 'Có'], ['No', 'Không']];
+  var sex = String(c.gioiTinh || '');
+  var p1 = '<div class="sheet"><div class="frame">' +
+    '<div class="ttl">1<sup>ST</sup> ROUND INTERVIEW - CANDIDATE INFORMATION SHEET</div>' +
+    '<div class="ttl2">Phỏng vấn vòng 1 - Tờ khai thông tin ứng viên</div>' +
+    '<div class="sub">All candidates are requested to complete this form upon commencement of the first round interview.</div>' +
+    line('Position applied', 'Vị trí ứng tuyển', pos) + line('Applied work location', 'Nơi làm việc', work) +
+    head('PERSONAL DETAILS', 'Thông tin cá nhân') +
+    line('Full name', 'Họ tên', c.hoTen) +
+    two('DOB', 'Ngày sinh', c.ngaySinh, '44mm', 'Place of birth', 'Nơi sinh', '') +
+    choice('Sex', 'Giới tính', [['Male', 'Nam', /^nam$/i], ['Female', 'Nữ', /^nữ$/i]], sex) +
+    choice('Marital Status', 'Tình trạng hôn nhân', [['Single', 'Độc thân'], ['Married', 'Đã kết hôn'], ['Other', 'Khác']], '') +
+    line('If married, spouse\'s full name', 'Nếu đã kết hôn, tên vợ/chồng', '') +
+    two('Spouse\'s occupation', 'Nghề nghiệp', '', '48mm', 'Current Employer', 'Công ty', '') +
+    line('Children\'s name and ages', 'Tên và tuổi của con', '') + blank() +
+    line('Current Address', 'Địa chỉ chỗ ở hiện tại', c.noiO) + line('Permanent Address', 'Địa chỉ thường trú', '') +
+    '<div class="r"><span class="lb">Email:</span>' + F(c.email, '72mm') + L('Mobile Number', 'ĐTDĐ') + F(c.sdt) + '</div>' +
+    head('QUALIFICATIONS', 'Học vấn') +
+    line('Education', 'Trình độ học vấn', c.bangCap) + line('Name of Education Institution', 'Trường', ms.truong) +
+    two('Major', 'Ngành', ms.nganh, '50mm', 'Year of graduation', 'Tốt nghiệp năm', '') +
+    line('Other trainings', 'Các khóa đào tạo khác', '') + blank() +
+    line('How do you know this hiring information of HE?', 'Bạn biết thông tin tuyển dụng của HE từ đâu', '') + blank() +
+    '</div><div class="foot"><b>Form No.</b><b>Confidential</b><b>2014</b></div></div>';
+  var rowsHtml = '';
+  for (var i = 0; i < 5; i++) {
+    var r = ex[i] || { time: '', pos: '', cty: '' };
+    rowsHtml += '<tr><td class="no">' + (i + 1) + '.</td><td>' + e(r.cty) + '</td><td>' + e(r.time) + '</td><td>' + e(r.pos) + '</td><td></td><td></td></tr>';
+  }
+  var p2 = '<div class="sheet"><div class="frame">' +
+    head('EMPLOYMENT DETAILS', 'Kinh nghiệm làm việc') +
+    '<table class="exp"><thead><tr><th class="no">No./<br><i>TT</i></th><th>Company Name<br><i>Tên công ty</i></th><th>Employment Duration<br><i>Thời gian làm việc</i></th><th>Last position held<br><i>Vị trí</i></th><th>Last Salary<br><i>Lương</i></th><th>Reason for leaving<br><i>Lý do thôi việc</i></th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+    line('Motivation to apply for HE', 'Lý do muốn ứng tuyển vào HE', '', 'g') + blank() +
+    line('In which position do you want to see yourself in the next 5 years?', 'Trong 5 năm tới, bạn muốn ở vị trí nào', '') + blank() +
+    choice('Willing to work overtime?', 'Sẵn sàng làm việc ngoài giờ?', YN, '') +
+    choice('Willing to travel for business?', 'Sẵn sàng đi công tác?', YN, '') +
+    '<div class="r">' + L('Details of current compensation package', 'Mức thu nhập hiện tại') + '</div>' +
+    two('Salary', 'Lương', '', '46mm', 'Bonus', 'Thưởng', '', 'ind') +
+    line('Other compensation &amp; benefits', 'Các chế độ thưởng và phúc lợi khác', '', 'ind') +
+    line('Salary expectation', 'Mức lương mong muốn', '') +
+    line('Notice time to start working', 'Thời gian có thể bắt đầu công việc', '') +
+    choice('Have you ever applied for a job and/or been interviewed by HE before?', 'Bạn đã ứng tuyển/phỏng vấn ở HE trước đây chưa?', YN, '', true) +
+    line('If yes, when and which position', 'Nếu có, thời gian và vị trí', '') +
+    choice('Do you have relatives and/or friends currently working for HE?', 'Bạn có người quen làm ở HE không?', YN, '', true) +
+    line('If yes, full name, department and relationship', 'Nếu có, họ tên, bộ phận và mối quan hệ', '') +
+    '<div class="r g">I certify that all above information is true. /&nbsp;<i>Tôi khẳng định những thông tin trên là đúng.</i></div>' +
+    '<div class="sig"><div><span class="sl">' + e(c.hoTen || '') + '</span>Name/ <i>Tên</i></div><div><span class="sl"></span>Signature/ <i>Chữ ký</i></div><div><span class="sl dt">……/……/20……</span>Date/ <i>Ngày</i></div></div>' +
+    '</div><div class="foot"><b>Form No.</b><b>Confidential</b><b>2014</b></div></div>';
+  return p1 + p2;
+}
+var SHEET_CSS = '#printRoot{display:none}@media print{body.printing-sheets>*:not(#printRoot){display:none!important}body.printing-sheets #printRoot{display:block}' +
+  '@page{size:A4 portrait;margin:0}html,body{background:#fff!important}}' +
+  '#printRoot .sheet{box-sizing:border-box;width:210mm;height:296mm;padding:13mm 16mm 9mm;page-break-after:always;break-after:page;overflow:hidden;font-family:"Times New Roman",Times,serif;font-size:11pt;color:#000;background:#fff;display:flex;flex-direction:column}' +
+  '#printRoot .sheet:last-child{page-break-after:auto;break-after:auto}' +
+  '#printRoot .frame{flex:1;border:3px double #000;padding:5mm 6mm}' +
+  '#printRoot .r{display:flex;align-items:baseline;margin:0 0 3.6mm;line-height:1.2}#printRoot .r.ind{padding-left:6mm}#printRoot .r.q{white-space:normal;display:block;margin-bottom:1mm}#printRoot .r.g{margin-top:4mm}' +
+  '#printRoot .lb{flex:0 1 auto;margin-right:1.5mm}#printRoot .op{white-space:nowrap}#printRoot .fill+.lb{margin-left:3mm}' +
+  '#printRoot .fill{flex:1 1 auto;min-width:8mm;border-bottom:1.3px dotted #000;min-height:1.15em;padding:0 2px;font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#0a1f6b;overflow:hidden;text-overflow:ellipsis}' +
+  '#printRoot .op{margin-left:5mm}#printRoot .bx{font-size:12pt;font-family:"Segoe UI Symbol","Times New Roman",serif}' +
+  '#printRoot .h{font-weight:700;margin:4.5mm 0 3.5mm;padding-bottom:.6mm;border-bottom:1px solid #000}#printRoot .h:first-child{margin-top:0}' +
+  '#printRoot .ttl{text-align:center;font-weight:700;font-size:15pt}#printRoot .ttl2{text-align:center;font-weight:700;font-size:13.5pt;margin:1mm 0}#printRoot .sub{text-align:center;font-style:italic;font-size:9.5pt;margin-bottom:5mm}' +
+  '#printRoot .foot{display:flex;justify-content:space-between;font-size:8.5pt;margin:2.5mm 3mm 0}' +
+  '#printRoot table.exp{width:100%;border-collapse:collapse;margin:0 0 5mm;font-size:10.5pt;table-layout:fixed}#printRoot .exp th{background:#ededed;font-weight:400;font-size:10pt;font-family:"Times New Roman",Times,serif;border:1px solid #000;padding:1.5mm 1mm;text-align:center;vertical-align:middle}' +
+  '#printRoot .exp td{border:1px solid #000;height:12.5mm;padding:1mm 1.5mm;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:9pt;color:#0a1f6b;word-wrap:break-word}#printRoot .exp .no{width:10mm;text-align:center;font-family:"Times New Roman",Times,serif;font-size:11pt;color:#000}' +
+  '#printRoot .exp th:nth-child(2){width:22%}#printRoot .exp th:nth-child(3){width:20%}#printRoot .exp th:nth-child(4){width:17%}#printRoot .exp th:nth-child(5){width:13%}' +
+  '#printRoot .sig{display:flex;justify-content:space-between;gap:8mm;margin-top:7mm;text-align:center}#printRoot .sig>div{flex:1}#printRoot .sig .sl{display:block;border-bottom:1.3px dotted #000;min-height:1.3em;margin-bottom:1mm;font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#0a1f6b}#printRoot .sig .sl.dt{border:0;font-family:"Times New Roman",Times,serif;font-size:11pt;color:#000}';
+var REL_LOGO_HITACHI = 'data:image/png;base64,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';
+var REL_LOGO_HE = 'data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMTkzIDY2LjIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIGlkPSJMYXllcl8xIiBvdmVyZmxvdz0iaGlkZGVuIj48Zz48cGF0aCBkPSJNMzAuMSAyMC44QzMyLjkgMjEuNSAzNS4xIDIzLjcgMzUuOCAyNi41IDM2IDI3LjUgMzYuNyAyOC4yIDM3LjcgMjguM0wzNy43IDI4LjNDMzYuNyAyOC40IDM2IDI5LjEgMzUuOCAzMC4xTDM1LjggMzAuMUMzNS4xIDMyLjkgMzIuOSAzNS4yIDMwLjEgMzUuOCAyOS4xIDM2IDI4LjQgMzYuNyAyOC4zIDM3LjdMMjguMyAzNy43QzI4LjIgMzYuNyAyNy41IDM2IDI2LjUgMzUuOCAyMy43IDM1LjEgMjEuNCAzMi45IDIwLjggMzAuMSAyMC42IDI5LjEgMTkuOSAyOC40IDE4LjkgMjguM0wxOC45IDI4LjNDMTkuOSAyOC4yIDIwLjYgMjcuNSAyMC44IDI2LjUgMjEuNSAyMy43IDIzLjcgMjEuNSAyNi41IDIwLjggMjcuNSAyMC42IDI4LjIgMTkuOSAyOC4zIDE4LjlMMjguMyAxOC45QzI4LjQgMTkuOSAyOS4xIDIwLjYgMzAuMSAyMC44TDMwLjEgMjAuOCAzMC4xIDIwLjhaTTI4LjMgMzEuNEMzMCAzMS40IDMxLjQgMzAgMzEuNCAyOC4zIDMxLjQgMjYuNiAzMCAyNS4yIDI4LjMgMjUuMiAyNi42IDI1LjIgMjUuMiAyNi42IDI1LjIgMjguMyAyNS4yIDMwIDI2LjYgMzEuNCAyOC4zIDMxLjRMMjguMyAzMS40Wk0yNC4yIDIzLjcgMjcuNSAyMy43IDI3LjUgMjIuMkMyNi4zIDIyLjQgMjUuMSAyMi45IDI0LjIgMjMuN0wyNC4yIDIzLjdaTTI5LjEgMjMuNyAzMi40IDIzLjdDMzEuNSAyMi45IDMwLjQgMjIuNCAyOS4xIDIyLjJMMjkuMSAyMy43IDI5LjEgMjMuN1pNMjguMyAzNC41QzMwLjIgMzQuNSAzMS4zIDMzLjkgMzIuNCAzM0wyNC4zIDMzQzI1LjMgMzMuOSAyNi43IDM0LjUgMjguMyAzNC41TDI4LjMgMzQuNVpNMjguMyAyOS44QzI5LjIgMjkuOCAyOS44IDI5LjEgMjkuOCAyOC4zIDI5LjggMjcuNCAyOS4xIDI2LjggMjguMyAyNi44IDI3LjUgMjYuOCAyNi44IDI3LjUgMjYuOCAyOC4zIDI2LjggMjkuMSAyNy41IDI5LjggMjguMyAyOS44TDI4LjMgMjkuOFpNMjQuOSAzMS40QzI0LjIgMzAuNiAyMy43IDI5LjUgMjMuNyAyOC4zIDIzLjcgMjcuMSAyNC4xIDI2IDI0LjkgMjUuMkwyMyAyNS4yQzIyLjUgMjYuMSAyMi4yIDI3LjIgMjIuMiAyOC4zIDIyLjIgMjkuNCAyMi41IDMwLjUgMjMgMzEuNEwyNC45IDMxLjQgMjQuOSAzMS40Wk0zMy42IDMxLjRDMzQuMSAzMC41IDM0LjQgMjkuNCAzNC40IDI4LjMgMzQuNCAyNy4yIDM0LjEgMjYuMSAzMy42IDI1LjJMMzEuNyAyNS4yQzMyLjQgMjYgMzIuOSAyNy4xIDMyLjkgMjguMyAzMi45IDI5LjUgMzIuNCAzMC42IDMxLjcgMzEuNEwzMy42IDMxLjQgMzMuNiAzMS40WiIgZmlsbD0iI0ZGMDAyNiIvPjxwYXRoIGQ9Ik0zOS40IDIyLjEgMzkuNCAzNC40IDQyLjEgMzQuNCA0Mi4xIDI5LjEgNDcuMSAyOS4xIDQ3LjEgMzQuNCA0OS44IDM0LjQgNDkuOCAyMi4xIDQ3LjEgMjIuMSA0Ny4xIDI2LjggNDIuMSAyNi44IDQyLjEgMjIuMSAzOS40IDIyLjEgMzkuNCAyMi4xWk01MS42IDIyLjEgNTEuNiAyNC4xIDU0IDI0LjEgNTQgMjIuMSA1MS42IDIyLjEgNTEuNiAyMi4xWk01MS42IDI1LjUgNTEuNiAzNC40IDU0IDM0LjQgNTQgMjUuNSA1MS42IDI1LjUgNTEuNiAyNS41Wk01Ni42IDIyLjkgNTYuNiAyNS42IDU1LjEgMjUuNiA1NS4xIDI3LjIgNTYuNiAyNy4yIDU2LjYgMzIuNEM1Ni42IDM0IDU3LjUgMzQuNiA1OS40IDM0LjYgNTkuOSAzNC42IDYwLjQgMzQuNiA2MC44IDM0LjVMNjAuOCAzMi42QzYwLjYgMzIuNyA2MC4zIDMyLjcgNjAgMzIuNyA1OS4yIDMyLjcgNTkgMzIuNSA1OSAzMS43TDU5IDI3LjMgNjAuOCAyNy4zIDYwLjggMjUuNyA1OSAyNS43IDU5IDIzIDU2LjYgMjMgNTYuNiAyMi45Wk02Ni4zIDI1LjNDNjMuOCAyNS4zIDYyLjIgMjYuMyA2Mi4xIDI4LjNMNjQuNSAyOC4zQzY0LjYgMjcuNCA2NS4xIDI3IDY2LjEgMjcgNjYuOSAyNyA2Ny43IDI3LjIgNjcuNyAyOC4yIDY3LjcgMjkgNjcgMjkuMSA2NS40IDI5LjMgNjMuOSAyOS41IDYzLjEgMjkuNyA2Mi41IDMwLjIgNjIgMzAuNiA2MS43IDMxLjIgNjEuNyAzMi4xIDYxLjcgMzMuOCA2Mi45IDM0LjggNjQuNyAzNC44IDY2IDM0LjggNjcgMzQuNCA2Ny43IDMzLjcgNjcuNyAzNCA2Ny44IDM0LjMgNjcuOSAzNC42TDcwLjQgMzQuNkM3MC4yIDM0LjIgNzAuMSAzMy40IDcwLjEgMzIuN0w3MC4xIDI4QzcwLjIgMjYuMiA2OC45IDI1LjMgNjYuMyAyNS4zTDY2LjMgMjUuM1pNNjQuMyAzMS45QzY0LjMgMzAuOSA2NSAzMC43IDY2LjMgMzAuNSA2Ny4xIDMwLjQgNjcuNiAzMC4zIDY3LjggMzAuMUw2Ny44IDMxQzY3LjggMzIuMyA2Ny4xIDMzIDY1LjggMzMgNjQuNyAzMy4xIDY0LjMgMzIuNiA2NC4zIDMxLjlMNjQuMyAzMS45Wk03Ni4xIDI1LjNDNzMuMyAyNS4zIDcxLjUgMjcuMyA3MS41IDMwLjEgNzEuNSAzMi43IDczLjIgMzQuNyA3NiAzNC43IDc4LjQgMzQuNyA4MCAzMy40IDgwLjMgMzFMNzcuOSAzMUM3Ny43IDMyLjIgNzcgMzIuOCA3NiAzMi44IDc0LjYgMzIuOCA3NCAzMS41IDc0IDMwIDc0IDI4LjYgNzQuNiAyNy4xIDc2LjEgMjcuMSA3Ny4yIDI3LjEgNzcuOCAyNy42IDc3LjkgMjguNkw4MC4zIDI4LjZDODAuMSAyNi41IDc4LjMgMjUuMyA3Ni4xIDI1LjNMNzYuMSAyNS4zWk04MS42IDIyLjEgODEuNiAzNC40IDg0IDM0LjQgODQgMjkuN0M4NCAyOC4xIDg0LjQgMjcuMSA4NS45IDI3LjEgODcgMjcuMSA4Ny41IDI3LjggODcuNSAyOS4zTDg3LjUgMzQuNCA5MCAzNC40IDkwIDI4LjhDOTAgMjYuMyA4OSAyNS4yIDg2LjggMjUuMiA4NS43IDI1LjIgODQuNyAyNS44IDg0LjIgMjYuN0w4NCAyNi43IDg0IDIyLjEgODEuNiAyMi4xIDgxLjYgMjIuMVpNOTEuNyAyMi4xIDkxLjcgMjQuMSA5NC4xIDI0LjEgOTQuMSAyMi4xIDkxLjcgMjIuMSA5MS43IDIyLjFaTTkxLjcgMjUuNSA5MS43IDM0LjQgOTQuMSAzNC40IDk0LjEgMjUuNSA5MS43IDI1LjUgOTEuNyAyNS41Wk0xMDAuMSAyMi4xIDEwMC4xIDM0LjQgMTA5LjQgMzQuNCAxMDkuNCAzMi4xIDEwMi44IDMyLjEgMTAyLjggMjkuMSAxMDguOCAyOS4xIDEwOC44IDI3IDEwMi44IDI3IDEwMi44IDI0LjQgMTA5LjMgMjQuNCAxMDkuMyAyMi4xIDEwMC4xIDIyLjEgMTAwLjEgMjIuMVpNMTE2LjEgMjUuM0MxMTQuOSAyNS4zIDExMy45IDI1LjggMTEzLjQgMjYuOEwxMTMuMyAyNi44IDExMy4zIDI1LjYgMTExIDI1LjYgMTExIDM0LjUgMTEzLjQgMzQuNSAxMTMuNCAyOS45QzExMy40IDI4LjMgMTEzLjggMjcuMyAxMTUuMyAyNy4zIDExNi40IDI3LjMgMTE2LjkgMjggMTE2LjkgMjkuNUwxMTYuOSAzNC42IDExOS4zIDM0LjYgMTE5LjMgMjlDMTE5LjMgMjYuNCAxMTguNCAyNS4zIDExNi4xIDI1LjNMMTE2LjEgMjUuM1pNMTI1LjIgMjUuM0MxMjIuNSAyNS4zIDEyMC42IDI3LjMgMTIwLjYgMzAgMTIwLjYgMzIuNyAxMjIuMyAzNC43IDEyNS4yIDM0LjcgMTI3LjMgMzQuNyAxMjguNyAzMy43IDEyOS40IDMxLjdMMTI3LjIgMzEuN0MxMjcgMzIuMyAxMjYuMiAzMi45IDEyNS4zIDMyLjkgMTIzLjkgMzIuOSAxMjMuMiAzMi4yIDEyMy4xIDMwLjZMMTI5LjUgMzAuNkMxMjkuNSAzMC42IDEyOS41IDMwLjMgMTI5LjUgMzAuMiAxMjkuNSAyNy41IDEyOCAyNS4zIDEyNS4yIDI1LjNMMTI1LjIgMjUuM1pNMTIzIDI5QzEyMy4xIDI3LjggMTIzLjggMjcuMSAxMjUgMjcuMSAxMjYuMSAyNy4xIDEyNi43IDI3LjcgMTI3IDI5TDEyMyAyOSAxMjMgMjlaTTEzNiAyNS4zQzEzNC44IDI1LjMgMTMzLjYgMjYuMSAxMzMuMiAyNy4yTDEzMy4yIDI3LjIgMTMzLjIgMjUuNSAxMzAuOSAyNS41IDEzMC45IDM0LjQgMTMzLjMgMzQuNCAxMzMuMyAzMC40QzEzMy4zIDI4LjggMTMzLjkgMjcuNSAxMzUuNyAyNy41IDEzNiAyNy41IDEzNi4zIDI3LjUgMTM2LjYgMjcuNkwxMzYuNiAyNS4zQzEzNi41IDI1LjMgMTM2LjMgMjUuMyAxMzYgMjUuM0wxMzYgMjUuM1pNMTQxIDI1LjNDMTM4LjUgMjUuMyAxMzcuMiAyNy40IDEzNy4yIDI5LjcgMTM3LjIgMzIuMyAxMzguNCAzNC4yIDE0MSAzNC4yIDE0Mi4yIDM0LjIgMTQzLjIgMzMuNyAxNDMuNyAzMi44TDE0My43IDMyLjggMTQzLjcgMzRDMTQzLjcgMzUuNCAxNDMgMzYuMiAxNDEuNyAzNi4yIDE0MC44IDM2LjIgMTQwLjEgMzUuOCAxMzkuOSAzNUwxMzcuNSAzNUMxMzcuNiAzNi44IDEzOS40IDM3LjkgMTQxLjQgMzcuOSAxNDQuNyAzNy45IDE0NiAzNi4zIDE0NiAzNEwxNDYgMjUuNiAxNDMuNyAyNS42IDE0My43IDI2LjggMTQzLjcgMjYuOEMxNDMuMSAyNS44IDE0Mi4zIDI1LjMgMTQxIDI1LjNMMTQxIDI1LjNaTTEzOS42IDI5LjdDMTM5LjYgMjguMiAxNDAuMyAyNy4yIDE0MS42IDI3LjIgMTQzLjMgMjcuMiAxNDMuNyAyOC43IDE0My43IDI5LjkgMTQzLjcgMzEuMyAxNDIuOSAzMi40IDE0MS42IDMyLjQgMTQwLjIgMzIuMyAxMzkuNiAzMS4xIDEzOS42IDI5LjdMMTM5LjYgMjkuN1pNMTQ2LjkgMjUuNSAxNTAgMzMuOUMxNTAuMSAzNC4xIDE1MC4xIDM0LjMgMTUwLjEgMzQuNSAxNTAuMSAzNS4xIDE0OS43IDM1LjYgMTQ5IDM1LjYgMTQ4LjcgMzUuNiAxNDguMiAzNS42IDE0Ny43IDM1LjVMMTQ3LjcgMzcuNUMxNDguMiAzNy42IDE0OC42IDM3LjYgMTQ5LjIgMzcuNiAxNTAuOSAzNy42IDE1MS43IDM3IDE1Mi4yIDM1LjZMMTU1LjkgMjUuNiAxNTMuNCAyNS42IDE1MS41IDMxLjcgMTUxLjUgMzEuNyAxNDkuNSAyNS42IDE0Ni45IDI1LjUgMTQ2LjkgMjUuNVoiIGZpbGw9IiNGRjAwMjYiLz48L2c+PC9zdmc+';
+// Mẫu khai báo mối quan hệ (theo "00. BC - 2024 Relationship declaration form (1).docx"): chỉ điền sẵn Họ tên + Vị trí ứng tuyển (Kiệt 30/11)
+function relPage(c, pos) {
+  var e = esc;
+  var rows = function (n, cols) { var h = ''; for (var i = 1; i <= n; i++) { h += '<tr><td>' + i + '.</td>'; for (var k = 1; k < cols; k++) h += '<td></td>'; h += '</tr>'; } return h; };
+  return '<div class="sheet rel">' +
+    '<div class="rlogo"><img src="' + REL_LOGO_HITACHI + '" alt="HITACHI"></div>' +
+    '<div class="rt">RELATIONSHIP DECLARATION FORM</div><div class="rt2">Mẫu khai báo mối quan hệ</div>' +
+    '<div class="rh">A. Personal data/ <i>Thông tin cá nhân</i></div>' +
+    '<div class="rr"><span>Full Name/ <i>Họ &amp; tên</i>:</span><span class="rf">' + e(c.hoTen || '') + '</span></div>' +
+    '<div class="rr"><span>Apply for position/ <i>Vị trí ứng tuyển</i>:</span><span class="rf">' + e(pos || '') + '</span></div>' +
+    '<div class="rr"><span>Date/ <i>Ngày</i>:</span><span class="rf"></span></div>' +
+    '<div class="rh">B. Family relationship declaration/ <i>Khai báo mối quan hệ gia đình</i></div>' +
+    '<p>Do you have any relatives who are currently working for Hitachi Energy? / <i>Bạn có người thân nào đang làm việc tại Hitachi Energy không?</i></p>' +
+    '<p>If yes, please fill out information below:/ <i>Nếu có, hãy điền các thông tin dưới đây:</i></p>' +
+    '<table class="rtb"><thead><tr><th><b>Full Name/</b><br>Họ và tên</th><th><b>Relationship/</b><br>Mối quan hệ</th><th><b>Current position/</b><br>Vị trí công việc</th><th><b>Department/</b><br>Phòng ban</th></tr></thead><tbody>' + rows(3, 4) + '</tbody></table>' +
+    '<div class="rh">C. Commercial relationship declaration/ <i>Khai báo mối quan hệ thương mại</i></div>' +
+    '<p>Do you or your family have commercial relationship with Hitachi Energy? / <i>Bạn hay người thân trong gia đình có mối quan hệ thương mại với Hitachi Energy không?</i></p>' +
+    '<p>If yes, please fill out information below:/ <i>Nếu có, hãy điền các thông tin dưới đây</i></p>' +
+    '<table class="rtb"><thead><tr><th><b>Name of company/person</b><br><i>Tên người hoặc công ty</i></th><th><b>Type of Relationship</b><br><i>Mối quan hệ</i></th></tr></thead><tbody>' + rows(2, 2) + '</tbody></table>' +
+    '<p class="rcert">I certify that the information provided above is true and that any wrong declaration or non-disclosure I will be of full responsibility./ <i>Tôi xác nhận rằng thông tin được cung cấp ở trên là đúng sự thật, có bất kỳ sai sót nào tôi sẽ chịu hoàn toàn trách nhiệm.</i></p>' +
+    '<div class="rr rsig"><span>Candidate Signoff/ <i>Chữ ký</i>:</span><span class="rf"></span><span>Date/ <i>Ngày</i>:</span><span class="rf"></span></div>' +
+    '<div class="rfoot"><div><b>HITACHI ENERGY VIETNAM COMPANY LIMITED</b><br>Postal Address: 100000 Hanoi, Vietnam<br>Visiting Address: Km 9 National Road 1A Hoang Liet Ward, Hoang Mai District, 100000 Hanoi<br><b>www.hitachienergy.com</b></div><img src="' + REL_LOGO_HE + '" alt="Hitachi Energy"></div>' +
+    '</div>';
+}
+var REL_CSS = '#printRoot .sheet.rel{display:block;position:relative;padding:14mm 20mm 0;font-family:Arial,Helvetica,sans-serif;font-size:9.5pt;letter-spacing:.04em}' +
+  '#printRoot .rlogo{text-align:right;height:12mm}#printRoot .rlogo img{height:8mm}' +
+  '#printRoot .rt{text-align:center;font-weight:700;font-size:13.5pt;margin-top:10mm}#printRoot .rt2{text-align:center;font-style:italic;font-size:13.5pt;margin:2mm 0 11mm}' +
+  '#printRoot .rh{font-weight:700;text-decoration:underline;margin:7mm 0 3mm}#printRoot .rh i{font-weight:700}' +
+  '#printRoot .rel p{margin:0 0 3mm;line-height:1.3}#printRoot .rr{display:flex;align-items:baseline;gap:1.5mm;margin:0 0 3.5mm;white-space:nowrap}' +
+  '#printRoot .rf{flex:1 1 auto;border-bottom:1px solid #000;min-height:1.1em;padding:0 1mm;font-size:10pt;letter-spacing:0;color:#0a1f6b;overflow:hidden}#printRoot .rf+span{margin-left:2mm}' +
+  '#printRoot .rtb{width:100%;border-collapse:collapse;margin:0 0 2mm}#printRoot .rtb th{border:1px solid #555;font-weight:400;padding:1mm;text-align:center}#printRoot .rtb td{border:1px solid #555;height:7.5mm;padding:0 .5mm;vertical-align:top}' +
+  '#printRoot .rcert{margin-top:7mm!important}#printRoot .rsig{margin-top:11mm}' +
+  '#printRoot .rfoot{position:absolute;left:20mm;right:16mm;bottom:12mm;display:flex;justify-content:space-between;align-items:flex-end;font-size:7pt;letter-spacing:0;line-height:1.35}#printRoot .rfoot b:first-child{font-size:8pt}#printRoot .rfoot img{height:9mm}';
+function printSheets(items) {
+  var old = $('printRoot'); if (old) old.remove();
+  var st = $('printCss'); if (!st) { st = document.createElement('style'); st.id = 'printCss'; st.textContent = SHEET_CSS + REL_CSS; document.head.appendChild(st); }
+  var root = document.createElement('div'); root.id = 'printRoot'; root.setAttribute('data-no-i18n', '');
+  root.innerHTML = items.map(function (it) { var ps = sheetPos(it); return sheetPage(it.candidate, S.sheet.work, ps) + (S.sheet.rel ? relPage(it.candidate, ps) + (S.sheet.duplex ? '<div class="sheet blank"></div>' : '') : ''); }).join('');
+  document.body.appendChild(root);
+  document.body.classList.add('printing-sheets');
+  window.onafterprint = function () { document.body.classList.remove('printing-sheets'); var r = $('printRoot'); if (r) r.remove(); window.onafterprint = null; };
+  window.print();
+}
+function sheetPanel(items) {
+  var sel = items.filter(function (it) { return String(it.candidate.hoTen || '').trim(); }).length;
+  return '<div class="panel" style="margin:0 0 12px"><div class="panel-body"><h3 style="margin:0 0 8px">Tờ khai thông tin ứng viên</h3>' +
+    '<div class="mini" style="margin-bottom:8px">In sẵn cho mỗi ứng viên: tờ khai thông tin (2 trang) và mẫu khai báo mối quan hệ (1 trang), A4 đứng, nối liền trong một tệp. Không điền sẵn lương.</div>' +
+    '<div class="form-grid two"><div class="field"><label for="sheetWork">Nơi làm việc</label><input id="sheetWork" list="dlSheetWork" value="' + esc(S.sheet.work) + '" placeholder="Để trống nếu muốn ứng viên tự điền"><datalist id="dlSheetWork">' + SHEET_WORKS.map(function (w) { return '<option value="' + esc(w) + '">'; }).join('') + '</datalist></div>' +
+    '<div class="field"><label for="sheetPosMode">Vị trí ứng tuyển</label><select id="sheetPosMode">' + options([{ v: 'ho-so', t: 'Theo hồ sơ ứng viên' }, { v: 'trong', t: 'Để trống' }, { v: 'chung', t: 'Giống nhau cho cả lô' }], S.sheet.mode) + '</select></div></div>' +
+    '<div class="field" id="sheetPosAllBox"' + (S.sheet.mode === 'chung' ? '' : ' style="display:none"') + '><label for="sheetPosAll">Vị trí dùng chung</label><input id="sheetPosAll" list="dlPositions" value="' + esc(S.sheet.posAll) + '"></div>' +
+    '<div class="inline" style="margin-top:8px"><label class="select-all"><input type="checkbox" id="sheetRel"' + (S.sheet.rel ? ' checked' : '') + '> Kèm mẫu khai báo mối quan hệ (điền sẵn họ tên và vị trí ứng tuyển)</label></div>' +
+    '<div class="inline" style="margin-top:4px"><label class="select-all"><input type="checkbox" id="sheetDuplex"' + (S.sheet.duplex ? ' checked' : '') + '> In 2 mặt: chèn 1 trang trắng sau mỗi ứng viên để không dính sang người kế tiếp</label></div>' +
+    '<div class="inline" style="margin-top:4px"><label class="select-all"><input type="checkbox" id="sheetAddNew"' + (S.sheet.addNew ? ' checked' : '') + '> Đồng thời thêm ứng viên chưa có vào danh sách (kiểm trùng theo họ tên + năm sinh)</label></div>' +
+    '<div class="actions" style="margin-top:10px"><button class="btn primary" data-action="print-sheets" id="btnPrintSheets"' + (sel ? '' : ' disabled') + '>In tờ khai (' + sel + ' hồ sơ)</button></div></div></div>' +
+    '<datalist id="dlPositions">' + S.data.positions.map(function (p) { return '<option value="' + esc(p.viTri) + '">'; }).join('') + '</datalist>';
+}
+
 function positionWorkshops() {
   var out = S.data.lists.workshops.filter(function (w) { return w !== S.data.lists.allWorkshops && w !== 'Khác'; });
   S.data.positions.forEach(function (p) { if (p.xuong && out.indexOf(p.xuong) < 0) out.push(p.xuong); });
@@ -7508,7 +7696,8 @@ function pvEditor(it) {
     inp('hoTen', 'Họ tên') + inp('sdt', 'Số điện thoại') + inp('ngaySinh', 'Ngày sinh') + sel('gioiTinh', 'Giới tính', ['Nam', 'Nữ'], '(trống)') +
     inp('chieuCao', 'Chiều cao (cm)') + inp('canNang', 'Cân nặng (kg)') + sel('bangCap', 'Bằng cấp', S.data.lists.degrees, '(trống)') + sel('viTri', 'Vị trí', poss, '(trống)') +
     inp('noiO', 'Nơi ở') + inp('queQuan', 'Quê quán') + '</div>' +
-    '<div class="actions" style="margin-top:8px"><button class="btn small primary" data-action="pv-rescreen" data-key="' + esc(k) + '">Cập nhật và chấm lại</button>' +
+    '<div class="field" style="margin-top:8px"><label for="' + esc(base + 'sheetPos') + '">Vị trí in trên tờ khai (sửa riêng cho người này)</label><input id="' + esc(base + 'sheetPos') + '" data-pv-key="' + esc(k) + '" data-pv-field="__sheetPos" list="dlPositions" value="' + esc(sheetPos(it)) + '"></div>' +
+    '<div class="actions" style="margin-top:8px"><button class="btn small primary" data-action="pv-rescreen" data-key="' + esc(k) + '">Cập nhật và chấm lại</button><button class="btn small" data-action="print-sheet-one" data-key="' + esc(k) + '">In tờ khai người này</button>' +
     (S.pvDirty[k] ? ' <span class="mini">Đã sửa, cần bấm Cập nhật và chấm lại trước khi thêm.</span>' : '') + '</div></details>';
 }
 
@@ -7525,6 +7714,7 @@ function renderPreview() {
       p.mapping.map(function (m) { return '<tr><td data-label="Cột nguồn">' + esc(m.cot) + '</td><td data-label="Trường">' + (m.truong ? esc(m.truong) : '<span class="muted">Bỏ qua</span>') + '</td></tr>'; }).join('') + '</tbody></table></div></details>';
   }
   if (!items.length) return h + '<div class="empty">Không có hồ sơ mới.</div></div></div>';
+  h += sheetPanel(items);
   h += '<div class="inline" style="margin-bottom:8px"><div class="select-all"><input type="checkbox" id="previewAll" data-action="preview-all"' + (selN === items.length ? ' checked' : '') + '><label for="previewAll">Chọn tất cả (' + selN + ' đã chọn)</label></div><span class="right"></span>' +
     '<button class="btn primary small" data-action="import-commit"' + (selN ? '' : ' disabled') + '>Thêm ' + selN + ' ứng viên</button></div>' +
     '<div class="mini" style="margin-bottom:8px">Người "Chưa đạt" và người trùng với hồ sơ đã có trên web mặc định không tích. Muốn thêm thì tích tay, web không tự loại ai.</div>';
@@ -8106,6 +8296,25 @@ var A = {
     if (!mas.length) { toast('Tích chọn ứng viên trong bảng trước.'); return; }
     S.mailSel = {}; mas.forEach(function (m) { S.mailSel[m] = true; }); S.mailCards = []; go('mail');
   },
+  'print-sheet-one': function (el) {
+    var it = pvItem(el.getAttribute('data-key')); if (!it) return;
+    if (!String(it.candidate.hoTen || '').trim()) { toast('Hồ sơ chưa có họ tên.'); return; }
+    printSheets([it]);
+  },
+  'print-sheets': function () {
+    var items = S.preview.items.filter(function (it) { return matchFactory(it.candidate, S.previewFactory) && String(it.candidate.hoTen || '').trim(); });
+    if (!items.length) { toast('Chưa có hồ sơ nào để in.'); return; }
+    var dirty = items.filter(function (it) { return S.pvDirty[it.key]; });
+    if (dirty.length) { toast('Có hồ sơ đã sửa nhưng chưa chấm lại. Vui lòng bấm "Cập nhật và chấm lại" ở hồ sơ đó trước khi in.'); return; }
+    var fresh = S.sheet.addNew ? items.filter(function (it) { return !it.trungCu && !it.daThem; }) : [];
+    var go2 = function () { printSheets(items); };
+    if (!fresh.length) { go2(); return; }
+    call('importCommit', { items: fresh.map(function (it) { return it.candidate; }) }).then(function (r) {
+      S.data.candidates = r.candidates; fresh.forEach(function (it) { it.daThem = true; });
+      toast('Đã thêm ' + r.added + ' ứng viên mới vào danh sách' + (r.skipped ? ', bỏ qua ' + r.skipped + ' dòng đã có' : '') + '.');
+      go2();
+    }).catch(fail);
+  },
   'preonb-all': function () {
     var list = cands().filter(function (c) { return c.ketQuaKham === 'Đạt' && c.buoc !== 'Dừng' && c.buoc !== 'Onboard' && matchFactory(c, S.filters.nhaMay); });
     if (!list.length) { toast('Chưa có ứng viên nào có kết quả khám "Đạt".'); return; }
@@ -8329,7 +8538,8 @@ document.addEventListener('input', function (e) {
   if (t.id === 'preEnd') { S.preEnd = t.value.trim(); applyPreEnd(); }
   if (t.hasAttribute('data-pv-field')) {
     var pit = pvItem(t.getAttribute('data-pv-key')), pf = t.getAttribute('data-pv-field');
-    if (pit) {
+    if (pit && pf === '__sheetPos') { pit.sheetPos = t.value; S.pvOpen[pit.key] = true; }
+    else if (pit) {
       pit.candidate[pf] = t.value; S.pvDirty[pit.key] = true; S.pvOpen[pit.key] = true;
       if (pf === 'viTri') {
         var pp = S.data.positions.filter(function (x) { return x.viTri === t.value; })[0];
@@ -8337,6 +8547,12 @@ document.addEventListener('input', function (e) {
       }
     }
   }
+  if (t.id === 'sheetWork') S.sheet.work = t.value;
+  if (t.id === 'sheetPosAll') S.sheet.posAll = t.value;
+  if (t.id === 'sheetPosMode') { S.sheet.mode = t.value; var pb = $('sheetPosAllBox'); if (pb) pb.style.display = t.value === 'chung' ? '' : 'none'; }
+  if (t.id === 'sheetAddNew') S.sheet.addNew = t.checked;
+  if (t.id === 'sheetRel') S.sheet.rel = t.checked;
+  if (t.id === 'sheetDuplex') S.sheet.duplex = t.checked;
   if (t.id === 'fileXuong') { S.fileChoice.xuong = t.value; S.fileChoice.viTri = ''; var fp = $('filePos'); if (fp) fp.innerHTML = filePosOptions(); }
   if (t.id === 'filePos') S.fileChoice.viTri = t.value;
   if (t.hasAttribute('data-field') && S.screen === 'profile') trackProfileField(t);
