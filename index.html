@@ -7351,7 +7351,7 @@ function renderImport() {
     '<button class="tab' + (S.importTab === 'paste' ? ' active' : '') + '" role="tab" aria-selected="' + (S.importTab === 'paste') + '" data-action="import-tab" data-tab="paste" id="tabImportPaste">Dán bảng</button>' +
     '<button class="tab' + (S.importTab === 'file' ? ' active' : '') + '" role="tab" aria-selected="' + (S.importTab === 'file') + '" data-action="import-tab" data-tab="file" id="tabImportFile">Tải tệp lên (Excel, CV)</button></div>';
   var fileBody = '<p class="muted">Chọn một hoặc nhiều tệp. Excel/CSV: dòng đầu là tiêu đề cột, web tự nhận cột. CV (PDF, Word .docx, ảnh): web gửi tới AI Gemini để đọc họ tên, ngày sinh, số điện thoại, học vấn, kinh nghiệm. Kết quả luôn hiện ở bước xem trước để bạn kiểm tra trước khi thêm.</p>' +
-      ((cfg || {}).HAS_GEMINI_KEY ? '<div class="notice warning">CV sẽ được gửi tới Google Gemini để đọc. Chỉ dùng khi công ty cho phép xử lý hồ sơ ứng viên bằng dịch vụ này.</div>'
+      ((cfg || {}).HAS_GEMINI_KEY ? ''
         : '<div class="notice warning">Chưa có Gemini API key: hiện chỉ đọc được tệp Excel/CSV. ' + (isAdmin() ? 'Dán key ở màn Tài khoản và hệ thống.' : 'Vui lòng nhờ Quản trị cài key.') + '</div>') +
       '<div class="field"><label for="importFiles">Tệp ứng viên (.xlsx, .xls, .csv, .pdf, .docx, .jpg, .png; tối đa 8 MB mỗi tệp)</label><input id="importFiles" type="file" multiple accept=".xlsx,.xls,.csv,.pdf,.docx,.jpg,.jpeg,.png,.webp,.txt"></div>' +
       '<div class="actions" style="margin-top:10px"><button class="btn primary" data-action="preview-files" id="btnPreviewFiles">Đọc tệp và xem trước</button></div>' +
@@ -7447,7 +7447,13 @@ function previewFiles() {
       var tsv = XLSX.utils.sheet_to_csv(ws, { FS: '\t', blankrows: false, dateNF: 'dd/mm/yyyy' });
       // ô nhiều dòng: sheet_to_csv bọc trong ngoặc kép; gộp lại 1 dòng
       tsv = tsv.replace(/"([^"]*)"/g, function (m, inner) { return inner.replace(/\s*\n\s*/g, '; '); });
-      return call('importPreviewPaste', { text: tsv });
+      return call('importPreviewPaste', { text: tsv }).catch(function (e) {
+        // Excel không có dòng tiêu đề chuẩn -> giao Gemini đọc nội dung bảng
+        if (String(e && e.message || e).indexOf('Không nhận ra cột nào') >= 0 && (S.data.config || {}).HAS_GEMINI_KEY) {
+          return call('parseCv', { files: [{ name: f.name, text: tsv }] }).then(function (r) { (r.errors || []).forEach(function (m) { S.fileErrors.push(m); }); return r; });
+        }
+        throw e;
+      });
     }).catch(function (e) { S.fileErrors.push(f.name + ': ' + (e.message || e)); return null; });
   });
   if (cvs.length) {
