@@ -6629,7 +6629,7 @@ var S = {
   token: '', user: null, data: null, version: '',
   screen: 'home', profileMa: '',
   filters: { q: '', nhaMay: '', xuong: '', buoc: '', ketQua: '', ngayPV: '' },
-  sel: {}, mailSel: {}, mailType: '', mailQ: '', mailCards: [],
+  sel: {}, mailSel: {}, mailType: '', mailQ: '', mailCards: [], preEnd: '',
   importTab: 'form', preview: null, previewSel: {}, previewFactory: '', pvOpen: {}, pvDirty: {}, fileChoice: { xuong: '', viTri: '' },
   catalogTab: 'criteria', edit: {}, screenResult: null, history: null, logRows: null,
   formsMa: '', formsResult: null, confirmKey: '', resetFor: '',
@@ -6724,6 +6724,14 @@ function westernNames(full) {
 function fmtDateVn(d) { return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); }
 function titleEn(c) { return TITLE_EN_BY_XUONG[c.xuong] || c.viTri || ''; }
 // Mẫu mail "[HR] Pre-onboarding" của chị Bình: mỗi cột là một ứng viên, mỗi dòng là một thông tin cố định
+function applyPreEnd() {
+  S.mailCards.forEach(function (card, i) {
+    if (!card.matrix) return;
+    card.matrix.rows.forEach(function (r) { if (r[0].indexOf('Contract End Date') === 0) for (var j = 1; j < r.length; j++) r[j] = S.preEnd || ''; });
+    var pv = $('mailPreview' + i); if (pv) pv.innerHTML = mailHtml(card);
+  });
+  var h = $('preEndHint'); if (h) h.textContent = S.preEnd ? '' : 'Chưa điền: dòng Contract End Date trong mail sẽ để trống.';
+}
 function preOnbMatrix(arr, site) {
   var warn = [];
   var hr = findContacts('HRBP', arr, site).filter(function (x) { return x.email; })[0];
@@ -6746,7 +6754,7 @@ function preOnbMatrix(arr, site) {
       case 'cc': return c.costCenter || COST_CENTER_BY_XUONG[c.xuong] || 'Filled by LM';
       case 'loc': return 'Bac Ninh';
       case 'start': return st ? fmtDateVn(st) : '';
-      case 'end': return st ? fmtDateVn(new Date(st.getFullYear() + 1, st.getMonth() + 1, 0)) : '';
+      case 'end': return S.preEnd || '';
       case 'lm': return c.lm || '';
       case 'hrbp': return hrName;
       case 'hired': return 'New hired';
@@ -7633,6 +7641,7 @@ function renderMail() {
       '<select id="mailFactory" aria-label="Lọc nhà máy" style="width:auto">' + options(['PGHV', 'PGTR'], S.filters.nhaMay, 'Tất cả nhà máy') + '</select></div>' +
       '<div class="inline mini" style="margin-bottom:6px"><span id="mailStepHint">' + esc(mailStepHintText()) + '</span>' +
       '<label class="select-all"><input type="checkbox" id="mailAllSteps"' + (S.mailAllSteps ? ' checked' : '') + '> Hiện cả ứng viên ở bước khác</label></div>' +
+      (S.mailType === 'Pre-onboarding' ? '<div class="field" style="margin:10px 0 4px;max-width:420px"><label for="preEnd">Ngày kết thúc hợp đồng (dd/mm/yyyy), áp dụng cho tất cả ứng viên trong mail</label><input id="preEnd" inputmode="numeric" placeholder="vd 31/12/2027" value="' + esc(S.preEnd || '') + '"><div class="mini" id="preEndHint">' + (S.preEnd ? '' : 'Chưa điền: dòng Contract End Date trong mail sẽ để trống.') + '</div></div>' : '') +
       '<div id="mailList"></div>' +
       '<div class="actions" style="margin-top:12px"><button class="btn primary" data-action="build-mail" id="btnBuildMail">Tạo mail</button>' +
       (S.mailType === 'Pre-onboarding' ? '<button class="btn" data-action="preonb-all" id="btnPreonbAll">Tạo mail ngay cho tất cả ứng viên khám đạt</button>' : '') +
@@ -8316,6 +8325,7 @@ document.addEventListener('input', function (e) {
   var t = e.target;
   if (t.hasAttribute('data-filter') && t.tagName === 'INPUT') { S.filters[t.getAttribute('data-filter')] = t.value; updateCandidateTable(); }
   if (t.id === 'mailQ') { S.mailQ = t.value; updateMailList(); }
+  if (t.id === 'preEnd') { S.preEnd = t.value.trim(); applyPreEnd(); }
   if (t.hasAttribute('data-pv-field')) {
     var pit = pvItem(t.getAttribute('data-pv-key')), pf = t.getAttribute('data-pv-field');
     if (pit) {
@@ -8341,9 +8351,13 @@ document.addEventListener('change', function (e) {
   if (t.hasAttribute('data-edit') && t.tagName === 'SELECT') S.edit[t.getAttribute('data-edit')][+t.getAttribute('data-i')][t.getAttribute('data-k')] = t.value;
   if (t.hasAttribute('data-field') && S.screen === 'profile') trackProfileField(t);
   if (t.id === 'mailType') {
+    var prePrev = S.mailType === 'Pre-onboarding';
     S.mailType = t.value; S.mailCards = []; S.mailStale = false; $('mailCards').innerHTML = '';
-    var hint = $('mailStepHint'); if (hint) hint.textContent = mailStepHintText();
-    updateMailList();
+    if (prePrev || t.value === 'Pre-onboarding') { render(); }
+    else {
+      var hint = $('mailStepHint'); if (hint) hint.textContent = mailStepHintText();
+      updateMailList();
+    }
   }
   if (t.id === 'mailAllSteps') { S.mailAllSteps = t.checked; updateMailList(); }
   if (t.id === 'dashWeek') { S.dash.week = t.value; render(); }
