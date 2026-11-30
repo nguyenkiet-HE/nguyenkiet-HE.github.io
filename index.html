@@ -6499,6 +6499,10 @@ var HT_DICT = {
   'Có hồ sơ đã sửa nhưng chưa chấm lại. Vui lòng bấm "Cập nhật và chấm lại" ở hồ sơ đó trước khi in.': 'Some edited profiles have not been re-screened. Please click "Update and re-screen" on those profiles before printing.',
   'Đã thêm {n} ứng viên mới vào danh sách.': '{n} new candidate(s) have been added to the list.',
   'Form tờ khai': 'Pre-interview',
+  'Chọn ứng viên': 'Select candidates', 'Kiểm tra và sửa ({n} ứng viên)': 'Review and edit ({n} candidates)', 'Xuất tờ khai': 'Export the forms',
+  'Tải Word cả lô ({n} hồ sơ)': 'Download Word for the batch ({n} profiles)',
+  'Chưa có Gemini API key: hiện chỉ đọc được tệp Excel/CSV. Dán key ở màn Tài khoản và hệ thống.': 'No Gemini API key yet: only Excel/CSV files can be read for now. Paste the key on the Accounts and system screen.',
+  'Chưa có Gemini API key: hiện chỉ đọc được tệp Excel/CSV. Vui lòng nhờ Quản trị cài key.': 'No Gemini API key yet: only Excel/CSV files can be read for now. Please ask an administrator to install the key.',
   'Chuẩn bị trước buổi phỏng vấn: điền sẵn tờ khai thông tin ứng viên và mẫu khai báo mối quan hệ, tải file Word hoặc in. Không điền sẵn lương.': 'Prepare before the interview: pre-fill the candidate information sheet and the relationship declaration form, then download Word files or print. Salary is never pre-filled.',
   '1. Chọn ứng viên': '1. Select candidates', 'Tải file danh sách phỏng vấn': 'Upload the interview list file', 'Chọn từ danh sách ứng viên': 'Select from the candidate list',
   'File Excel danh sách phỏng vấn (vd "HE - PV CN 01.12.2026 PGHV.xlsx"). Web tự nhận cột theo tiêu đề, bỏ qua dòng tựa đề phía trên.': 'Interview list Excel file (e.g. "HE - PV CN 01.12.2026 PGHV.xlsx"). Columns are recognised by their headers; the title row above is skipped.',
@@ -6667,7 +6671,7 @@ var S = {
   screen: 'home', profileMa: '',
   filters: { q: '', nhaMay: '', xuong: '', buoc: '', ketQua: '', ngayPV: '' },
   sel: {}, mailSel: {}, mailType: '', mailQ: '', mailCards: [], preEnd: '',
-  importTab: 'form', preview: null, previewSel: {}, previewFactory: '', pvOpen: {}, pvDirty: {}, pre: { src: 'file', rows: [], open: {}, listNgay: '', listXuong: '', listSel: {}, work: 'Nhà máy thiết bị điện cao thế', posAll: '', rel: true, duplex: true, addNew: true }, fileChoice: { xuong: '', viTri: '' },
+  importTab: 'file', preview: null, previewSel: {}, previewFactory: '', pvOpen: {}, pvDirty: {}, pre: { src: 'file', rows: [], open: {}, listNgay: '', listXuong: '', listSel: {}, work: 'Nhà máy thiết bị điện cao thế', posAll: '', rel: true, duplex: true, addNew: true }, fileChoice: { xuong: '', viTri: '' },
   catalogTab: 'criteria', edit: {}, screenResult: null, history: null, logRows: null,
   formsMa: '', formsResult: null, confirmKey: '', resetFor: '',
   dirty: {}, leaveArmed: '', mailAllSteps: false, mailStale: false, site: ''
@@ -7177,7 +7181,7 @@ function renderHome() {
     PERIODS.map(function (x) { return '<button class="btn small' + (x.v === P ? ' primary' : '') + '" aria-pressed="' + (x.v === P) + '" data-action="home-period" data-period="' + x.v + '" id="homePeriod-' + x.v + '">' + x.t + '</button>'; }).join('') +
     '</span><span class="home-filter-label">Bộ lọc</span>' +
     '<select id="homeFactory" aria-label="Nhà máy">' + options(['PGHV', 'PGTR'], f.nhaMay, 'Tất cả nhà máy') + '</select>' +
-    (hasFake ? '<label class="select-all"><input type="checkbox" id="homeFake"' + (f.fake ? ' checked' : '') + '> Tính cả dữ liệu thử</label>' : '') + '</div>';
+    (hasFake && window.HT_TEST ? '<label class="select-all"><input type="checkbox" id="homeFake"' + (f.fake ? ' checked' : '') + '> Tính cả dữ liệu thử</label>' : '') + '</div>';
   if (!isViewer()) {
     var qa = [
       { t: 'Nhập ứng viên', go: 'import' }, { t: 'Thư mời phỏng vấn', go: 'mail', mailType: 'Thư mời phỏng vấn' },
@@ -7243,7 +7247,7 @@ function renderDashboard() {
     '<select id="dashWeek" aria-label="Chọn tuần">' + options(weekOpts, fmtDY(weekSel)) + '</select>' +
     '<select id="dashFactory" aria-label="Lọc nhà máy">' + options(['PGHV', 'PGTR'], f.nhaMay, 'Tất cả nhà máy') + '</select>' +
     '<select id="dashWorkshop" aria-label="Lọc xưởng">' + options(workshops(), f.xuong, 'Tất cả xưởng') + '</select>' +
-    (cands().some(function (c) { return c.nguon === 'Giả'; }) ? '<label class="select-all"><input type="checkbox" id="dashFake"' + (f.fake ? ' checked' : '') + '> Tính cả dữ liệu thử</label>' : '') +
+    (window.HT_TEST && cands().some(function (c) { return c.nguon === 'Giả'; }) ? '<label class="select-all"><input type="checkbox" id="dashFake"' + (f.fake ? ' checked' : '') + '> Tính cả dữ liệu thử</label>' : '') +
     '</div></div>';
   h += '<h2 class="dash-title">Tuần ' + fmtD(weekSel) + ' – ' + fmtDY(addDays(weekSel, 6)) + '</h2>';
   h += '<div class="stats dash-kpis">' +
@@ -7499,9 +7503,10 @@ function renderImport() {
     ? (cfg.DOC_FORM === 'BẬT' ? (cfg.FORM_SHEET_ID ? '<div class="notice success">Đang BẬT đọc thẳng sheet câu trả lời form.</div>' : '<div class="notice warning">Đã bật nhưng chưa có link sheet câu trả lời. Điền ở màn Quản trị.</div>')
       : '<div class="notice warning">Đang TẮT đọc form (dữ liệu thật). Bật ở màn Quản trị sau khi đã báo HRBP.</div>')
     : '';
-  var tabs = '<div class="tabs" role="tablist"><button class="tab' + (S.importTab === 'form' ? ' active' : '') + '" role="tab" aria-selected="' + (S.importTab === 'form') + '" data-action="import-tab" data-tab="form" id="tabImportForm">Từ form ứng tuyển</button>' +
-    '<button class="tab' + (S.importTab === 'paste' ? ' active' : '') + '" role="tab" aria-selected="' + (S.importTab === 'paste') + '" data-action="import-tab" data-tab="paste" id="tabImportPaste">Dán bảng</button>' +
-    '<button class="tab' + (S.importTab === 'file' ? ' active' : '') + '" role="tab" aria-selected="' + (S.importTab === 'file') + '" data-action="import-tab" data-tab="file" id="tabImportFile">Tải tệp lên (Excel, CV)</button></div>';
+  var tab = function (id, t, label) { return '<button class="tab' + (S.importTab === id ? ' active' : '') + '" role="tab" aria-selected="' + (S.importTab === id) + '" data-action="import-tab" data-tab="' + id + '" id="' + t + '">' + label + '</button>'; };
+  // Kiệt 30/11: Tải tệp lên đứng đầu, Form ứng tuyển thứ hai, bỏ Dán bảng (chỉ còn trong bản test)
+  var tabs = '<div class="tabs" role="tablist">' + tab('file', 'tabImportFile', 'Tải tệp lên (Excel, CV)') + tab('form', 'tabImportForm', 'Từ form ứng tuyển') +
+    (window.HT_TEST ? tab('paste', 'tabImportPaste', 'Dán bảng') : '') + '</div>';
   var fileBody = '<p class="muted">Chọn một hoặc nhiều tệp. Excel/CSV: dòng đầu là tiêu đề cột, web tự nhận cột. CV (PDF, Word .docx, ảnh): web gửi tới AI Gemini để đọc họ tên, ngày sinh, số điện thoại, học vấn, kinh nghiệm. Kết quả luôn hiện ở bước xem trước để bạn kiểm tra trước khi thêm.</p>' +
       ((cfg || {}).HAS_GEMINI_KEY ? ''
         : '<div class="notice warning">Chưa có Gemini API key: hiện chỉ đọc được tệp Excel/CSV. ' + (isAdmin() ? 'Dán key ở màn Tài khoản và hệ thống.' : 'Vui lòng nhờ Quản trị cài key.') + '</div>') +
@@ -7516,7 +7521,7 @@ function renderImport() {
       '<div class="inline" style="gap:10px;flex-wrap:wrap;align-items:flex-end"><div class="field" style="max-width:220px"><label for="formFrom">Từ ngày (ngày nộp form)</label><input id="formFrom" inputmode="numeric" placeholder="01/11/2026" value="' + esc(S.formFrom == null ? '01/11/2026' : S.formFrom) + '"></div>' +
       '<button class="btn primary" data-action="read-form" id="btnReadForm">Đọc câu trả lời mới</button></div>'
     : '<div class="field"><label for="pasteBox">Dán bảng từ Google Sheet/Excel (dòng đầu là tiêu đề cột)</label><textarea id="pasteBox" style="min-height:150px" placeholder="Họ tên&#9;Số điện thoại&#9;Ngày sinh&#9;Giới tính&#9;Chiều cao&#9;Bằng cấp&#9;Vị trí"></textarea></div>' +
-      '<div class="actions" style="margin-top:10px"><button class="btn primary" data-action="preview-paste" id="btnPreviewPaste">Xem trước</button><button class="btn" data-action="sample-paste">Dùng dữ liệu mẫu</button></div>';
+      '<div class="actions" style="margin-top:10px"><button class="btn primary" data-action="preview-paste" id="btnPreviewPaste">Xem trước</button><button class="btn" data-action="sample-paste"' + (window.HT_TEST ? '' : ' style="display:none"') + '>Dùng dữ liệu mẫu</button></div>';
   return head('Nhập ứng viên', 'Đưa ứng viên vào danh sách và chấm theo tiêu chí. Web không tự loại ai, bạn quyết định.') +
     '<div class="panel"><div class="panel-body">' + tabs + body + '</div></div>' +
     '<div id="previewBox">' + renderPreview() + '</div>';
@@ -7790,7 +7795,7 @@ function renderPre() {
   var P = S.pre, e = esc;
   var h = head('Form tờ khai', 'Chuẩn bị trước buổi phỏng vấn: điền sẵn tờ khai thông tin ứng viên và mẫu khai báo mối quan hệ, tải file Word hoặc in. Không điền sẵn lương.');
   // Bước 1
-  h += '<div class="panel"><div class="panel-body"><h3 style="margin:0 0 10px">1. Chọn ứng viên</h3>' +
+  h += '<div class="panel"><div class="panel-body"><h3 style="margin:0 0 10px"><span>1.</span> Chọn ứng viên</h3>' +
     '<div class="tabs" style="margin-bottom:12px"><button class="tab' + (P.src === 'file' ? ' active' : '') + '" data-action="pre-src" data-src="file" id="preTabFile">Tải file danh sách phỏng vấn</button>' +
     '<button class="tab' + (P.src === 'list' ? ' active' : '') + '" data-action="pre-src" data-src="list" id="preTabList">Chọn từ danh sách ứng viên</button></div>';
   if (P.src === 'file') {
@@ -7813,7 +7818,7 @@ function renderPre() {
   h += '</div></div>';
   // Bước 2
   var poss = S.data.positions.map(function (p) { return p.viTri; });
-  h += '<div class="panel"><div class="panel-body"><div class="inline" style="margin-bottom:8px"><h3 style="margin:0">2. Kiểm tra và sửa (' + P.rows.length + ' ứng viên)</h3><span class="right"></span>' +
+  h += '<div class="panel"><div class="panel-body"><div class="inline" style="margin-bottom:8px"><h3 style="margin:0"><span>2.</span> Kiểm tra và sửa (' + P.rows.length + ' ứng viên)</h3><span class="right"></span>' +
     (P.rows.length ? '<button class="btn small" data-action="pre-clear">Xóa hết bảng</button>' : '') + '</div>';
   if (!P.rows.length) h += '<div class="empty">Chưa có ứng viên. Chọn ở bước 1.</div>';
   h += '<datalist id="dlPrePos">' + poss.map(function (p) { return '<option value="' + e(p) + '">'; }).join('') + '</datalist>';
@@ -7826,7 +7831,7 @@ function renderPre() {
         var c = function (k) { return '<td><input data-pre-i="' + i + '" data-pre-ex="' + j + '" data-pre-k="' + k + '" value="' + e(x[k] || '') + '"></td>'; };
         return '<tr><td>' + (j + 1 === PRE_EX_ROWS ? '….' : (j + 1) + '.') + '</td>' + c('cty') + c('time') + c('pos') + '</tr>';
       }).join('') + '</tbody></table>';
-    h += '<details class="pre-card" data-pre-card="' + i + '"' + (P.open[i] !== false ? ' open' : '') + '><summary><b>' + (i + 1) + '. ' + e(r.hoTen || '(chưa có tên)') + '</b> · ' + e(r.ngaySinh || '') + ' · ' + e(r.viTri || '') + ' ' + tag +
+    h += '<details class="pre-card" data-pre-card="' + i + '"' + (P.open[i] !== false ? ' open' : '') + '><summary><b data-no-i18n>' + (i + 1) + '. ' + e(r.hoTen || '(chưa có tên)') + '</b> · ' + e(r.ngaySinh || '') + ' · ' + e(r.viTri || '') + ' ' + tag +
       ' <button class="btn small danger" style="margin-left:8px" data-action="pre-remove" data-i="' + i + '">Bỏ khỏi bảng</button></summary>' +
       '<div class="form-grid pre-grid">' + inp('hoTen', 'Họ tên') + inp('ngaySinh', 'Ngày sinh') + sex + inp('sdt', 'SĐT') + inp('email', 'Email') +
       inp('viTri', 'Vị trí ứng tuyển (in trên tờ khai)', true, 'dlPrePos') + inp('noiO', 'Địa chỉ chỗ ở hiện tại', true) + inp('bangCap', 'Trình độ học vấn') + inp('truong', 'Trường') + inp('nganh', 'Ngành') + '</div>' +
@@ -7835,13 +7840,13 @@ function renderPre() {
   h += '</div></div>';
   // Bước 3
   var n = P.rows.length, dis = n ? '' : ' disabled';
-  h += '<div class="panel"><div class="panel-body"><h3 style="margin:0 0 10px">3. Xuất tờ khai</h3>' +
+  h += '<div class="panel"><div class="panel-body"><h3 style="margin:0 0 10px"><span>3.</span> Xuất tờ khai</h3>' +
     '<div class="form-grid two"><div class="field"><label for="preWork">Nơi làm việc (áp cho cả lô)</label><input id="preWork" list="dlPreWork" value="' + e(P.work) + '" placeholder="Để trống nếu muốn ứng viên tự điền"><datalist id="dlPreWork">' + SHEET_WORKS.map(function (w) { return '<option value="' + e(w) + '">'; }).join('') + '</datalist></div>' +
     '<div class="field"><label for="prePosAll">Vị trí ứng tuyển chung</label><div class="inline" style="gap:6px"><input id="prePosAll" list="dlPrePos" value="' + e(P.posAll) + '" style="flex:1"><button class="btn small" data-action="pre-pos-all"' + dis + '>Áp cho tất cả</button></div></div></div>' +
     '<div class="inline" style="margin-top:8px"><label class="select-all"><input type="checkbox" id="preRel"' + (P.rel ? ' checked' : '') + '> Kèm mẫu khai báo mối quan hệ (điền sẵn họ tên và vị trí ứng tuyển)</label></div>' +
     '<div class="inline" style="margin-top:4px"><label class="select-all"><input type="checkbox" id="preDuplex"' + (P.duplex ? ' checked' : '') + '> In 2 mặt: chèn 1 trang trắng sau mỗi ứng viên để không dính sang người kế tiếp</label></div>' +
     '<div class="inline" style="margin-top:4px"><label class="select-all"><input type="checkbox" id="preAddNew"' + (P.addNew ? ' checked' : '') + '> Đồng thời thêm ứng viên chưa có vào danh sách (kiểm trùng theo họ tên + năm sinh)</label></div>' +
-    '<div class="actions" style="margin-top:12px;flex-wrap:wrap;gap:8px"><button class="btn primary" data-action="pre-docx" data-mode="lo" id="btnDocxAll"' + dis + '>Tải Word cả lô (' + n + ' hồ sơ, 1 file)</button>' +
+    '<div class="actions" style="margin-top:12px;flex-wrap:wrap;gap:8px"><button class="btn primary" data-action="pre-docx" data-mode="lo" id="btnDocxAll"' + dis + '>Tải Word cả lô (' + n + ' hồ sơ)</button>' +
     '<button class="btn" data-action="pre-docx" data-mode="rieng" id="btnDocxEach"' + dis + '>Tải Word từng người (.zip)</button>' +
     '<button class="btn" data-action="pre-print" id="btnPrintSheets"' + dis + '>In / Lưu PDF (' + n + ' hồ sơ)</button></div></div></div>' +
     '<style>.pre-card{border:1px solid var(--line,#e2e2e2);border-radius:10px;padding:10px 12px;margin-bottom:10px}.pre-card summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:6px}' +
@@ -8423,9 +8428,9 @@ function renderAdmin() {
     '<div class="panel"><div class="panel-head"><h2 style="margin:0">Dữ liệu</h2></div><div class="panel-body actions">' +
       '<button class="btn primary" data-action="export-all" id="btnExportAll">Xuất toàn bộ dữ liệu (.xlsx)</button>' +
       '<button class="btn" data-action="rescreen-all">Chấm lại bước Sàng lọc</button></div></div>' +
-    '<div class="panel danger-zone"><div class="panel-head"><h2 style="margin:0">Dữ liệu thử</h2><span class="mini">Chỉ dùng khi chạy thử, trước khi có dữ liệu thật</span></div><div class="panel-body actions">' +
-      '<button class="btn" data-action="seed-fake" id="btnSeedFake">Nạp dữ liệu giả</button>' +
-      confirmBtn('clear-fake', 'Xóa dữ liệu giả', 'danger') + '</div></div>' +
+    // Kiệt 30/11: bỏ khối Dữ liệu thử trên web thật (chỉ còn trong bản test)
+    (window.HT_TEST ? '<div class="panel danger-zone"><div class="panel-head"><h2 style="margin:0">Dữ liệu thử</h2><span class="mini">Chỉ dùng khi chạy thử, trước khi có dữ liệu thật</span></div><div class="panel-body actions">' +
+      '<button class="btn" data-action="seed-fake" id="btnSeedFake">Nạp dữ liệu giả</button>' + confirmBtn('clear-fake', 'Xóa dữ liệu giả', 'danger') + '</div></div>' : '') +
     '<div class="panel"><div class="panel-head"><h2 style="margin:0">Nhật ký</h2><button class="btn small" data-action="load-log">Xem 200 dòng gần nhất</button></div><div class="table-wrap" id="logBox">' +
       (S.logRows ? '<table><thead><tr><th>Thời gian</th><th>Người làm</th><th>Hành động</th><th>Mã</th><th>Chi tiết</th></tr></thead><tbody>' +
         S.logRows.map(function (r) { return '<tr><td data-label="Thời gian">' + esc(r.thoiGian) + '</td><td data-label="Người làm">' + esc(r.email) + '</td><td data-label="Hành động">' + esc(r.hanhDong) + '</td><td data-label="Mã">' + esc(r.maUngVien) + '</td><td data-label="Chi tiết">' + esc(r.chiTiet) + '</td></tr>'; }).join('') + '</tbody></table>' : '') +
