@@ -6712,8 +6712,8 @@ var MAIL_STEPS = {
   'Đăng ký khám sức khỏe': ['Gửi offer', 'Khám sức khỏe'],
   'Pre-onboarding': ['Khám sức khỏe', 'Hồ sơ bản cứng']
 };
-// Cost center theo xưởng (Kiệt gửi 30/11/2026); chỉ dùng khi hồ sơ ứng viên chưa có
-var COST_CENTER_BY_XUONG = { 'Pole': 'VN21113300', 'Spacer': 'VN21112300', 'Interrupter': 'VN21111300' };
+// Cost center theo xưởng nằm trong sheet CAU_HINH (khoá COST_CENTER_THEO_XUONG), không để trong mã công khai
+function ccByXuong(x) { return ((S.data && S.data.lists && S.data.lists.costCenters) || {})[x] || ''; }
 var TITLE_EN_BY_XUONG = { 'Spacer': 'Spacer Operator', 'Interrupter': 'Interrupter Operator', 'Pole': 'Pole Operator', 'Kho': 'Warehouse Operator', 'Chất lượng': 'Quality Technician' };
 function asciiName(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').trim(); }
 function westernNames(full) {
@@ -6735,7 +6735,7 @@ function applyPreEnd() {
 function preOnbMatrix(arr, site) {
   var warn = [];
   var hr = findContacts('HRBP', arr, site).filter(function (x) { return x.email; })[0];
-  var hrName = hr ? hr.ten : 'Phuong Tran Minh';
+  var hrName = hr ? hr.ten : 'Filled by HRBP';
   var cell = function (c, k) {
     var nm = westernNames(c.hoTen), st = parseVnDate(c.ngayOnboard);
     switch (k) {
@@ -6751,7 +6751,7 @@ function preOnbMatrix(arr, site) {
       case 'buSize': return '8';
       case 'hgg': return 'NA';
       case 'title': return titleEn(c);
-      case 'cc': return c.costCenter || COST_CENTER_BY_XUONG[c.xuong] || 'Filled by LM';
+      case 'cc': return c.costCenter || ccByXuong(c.xuong) || 'Filled by LM';
       case 'loc': return 'Bac Ninh';
       case 'start': return st ? fmtDateVn(st) : '';
       case 'end': return S.preEnd || '';
@@ -6778,7 +6778,7 @@ function preOnbMatrix(arr, site) {
   });
   var notOk = arr.filter(function (c) { return c.ketQuaKham !== 'Đạt'; });
   if (notOk.length) warn.push(notOk.length + ' ứng viên chưa có kết quả khám "Đạt": ' + notOk.map(function (c) { return c.hoTen; }).join(', ') + '.');
-  var cc = arr.filter(function (c) { return !c.costCenter && !COST_CENTER_BY_XUONG[c.xuong]; }).length;
+  var cc = arr.filter(function (c) { return !c.costCenter && !ccByXuong(c.xuong); }).length;
   if (cc) warn.push('Cost Center ghi "Filled by LM" ở ' + cc + ' người (chưa có trong hồ sơ).');
   return {
     head: ['Onboard Data for:'].concat(arr.map(function (c) { return cell(c, 'name'); })),
