@@ -6472,6 +6472,11 @@ var HT_DICT = {
   'Bộ phận': 'Department', 'Nơi ở': 'Address', 'Chiều cao (cm)': 'Height (cm)', 'Cân nặng (kg)': 'Weight (kg)',
   'Tự nhận (theo tên tệp)': 'Auto-detect (from file name)', 'Tự nhận trong bộ phận này': 'Auto-detect within this department',
   'Để trống thì web tự nhận bộ phận và vị trí từ tên tệp (vd "PV NV KHO PGHV"). Chọn ở đây sẽ áp cho tất cả tệp trong lần đọc này.': 'If left empty, the system detects the department and position from the file name (e.g. "PV NV KHO PGHV"). A choice made here applies to all files in this reading.',
+  'Tạo mail ngay cho tất cả ứng viên khám đạt': 'Create the email now for all candidates who passed the health check',
+  'Soạn mail Pre-onboarding': 'Prepare the Pre-onboarding email', 'Pre-onboarding': 'Pre-onboarding',
+  'Vui lòng gửi mail Pre-onboarding để tạo hồ sơ nhân sự.': 'Please send the Pre-onboarding email so that the employee records can be created.',
+  '{n} ứng viên đã khám sức khỏe đạt': '{n} candidate(s) have passed the health check',
+  'Chưa có ứng viên nào có kết quả khám "Đạt".': 'No candidate has a health check result of "Passed" yet.',
   'Sửa thông tin': 'Edit details', 'Cập nhật và chấm lại': 'Update and re-screen',
   'Đã sửa, cần bấm Cập nhật và chấm lại trước khi thêm.': 'Edited: please click Update and re-screen before adding.',
   'Đã cập nhật và chấm lại.': 'Updated and re-screened.',
@@ -6704,8 +6709,75 @@ function todayStart() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
 var MAIL_STEPS = {
   'Thư mời phỏng vấn': ['Sàng lọc', 'Mời PV'],
   'Nhờ HRBP xác nhận offer': ['Phỏng vấn', 'Đánh giá', 'HRBP duyệt offer'],
-  'Đăng ký khám sức khỏe': ['Gửi offer', 'Khám sức khỏe']
+  'Đăng ký khám sức khỏe': ['Gửi offer', 'Khám sức khỏe'],
+  'Pre-onboarding': ['Khám sức khỏe', 'Hồ sơ bản cứng']
 };
+// Cost center theo xưởng (Kiệt gửi 30/11/2026); chỉ dùng khi hồ sơ ứng viên chưa có
+var COST_CENTER_BY_XUONG = { 'Pole': 'VN21113300', 'Spacer': 'VN21112300', 'Interrupter': 'VN21111300' };
+var TITLE_EN_BY_XUONG = { 'Spacer': 'Spacer Operator', 'Interrupter': 'Interrupter Operator', 'Pole': 'Pole Operator', 'Kho': 'Warehouse Operator', 'Chất lượng': 'Quality Technician' };
+function asciiName(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').trim(); }
+function westernNames(full) {
+  var p = asciiName(full).split(/\s+/).filter(String);
+  if (p.length < 2) return { given: p[0] || '', family: '' };
+  return { given: p[p.length - 1], family: p.slice(0, -1).join(' ') };
+}
+function fmtDateVn(d) { return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); }
+function titleEn(c) { return TITLE_EN_BY_XUONG[c.xuong] || c.viTri || ''; }
+// Mẫu mail "[HR] Pre-onboarding" của chị Bình: mỗi cột là một ứng viên, mỗi dòng là một thông tin cố định
+function preOnbMatrix(arr, site) {
+  var warn = [];
+  var hr = findContacts('HRBP', arr, site).filter(function (x) { return x.email; })[0];
+  var hrName = hr ? hr.ten : 'Phuong Tran Minh';
+  var cell = function (c, k) {
+    var nm = westernNames(c.hoTen), st = parseVnDate(c.ngayOnboard);
+    switch (k) {
+      case 'name': return c.hoTen;
+      case 'jr': return c.jr || 'NA';
+      case 'empType': return 'Contingent';
+      case 'cwType': return 'Contractor';
+      case 'addClass': return 'Direct';
+      case 'given': return nm.given;
+      case 'family': return nm.family;
+      case 'profile': return 'Filled by LM';
+      case 'buName': return '(HE)HGG_HE_Universal Size Organization';
+      case 'buSize': return '8';
+      case 'hgg': return 'NA';
+      case 'title': return titleEn(c);
+      case 'cc': return c.costCenter || COST_CENTER_BY_XUONG[c.xuong] || 'Filled by LM';
+      case 'loc': return 'Bac Ninh';
+      case 'start': return st ? fmtDateVn(st) : '';
+      case 'end': return st ? fmtDateVn(new Date(st.getFullYear() + 1, st.getMonth() + 1, 0)) : '';
+      case 'lm': return c.lm || '';
+      case 'hrbp': return hrName;
+      case 'hired': return 'New hired';
+      case 'pay': return 'OT is applicable';
+      case 'gender': return c.gioiTinh === 'Nam' ? 'VN Male' : c.gioiTinh === 'Nữ' ? 'VN Female' : '';
+      case 'phone': return c.sdt || '';
+      case 'dob': return /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(String(c.ngaySinh || '')) ? c.ngaySinh : '';
+    }
+    return '';
+  };
+  var defs = [['Job requisition JR No.', 'jr'], ['Employee Type:', 'empType'], ['Contingent Worker Type:', 'cwType'], ['Additional Job Classifications', 'addClass'],
+    ['Given Name(s) - Western Script', 'given'], ['Family Name - Western Script', 'family'], ['Job Profile', 'profile'],
+    ['Business Unite Organization Name', 'buName'], ['Business Unite Organization Size', 'buSize'], ['HGG:', 'hgg'], ['Business Title:', 'title'],
+    ['Cost Center:', 'cc'], ['Location:', 'loc'], ['Contract Start Date (dd/mm/yyyy)', 'start'], ['Contract End Date (dd/mm/yyyy)', 'end'],
+    ['Report to (Line Manager):', 'lm'], ['Name of Location HRBP:', 'hrbp'], ['Rehired or newhired?', 'hired'], ['PAY RULE', 'pay'], ['Gender', 'gender'],
+    ['Mobile phone number', 'phone'], ['DOB (điền tại Enter your comment) (dd/mm/yyyy)', 'dob']];
+  var miss = { start: 'ngày onboard', lm: 'Quản lý trực tiếp (LM)', phone: 'SĐT', dob: 'ngày sinh đầy đủ dd/mm/yyyy', gender: 'giới tính', title: 'vị trí' };
+  Object.keys(miss).forEach(function (k) {
+    var n = arr.filter(function (c) { return !cell(c, k); }).length;
+    if (n) warn.push('Thiếu ' + miss[k] + ' ở ' + n + ' người.');
+  });
+  var notOk = arr.filter(function (c) { return c.ketQuaKham !== 'Đạt'; });
+  if (notOk.length) warn.push(notOk.length + ' ứng viên chưa có kết quả khám "Đạt": ' + notOk.map(function (c) { return c.hoTen; }).join(', ') + '.');
+  var cc = arr.filter(function (c) { return !c.costCenter && !COST_CENTER_BY_XUONG[c.xuong]; }).length;
+  if (cc) warn.push('Cost Center ghi "Filled by LM" ở ' + cc + ' người (chưa có trong hồ sơ).');
+  return {
+    head: ['Onboard Data for:'].concat(arr.map(function (c) { return cell(c, 'name'); })),
+    rows: defs.map(function (d) { return [d[0]].concat(arr.map(function (c) { return cell(c, d[1]); })); }),
+    warn: warn, titles: uniq(arr.map(titleEn))
+  };
+}
 function dirtyCount() { return Object.keys(S.dirty || {}).length; }
 function updateSaveBar() {
   var bar = $('saveBar'); if (!bar) return;
@@ -7002,6 +7074,8 @@ function homeTodos(pool) {
   if (review.length) out.push({ lv: 'mid', tag: 'Cần xử lý', title: review.length + ' hồ sơ sàng lọc cần xem xét', text: 'Hồ sơ chênh lệch nhẹ so với tiêu chí, vui lòng xem xét trước khi mời phỏng vấn.', btn: 'Xem hồ sơ', go: 'candidates', ketQua: 'Cần xem' });
   var ksk = at('Khám sức khỏe');
   if (ksk.length) out.push({ lv: 'low', tag: 'Theo dõi', title: ksk.length + ' ứng viên ở bước khám sức khỏe', text: 'Vui lòng đăng ký lịch khám với bác sĩ công ty.', btn: 'Soạn mail đăng ký khám', go: 'mail', mailType: 'Đăng ký khám sức khỏe', mas: ksk });
+  var kskOk = ksk.concat(at('Hồ sơ bản cứng')).filter(function (c) { return c.ketQuaKham === 'Đạt'; });
+  if (kskOk.length) out.push({ lv: 'mid', tag: 'Cần xử lý', title: kskOk.length + ' ứng viên đã khám sức khỏe đạt', text: 'Vui lòng gửi mail Pre-onboarding để tạo hồ sơ nhân sự.', btn: 'Soạn mail Pre-onboarding', go: 'mail', mailType: 'Pre-onboarding', mas: kskOk });
   var docs = at('Hồ sơ bản cứng');
   if (docs.length) out.push({ lv: 'low', tag: 'Theo dõi', title: docs.length + ' ứng viên đang hoàn thiện hồ sơ bản cứng', text: 'Vui lòng kiểm tra giấy tờ còn thiếu trước ngày nhận việc.', btn: 'Kiểm tra giấy tờ', go: 'forms' });
   return out;
@@ -7302,6 +7376,7 @@ function renderProfile() {
   var hist = S.history && S.history.ma === c.ma ? renderHistory(S.history.rows) : '<button class="btn small" data-action="load-history">Xem lịch sử</button>';
   return head(c.hoTen || '(chưa có tên)', c.ma + ' · ' + (c.viTri || 'Chưa có vị trí') + (c.xuong ? ' · ' + c.xuong : '') + (c.nguon ? ' · Nguồn: ' + c.nguon : ''),
       '<button class="btn" data-action="nav" data-screen="candidates">Quay lại danh sách</button>' +
+      (!isViewer() && c.ketQuaKham === 'Đạt' ? '<button class="btn" data-action="preonb-one" data-ma="' + esc(c.ma) + '">Soạn mail Pre-onboarding</button>' : '') +
       (isViewer() ? '' : '<button class="btn primary" data-action="save-profile" id="btnSaveProfile">Lưu hồ sơ</button>')) +
     '<div class="inline">' + resultTag(c.ketQuaSangLoc) + '<span class="tag blue">' + esc(c.buoc) + '</span>' +
       (c.hanBuoc ? '<span class="tag gray">Hạn: ' + esc(c.hanBuoc) + '</span>' : '') +
@@ -7356,6 +7431,11 @@ function saveProfile() {
     replaceCand(r.candidate);
     S.history = null; S.dirty = {};
     toast('Đã lưu ' + r.changed.length + ' trường.' + (r.warnings.length ? ' Lưu ý: ' + r.warnings.join('; ') : ''));
+    if (changes.ketQuaKham === 'Đạt') {
+      // Kết quả khám đạt: soạn luôn mail Pre-onboarding cho ứng viên này
+      S.mailType = 'Pre-onboarding'; S.mailCards = []; S.mailSel = {}; S.mailSel[r.candidate.ma] = true; S.mailAllSteps = true;
+      go('mail'); buildMailCards(); return;
+    }
     render();
   }).catch(fail);
 }
@@ -7554,12 +7634,15 @@ function renderMail() {
       '<div class="inline mini" style="margin-bottom:6px"><span id="mailStepHint">' + esc(mailStepHintText()) + '</span>' +
       '<label class="select-all"><input type="checkbox" id="mailAllSteps"' + (S.mailAllSteps ? ' checked' : '') + '> Hiện cả ứng viên ở bước khác</label></div>' +
       '<div id="mailList"></div>' +
-      '<div class="actions" style="margin-top:12px"><button class="btn primary" data-action="build-mail" id="btnBuildMail">Tạo mail</button><button class="btn" data-action="mail-clear">Bỏ chọn</button></div>' +
+      '<div class="actions" style="margin-top:12px"><button class="btn primary" data-action="build-mail" id="btnBuildMail">Tạo mail</button>' +
+      (S.mailType === 'Pre-onboarding' ? '<button class="btn" data-action="preonb-all" id="btnPreonbAll">Tạo mail ngay cho tất cả ứng viên khám đạt</button>' : '') +
+      '<button class="btn" data-action="mail-clear">Bỏ chọn</button></div>' +
     '</div></div><div id="mailCards">' + renderMailCards() + '</div>';
 }
 
 function mailStepHintText() {
   var st = MAIL_STEPS[S.mailType];
+  if (S.mailType === 'Pre-onboarding') return 'Đang hiện ứng viên đã có kết quả khám sức khỏe "Đạt" (ở bước ' + st.join(', ') + ').';
   return st ? 'Đang hiện ứng viên ở bước: ' + st.join(', ') + '.' : '';
 }
 function mailCandidates() {
@@ -7568,6 +7651,7 @@ function mailCandidates() {
     if (!matchFactory(c, S.filters.nhaMay)) return false;
     if (q && norm(c.hoTen).indexOf(q) < 0 && norm(c.ma).indexOf(q) < 0 && String(c.sdt).indexOf(q.replace(/\D/g, '') || '@@') < 0) return false;
     if (c.buoc === 'Dừng') return false;
+    if (S.mailType === 'Pre-onboarding' && !S.mailAllSteps && c.ketQuaKham !== 'Đạt' && !S.mailSel[c.ma]) return false;
     if (st && !S.mailAllSteps && st.indexOf(c.buoc) < 0 && !S.mailSel[c.ma]) return false;
     return true;
   });
@@ -7619,7 +7703,7 @@ function findContacts(token, groupCands, site) {
     var byName = pools[pi].filter(function (x) { return norm(x.ten) === t || norm(x.tenGoi) === t || norm(x.email) === t; });
     if (byName.length) return byName;
   }
-  if (/@/.test(token)) return [{ ten: token, email: token.trim(), daXacNhan: 'Không' }];
+  if (/@/.test(token)) return [{ ten: token.trim().split('@')[0], email: token.trim(), daXacNhan: 'Có' }];
   return [{ ten: token, email: '', daXacNhan: 'Không', missing: true }];
 }
 function dedupe(list) { var s = {}; return list.filter(function (x) { var k = norm(x.email || x.ten); if (s[k]) return false; s[k] = 1; return true; }); }
@@ -7663,6 +7747,8 @@ function buildMailCards() {
       viTri: uniq(arr.map(function (c) { return c.viTri; })).join(', '), ngayPV: uniq(arr.map(function (c) { return String(c.ngayPV || '').slice(0, 10); })).join(', '),
       ngayKham: uniq(arr.map(function (c) { return c.ngayKham; })).join(', '), ngayOnboard: uniq(arr.map(function (c) { return c.ngayOnboard; })).join(', ')
     };
+    var matrix = type === 'Pre-onboarding' ? preOnbMatrix(arr, site) : null;
+    if (matrix) vars.chucDanh = matrix.titles.join(' / ');
     var cols = ['stt'].concat(String(rule.cot || 'hoTen').split(';').map(function (s) { return s.trim(); }).filter(String));
     var rows = arr.map(function (c, i) { return cols.map(function (k) { return k === 'stt' ? String(i + 1) : k === 'namSinh' ? namSinh(c) : String(c[k] || ''); }); });
     var warn = [];
@@ -7671,6 +7757,7 @@ function buildMailCards() {
       var miss = rows.filter(function (r) { return !r[j]; }).length;
       if (miss) warn.push('Thiếu "' + (MAIL_COL_LABELS[k] || label(k)) + '" ở ' + miss + ' người');
     });
+    if (matrix) warn = warn.concat(matrix.warn);
     if (!to.length) warn.push('Chưa có người nhận (To). Điền ở Mẫu mail.');
     to.concat(cc).forEach(function (x) { if (x.missing || !x.email) warn.push('Chưa có địa chỉ mail của "' + x.ten + '". Thêm ở Tiêu chí và danh bạ > Danh bạ.'); });
     if (type === 'Nhờ HRBP xác nhận offer') { var nf = arr.filter(function (c) { return c.ketQuaPV !== 'Đạt'; }).length; if (nf) warn.push(nf + ' ứng viên chưa có kết quả PV "Đạt".'); }
@@ -7684,7 +7771,7 @@ function buildMailCards() {
     var guessed = to.concat(cc).filter(function (x) { return x.email && !x.missing && x.daXacNhan !== 'Có'; });
     if (guessed.length) warn.push('Địa chỉ chưa xác nhận (ĐOÁN): ' + guessed.map(function (x) { return x.email; }).join(', ') + '. Kiểm tra trước khi gửi.');
     return {
-      group: g, mas: arr.map(function (c) { return c.ma; }), to: to, cc: cc, cols: cols, rows: rows, warn: uniq(warn), loiNhac: rule.loiNhac || '',
+      group: g, mas: arr.map(function (c) { return c.ma; }), to: to, cc: cc, cols: cols, rows: rows, matrix: matrix, warn: uniq(warn), loiNhac: rule.loiNhac || '',
       subject: fillTpl(rule.tieuDe, vars), intro: fillTpl(rule.moDau, vars), outro: fillTpl(rule.loiKet, vars), done: {}
     };
   });
@@ -7702,12 +7789,17 @@ function mailHtml(card) {
   var p = function (t) { return '<p style="margin:0 0 10px">' + esc(t).replace(/\n/g, '<br>') + '</p>'; };
   var th = 'border:1px solid #999;padding:4px 8px;background:#F2F2F2;font-weight:bold;text-align:left';
   var td = 'border:1px solid #999;padding:4px 8px';
-  var table = '<table style="border-collapse:collapse;margin:6px 0 12px;font-family:Calibri,Arial,sans-serif;font-size:11pt"><tr>' +
+  var table = card.matrix
+    ? '<table style="border-collapse:collapse;margin:6px 0 12px;font-family:Calibri,Arial,sans-serif;font-size:11pt"><tr>' +
+      card.matrix.head.map(function (v) { return '<th style="' + th + '">' + esc(v) + '</th>'; }).join('') + '</tr>' +
+      card.matrix.rows.map(function (r) { return '<tr>' + r.map(function (v, j) { return '<td style="' + td + (j === 0 ? ';font-weight:bold' : '') + '">' + esc(v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>'
+    : '<table style="border-collapse:collapse;margin:6px 0 12px;font-family:Calibri,Arial,sans-serif;font-size:11pt"><tr>' +
     card.cols.map(function (k) { return '<th style="' + th + '">' + esc(MAIL_COL_LABELS[k] || label(k)) + '</th>'; }).join('') + '</tr>' +
     card.rows.map(function (r) { return '<tr>' + r.map(function (v) { return '<td style="' + td + '">' + esc(v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
   return '<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#222">' + card.intro.split(/\n\n/).map(p).join('') + table + card.outro.split(/\n\n/).map(p).join('') + '</div>';
 }
 function mailText(card) {
+  if (card.matrix) return card.intro + '\n\n' + card.matrix.head.join('\t') + '\n' + card.matrix.rows.map(function (r) { return r.join('\t'); }).join('\n') + '\n\n' + card.outro;
   var head = card.cols.map(function (k) { return MAIL_COL_LABELS[k] || label(k); }).join('\t');
   return card.intro + '\n\n' + head + '\n' + card.rows.map(function (r) { return r.join('\t'); }).join('\n') + '\n\n' + card.outro;
 }
@@ -8003,6 +8095,16 @@ var A = {
     var mas = Object.keys(S.sel);
     if (!mas.length) { toast('Tích chọn ứng viên trong bảng trước.'); return; }
     S.mailSel = {}; mas.forEach(function (m) { S.mailSel[m] = true; }); S.mailCards = []; go('mail');
+  },
+  'preonb-all': function () {
+    var list = cands().filter(function (c) { return c.ketQuaKham === 'Đạt' && c.buoc !== 'Dừng' && c.buoc !== 'Onboard' && matchFactory(c, S.filters.nhaMay); });
+    if (!list.length) { toast('Chưa có ứng viên nào có kết quả khám "Đạt".'); return; }
+    S.mailSel = {}; list.forEach(function (c) { S.mailSel[c.ma] = true; }); S.mailAllSteps = true;
+    updateMailList(); buildMailCards();
+  },
+  'preonb-one': function (el) {
+    S.mailType = 'Pre-onboarding'; S.mailCards = []; S.mailSel = {}; S.mailSel[el.getAttribute('data-ma')] = true; S.mailAllSteps = true;
+    go('mail'); buildMailCards();
   },
   'bulk-step': function () {
     var buoc = $('bulkStep').value; if (!buoc) { toast('Chọn bước cần chuyển.'); return; }
