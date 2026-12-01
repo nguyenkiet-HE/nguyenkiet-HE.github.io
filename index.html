@@ -739,27 +739,7 @@ a:focus-visible,
 
   font-size: 11px;
   font-weight: 600;
-  line-height: 1.2;
   white-space: nowrap;
-  text-align: center;
-}
-
-/* Sửa thông tin ở bước xem trước */
-.pv-edit { margin-top: 8px; }
-.pv-edit > summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--gray-5, #555); }
-.pv-edit .field { margin-bottom: 0; }
-
-/* Đổi mật khẩu: 1 dòng, khung rộng vừa chữ; Đăng xuất: khung gọn */
-.profile .sidebar-actions .btn[data-action="open-password"] {
-  flex: 1 1 auto;
-  padding-left: 12px;
-  padding-right: 12px;
-}
-
-.profile .sidebar-actions .btn[data-action="logout"] {
-  flex: 0 0 auto;
-  padding-left: 12px;
-  padding-right: 12px;
 }
 
 .profile .sidebar-actions .btn:hover {
@@ -6182,6 +6162,65 @@ table, .stat-value, .dash-bar-num, .dash-table td { font-variant-numeric: tabula
   }
 }
 /* Sửa nhỏ bố cục (29/11): nút ở chân thanh bên không tràn chữ khi giao diện tiếng Anh */
+.sidebar-actions { flex-wrap: wrap; }
+.sidebar-actions .btn { white-space: normal; line-height: 1.2; padding-left: 8px; padding-right: 8px; text-align: center; }
+
+/* ===== 01/12: khối tài khoản thanh bên gọn, không dính nhau ===== */
+.sidebar { overflow-y: hidden; }
+.nav { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent; }
+.profile { padding: 12px 16px 14px; gap: 2px 10px; }
+.profile b { font-size: 13px; letter-spacing: 0; }
+.profile small { font-size: 12px; letter-spacing: 0; }
+.profile .sidebar-actions { gap: 8px; margin-top: 10px; flex-wrap: nowrap; }
+.profile .sidebar-actions .btn {
+  flex: 1 1 0; min-width: 0; min-height: 34px; padding: 6px 10px;
+  font-size: 12px; font-weight: 600; letter-spacing: 0; word-spacing: normal;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.profile .sidebar-actions .btn[data-action="open-password"] { flex: 1.5 1 0; padding-left: 10px; padding-right: 10px; }
+.profile .sidebar-actions .btn[data-action="logout"] { flex: 1 1 0; padding-left: 10px; padding-right: 10px; }
+
+/* ===== 01/12: thẻ số Trang chủ không còn ô icon; tên thẻ không bị đè ===== */
+.home-side > .home-kpi { grid-template-columns: minmax(0, 1fr) auto; }
+.home-kpi-icon { display: none !important; }
+.home-kpi-label { font-size: 12px; white-space: normal; overflow-wrap: anywhere; }
+.home-kpi-trend { min-width: 96px; max-width: 132px; }
+.home-delta { font-size: 11px; }
+
+/* ===== 01/12: tiêu đề trang dính khi cuộn, thu gọn (màn rộng) ===== */
+.home-nav { display: inline-flex; gap: 6px; }
+.home-nav .btn { min-width: 34px; }
+@media (min-width: 1051px) {
+  .home-sticky, .content > .page-head {
+    position: sticky; top: var(--topbar-height); z-index: 25;
+    margin-left: -36px; margin-right: -36px;
+    padding-left: 36px; padding-right: 36px;
+    background: var(--white);
+    border-bottom: 1px solid var(--gray-2);
+  }
+  .content > .page-head {
+    min-height: 0; margin-top: -36px; margin-bottom: 18px;
+    padding-top: 12px; padding-bottom: 10px; align-items: center;
+  }
+  .content > .page-head h1 { font-size: 24px; margin: 0 0 2px; letter-spacing: -.02em; }
+  .content > .page-head .subtitle {
+    font-size: 12px; line-height: 1.4;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+  }
+  .content > .page-head > div { max-width: 62%; }
+  .content > .page-head .actions .btn { min-height: 34px; }
+  .content > .dash-title { margin-top: 0; }
+
+  .home-sticky { margin-bottom: 16px; padding-top: 10px; padding-bottom: 10px; }
+  .home .home-sticky .page-head.home-head { margin: 0 0 8px; min-height: 0; align-items: center; border: 0; padding: 0; }
+  .home .home-sticky .page-head.home-head h1 { font-size: 22px; margin: 0 0 1px; letter-spacing: -.02em; }
+  .home .home-sticky .page-head.home-head .subtitle { font-size: 12px; }
+  .home .home-sticky .page-head.home-head .actions .btn { min-height: 32px; padding: 0 14px; }
+  .home-sticky .home-filters { margin: 0 0 8px; gap: 8px; }
+  .home-sticky .home-filters select { height: 32px; min-width: 130px; }
+  .home-sticky .home-quick { margin: 0; gap: 8px; }
+  .home-sticky .home-quick-btn { min-height: 32px; padding: 0 14px; font-size: 13px; }
+}
 </style>
 
 <style>
@@ -6268,6 +6307,9 @@ var HT_DICT = {
   'Đã đổi mật khẩu.': 'Your password has been changed.',
   // ---- trang chủ
   'Tổng quan tuyển dụng tuần này': 'Recruitment overview this week',
+  '-{n} so với tuần trước': '-{n} vs. last week', '-{n} so với tháng trước': '-{n} vs. last month', '-{n} so với quý trước': '-{n} vs. last quarter', '-{n} so với năm trước': '-{n} vs. last year',
+  '{n}/{n} ứng viên có lịch phỏng vấn trong tuần đã chọn': '{n} of {n} scheduled candidates attended in the selected week', '{n}/{n} ứng viên có lịch phỏng vấn trong tháng đã chọn': '{n} of {n} scheduled candidates attended in the selected month', '{n}/{n} ứng viên có lịch phỏng vấn trong quý đã chọn': '{n} of {n} scheduled candidates attended in the selected quarter', '{n}/{n} ứng viên có lịch phỏng vấn trong năm đã chọn': '{n} of {n} scheduled candidates attended in the selected year',
+  'Hiện tại': 'Current', 'Kỳ trước': 'Previous period', 'Kỳ sau': 'Next period', 'Chuyển kỳ': 'Change period',
   'Tổng quan tuyển dụng': 'Recruitment Overview', 'Xem theo': 'View by', 'Kỳ báo cáo': 'Reporting period',
   'Tháng': 'Month', 'Quý': 'Quarter', 'Năm': 'Year',
   '{n}/{n} ứng viên có lịch phỏng vấn trong tuần này': '{n} of {n} scheduled candidates attended this week',
@@ -7166,9 +7208,10 @@ function periodLong(start, p) {
 function renderHome() {
   if (!S.home) S.home = { nhaMay: S.user.nhaMay === 'PGTR' ? 'PGTR' : 'PGHV', fake: false, period: 'week' };
   if (!S.home.period) S.home.period = 'week';
+  if (!S.home.offset) S.home.offset = 0;
   var f = S.home, pool = homePool(), hasFake = cands().some(function (c) { return c.nguon === 'Giả'; });
   var P = f.period, unit = PERIODS.filter(function (x) { return x.v === P; })[0].unit;
-  var thisP = periodStart(new Date(), P);
+  var off = f.offset || 0, thisP = periodAdd(periodStart(new Date(), P), P, off);
   var weeks = []; for (var i = 6; i >= 0; i--) weeks.push(periodAdd(thisP, P, -i));
   var ms = weeks.map(function (w) { return weekMetrics(pool, w, periodAdd(w, P, 1)); });
   var m = ms[ms.length - 1], prev = ms[ms.length - 2];
@@ -7179,11 +7222,14 @@ function renderHome() {
   var h = '<div class="home">';
   h += '<div class="home-top"><div class="home-search"><input id="homeSearch" type="search" placeholder="Tìm ứng viên theo họ tên, số điện thoại hoặc mã" aria-label="Tìm ứng viên" autocomplete="off"></div>' +
     '<div class="home-hello">Xin chào, ' + esc(S.user.ten || '') + '</div></div>';
-  h += '<div class="page-head home-head"><div><h1>Tổng quan tuyển dụng</h1><div class="subtitle">' + dayNames[now.getDay()] + ', ' + fmtDY(now) +
-    ' · ' + periodLong(thisP, P) + '</div></div>' +
+  h += '<div class="home-sticky"><div class="page-head home-head"><div><h1>Tổng quan tuyển dụng</h1><div class="subtitle">' + (off === 0 ? dayNames[now.getDay()] + ', ' + fmtDY(now) + ' · ' : '') + periodLong(thisP, P) + '</div></div>' +
     '<div class="actions"><button class="btn" data-action="nav" data-screen="dashboard" id="btnHomeReport">Báo cáo tuần</button></div></div>';
   h += '<div class="home-filters"><span class="home-filter-label">Xem theo</span><span class="actions" role="group" aria-label="Kỳ báo cáo">' +
     PERIODS.map(function (x) { return '<button class="btn small' + (x.v === P ? ' primary' : '') + '" aria-pressed="' + (x.v === P) + '" data-action="home-period" data-period="' + x.v + '" id="homePeriod-' + x.v + '">' + x.t + '</button>'; }).join('') +
+    '</span><span class="actions home-nav" role="group" aria-label="Chuyển kỳ">' +
+    '<button class="btn small" data-action="home-prev" id="homePrev" title="Kỳ trước" aria-label="Kỳ trước">&lsaquo;</button>' +
+    '<button class="btn small" data-action="home-next" id="homeNext" title="Kỳ sau" aria-label="Kỳ sau">&rsaquo;</button>' +
+    (off !== 0 ? '<button class="btn small" data-action="home-today" id="homeToday">Hiện tại</button>' : '') +
     '</span><span class="home-filter-label">Bộ lọc</span>' +
     '<select id="homeFactory" aria-label="Nhà máy">' + options(['PGHV', 'PGTR'], f.nhaMay, 'Tất cả nhà máy') + '</select>' +
     (hasFake && window.HT_TEST ? '<label class="select-all"><input type="checkbox" id="homeFake"' + (f.fake ? ' checked' : '') + '> Tính cả dữ liệu thử</label>' : '') + '</div>';
@@ -7197,6 +7243,7 @@ function renderHome() {
       return '<button class="home-quick-btn" id="homeQuick' + i + '" data-action="' + (q.act || 'home-go') + '" data-go="' + (q.go || '') + '" data-mail-type="' + esc(q.mailType || '') + '">' + esc(q.t) + '</button>';
     }).join('') + '</div>';
   }
+  h += '</div>';
   // Cột trái: tổng quan + việc cần làm. Cột phải: thẻ số + xu hướng
   var rate = m.lichPV.length ? m.denPV.length / m.lichPV.length : 0;
   var steps = S.data.lists.steps.filter(function (x) { return x !== 'Dừng'; });
@@ -7208,7 +7255,7 @@ function renderHome() {
   h += '<div class="home-grid"><div class="home-main">';
   h += '<section class="home-card home-overview"><div class="home-gauge"><h3>Tỉ lệ đến phỏng vấn</h3>' + gaugeSvg(rate) +
     '<div class="home-gauge-value">' + (m.lichPV.length ? Math.round(rate * 100) + '<small>%</small>' : '–') + '</div>' +
-    '<div class="home-gauge-note">' + m.denPV.length + '/' + m.lichPV.length + ' ứng viên có lịch phỏng vấn trong ' + unit + ' này</div></div>' +
+    '<div class="home-gauge-note">' + m.denPV.length + '/' + m.lichPV.length + ' ứng viên có lịch phỏng vấn trong ' + unit + (off === 0 ? ' này' : ' đã chọn') + '</div></div>' +
     '<div class="home-steps"><div class="home-card-head"><h3>Ứng viên theo bước</h3><span class="home-live">Tổng số đang xử lý: ' + counts.reduce(function (a, b) { return a + b; }, 0) + '</span></div>' + bars + '</div></section>';
   var todos = homeTodos(pool);
   S.homeTodos = todos;
@@ -7220,7 +7267,7 @@ function renderHome() {
   h += '</div><div class="home-side">';
   var kpi = function (lbl, k, tone) {
     var now_ = m[k].length, before = prev[k].length, d = now_ - before;
-    return '<div class="home-kpi' + (tone ? ' tone-' + tone : '') + '"><span class="home-kpi-icon" aria-hidden="true"></span><div class="home-kpi-body"><div class="home-kpi-label">' + esc(lbl) + '</div>' +
+    return '<div class="home-kpi' + (tone ? ' tone-' + tone : '') + '"><div class="home-kpi-body"><div class="home-kpi-label">' + esc(lbl) + '</div>' +
       '<div class="home-kpi-value">' + now_ + '</div></div><div class="home-kpi-trend">' + sparkSvg(series(k)) +
       '<span class="home-delta ' + (d > 0 ? 'up' : d < 0 ? 'down' : 'flat') + '">' + (d > 0 ? '+' : '') + d + ' so với ' + unit + ' trước</span></div></div>';
   };
@@ -8488,7 +8535,10 @@ var A = {
     call('changeMyPassword', { oldPassword: $('pwOld').value, newPassword: $('pwNew').value }).then(function () { toast('Đã đổi mật khẩu.'); go('candidates'); }).catch(fail);
   },
   'nav': function (el, e) { e.preventDefault(); go(el.getAttribute('data-screen')); },
-  'home-period': function (el) { S.home.period = el.getAttribute('data-period'); render(); },
+  'home-period': function (el) { S.home.period = el.getAttribute('data-period'); S.home.offset = 0; render(); },
+  'home-prev': function () { S.home.offset = (S.home.offset || 0) - 1; render(); },
+  'home-next': function () { S.home.offset = (S.home.offset || 0) + 1; render(); },
+  'home-today': function () { S.home.offset = 0; render(); },
   'home-go': function (el) {
     var g = el.getAttribute('data-go'), mt = el.getAttribute('data-mail-type');
     if (g === 'mail' && mt) { S.mailType = mt; S.mailCards = []; }
