@@ -1,12 +1,20 @@
 {
-  "name": "Hiring Tools",
-  "short_name": "Hiring Tools",
+  "name": "HRM - Hitachi Energy",
+  "short_name": "HRM",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#FA000F",
   "theme_color": "#FA000F",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
   ]
 }
