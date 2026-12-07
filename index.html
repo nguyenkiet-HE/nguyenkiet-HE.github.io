@@ -7728,12 +7728,12 @@ function applyPreEnd() {
 function preOnbMatrix(arr, site) {
   var warn = [];
   var hr = findContacts('HRBP', arr, site).filter(function (x) { return x.email; })[0];
-  var hrName = hr ? hr.ten : 'Filled by HRBP';
+  var hrName = hr ? hrtPerson(hr.ten) : 'Filled by HRBP';
   var cell = function (c, k) {
     var nm = westernNames(c.hoTen), st = parseVnDate(c.ngayOnboard);
     switch (k) {
       case 'name': return c.hoTen;
-      case 'jr': return c.jr || 'NA';
+      case 'jr': return c.jr || 'Filled by LM';
       case 'empType': return 'Contingent';
       case 'cwType': return 'Contractor';
       case 'addClass': return 'Direct';
@@ -7748,7 +7748,7 @@ function preOnbMatrix(arr, site) {
       case 'loc': return 'Bac Ninh';
       case 'start': return st ? fmtDateVn(st) : '';
       case 'end': return S.preEnd || '';
-      case 'lm': return c.lm || '';
+      case 'lm': return hrtPerson(c.lm);
       case 'hrbp': return hrName;
       case 'hired': return 'New hired';
       case 'pay': return 'OT is applicable';
@@ -10151,20 +10151,43 @@ var HRT_TYPES = {
 var HRT_ORDER = ['Contingent', 'Regular', 'Transferred'];
 var HRT_OPTIONAL = { bank: 1, end: 1, empId: 1 };
 function hrtState() { if (!S.hrt) S.hrt = { date: '', tab: 'Contingent', type: {}, sel: {}, edits: {} }; return S.hrt; }
-function hrtWestern(s) { var n = westernNames(hrtTitle(s || '')); return (n.given + ' ' + n.family).trim(); }
-function hrtTitle(s) { return foldVi(s).replace(/(^|\s)([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
 function hrtPool() { return recOnbOf('').filter(function (c) { return c.buoc !== 'Dừng' && dKey(c.ngayOnboard); }); }
 function hrtDates() { var m = {}; hrtPool().forEach(function (c) { var d = parseVnDate(c.ngayOnboard); if (d && d >= addDays(todayStart(), -31)) m[dmyStr(d)] = 1; }); return Object.keys(m).sort(function (a, b) { return parseVnDate(a) - parseVnDate(b); }); }
 function hrtPeople() { var H = hrtState(); return ivSort(hrtPool().filter(function (c) { return dmyStr(parseVnDate(c.ngayOnboard)) === H.date; }).map(function (c) { return { c: c }; })).map(function (x) { return x.c; }); }
 function hrtTypeOf(ma) { return hrtState().type[ma] || 'Contingent'; }
+// Kiệt 07/12 10h: đối chiếu mẫu "01. Format to input HR Ticket.xlsx" (các cột onboard 10-11/2026)
+// Tên người (LM, HRBP) theo mẫu = Tên trước rồi Họ + đệm, không dấu: "Phuong Tran Minh", "Xiem Hoang Van", "Minh Le Nguyen Quang".
+// Nhận cả tên tiếng Việt có dấu (Hoàng Văn Xiêm), tên hiển thị Outlook (Xiem HoangVanPPHV, Minh Le-Nguyen-Quang) và tên đã đúng mẫu.
+var VN_SURNAMES = ' nguyen tran le pham hoang huynh phan vu vo dang bui do ho ngo duong ly dao doan trinh ha mai cao lam luong dinh truong to ta chu kieu quach lai thai tang trieu luu khuc nong au giang tieu la ton ong mac ';
+function hrtIsSurname(w) { return VN_SURNAMES.indexOf(' ' + String(w || '').toLowerCase() + ' ') >= 0; }
+function hrtCapWord(w) { return w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : ''; }
+function hrtPerson(s) {
+  s = String(s || '').trim(); if (!s) return '';
+  if (/[^\x00-\x7f]/.test(s)) { var n = westernNames(s); return (n.given + ' ' + n.family).split(/\s+/).filter(String).map(hrtCapWord).join(' '); }
+  var p = s.split(/\s+/).filter(String), first = p.shift();
+  var rest = [];
+  p.forEach(function (w) { w.split('-').forEach(function (x) { (x.match(/[A-Z][a-z]+|[a-z]+|[A-Z]+(?![a-z])/g) || []).forEach(function (y) { rest.push(y); }); }); });
+  rest = rest.filter(function (y, i) { return !(i > 0 && /^[A-Z]{2,}$/.test(y)); }); // bỏ đuôi phòng ban Outlook: PPHV, FI, HR
+  var all = [first].concat(rest);
+  // Tên không dấu theo thứ tự Việt (Hoang Van Xiem): chữ đầu là họ, chữ thứ hai không phải họ -> đảo tên lên đầu
+  if (all.length >= 3 && hrtIsSurname(all[0]) && !hrtIsSurname(all[1])) all = [all[all.length - 1]].concat(all.slice(0, -1));
+  return all.map(hrtCapWord).join(' ');
+}
+// Onboard Data for: tên có dấu, Tên trước (mẫu từ 10/2026: "Tuân Hoàng Văn")
+function hrtFullVi(s) { var p = String(s || '').trim().split(/\s+/).filter(String).map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); }); return p.length < 2 ? p.join('') : [p[p.length - 1]].concat(p.slice(0, -1)).join(' '); }
+// Ngày hết HĐ CW theo mẫu: +1 năm, hết vào cuối tháng; vào ngày 1 thì hết cuối tháng trước (01/10/2026 -> 30/09/2027; 12/10/2026 -> 31/10/2027)
+function hrtEndDate(s) { var d = parseVnDate(s); if (!d) return ''; var m = d.getMonth() + (d.getDate() === 1 ? 0 : 1); return dmyStr(new Date(d.getFullYear() + 1, m, 0)); }
+function hrtCc(c) { var v = String(c.costCenter || '').trim(); return !v ? 'Filled by LM' : /^VN\d+$/i.test(v) ? 'HE_VNTRA_' + v.toUpperCase() : v; }
 function hrtVal(c, k) {
-  var parts = hrtTitle(c.hoTen).split(' ').filter(String), given = parts.pop() || '', family = parts.join(' ');
+  var wn = westernNames(c.hoTen), given = hrtCapWord(wn.given), family = wn.family.split(/\s+/).filter(String).map(hrtCapWord).join(' ');
   var hr = (S.data.contacts || []).filter(function (x) { return String(x.vaiTro || '').toLowerCase() === 'hrbp' && (!x.nhaMay || x.nhaMay === (c.nhaMay || 'PGHV')); })[0];
-  var cc = c.costCenter || ((S.data.lists && S.data.lists.costCenters) || {})[c.xuong] || '';
-  var t = hrtTypeOf(c.ma), nu = String(c.gioiTinh || '').trim() === 'Nữ';
-  var V = { full: given + ' ' + family, jr: c.jr || '', type: t === 'Contingent' ? 'Contingent' : 'Regular', cwType: 'Contractor', direct: 'Direct', given: given, family: family, profile: hrtCode(c, 'profile'), bu: hrtCode(c, 'bu'), buSize: hrtCode(c, 'buSize'), hgg: hrtCode(c, 'hgg'),
-    title: afPos(c), cc: cc, loc: 'Bac Ninh', start: c.ngayOnboard || '', end: '', lm: hrtWestern(afLm(c)), hrbp: hr ? hrtWestern(hr.ten) : '',
-    bank: hrtCode(c, 'bank'), rehire: 'New hire', ptype: 'VN10', pay: 'OT is applicable', gender: nu ? 'VN Female' : 'VN Male', phone: c.sdt || '', dob: c.ngaySinh || '', empId: '', salary: afOffer(c), allow: afAllow(c) };
+  var t = hrtTypeOf(c.ma), cw = t === 'Contingent', nu = String(c.gioiTinh || '').trim() === 'Nữ', st = parseVnDate(c.ngayOnboard);
+  var V = { full: hrtFullVi(c.hoTen), jr: c.jr || 'Filled by LM', type: cw ? 'Contingent' : 'Regular', cwType: 'Contractor', direct: cw ? 'Direct' : 'Indirect', given: given, family: family,
+    profile: hrtCode(c, 'profile') || (cw ? 'Filled by LM' : ''), bu: hrtCode(c, 'bu') || '(HE)HGG_HE_Universal Size Organization', buSize: hrtCode(c, 'buSize') || '8', hgg: hrtCode(c, 'hgg') || (cw ? 'NA' : ''),
+    title: afPos(c), cc: cw ? hrtCc(c) : (c.costCenter ? hrtCc(c) : ''), loc: 'Bac Ninh', start: st ? dmyStr(st) : '', end: cw ? hrtEndDate(c.ngayOnboard) : '', lm: hrtPerson(afLm(c)), hrbp: hr ? hrtPerson(hr.ten) : '',
+    bank: hrtCode(c, 'bank') || (cw ? 'Trang Nguyen Quynh to provide' : 'Trang Nguyen Quynh'), rehire: t === 'Transferred' ? 'Job Transferred' : 'New hired', ptype: 'VN10',
+    pay: t === 'Regular' ? 'OT is not applicable' : 'OT is applicable', gender: nu ? 'VN Female' : 'VN Male', phone: c.sdt || '', dob: c.ngaySinh || '', empId: '',
+    salary: afOffer(c) ? afOffer(c).replace(',', '.') + ' VND' : '', allow: afAllow(c) };
   return V[k] == null ? '' : V[k];
 }
 function hrtCell(c, k) { var e = (hrtState().edits[c.ma] || {}); return k in e ? e[k] : hrtVal(c, k); }
