@@ -7001,6 +7001,51 @@ input[type="date"]::-webkit-calendar-picker-indicator { position: absolute; inse
 /* Boss 07/12: 4 thẻ đỏ Overview cùng dòng tiêu đề (thẻ Headcount có thanh Plan nên trước bị đẩy lên khi căn giữa) */
 .ov-stats .stat { justify-content: flex-start; }
 .ov-stats .stat .stat-bar { margin-top: auto; }
+
+/* ===== Chờ load L1 (Kiệt 07/12 06h48): logo 3 thanh hiện lần lượt + thanh đỏ theo bước thật ===== */
+.login-box.is-loading > :not(.ld) { display: none; }
+.ld { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 30px 0 14px; }
+.ld-logo { width: 60px; height: 60px; display: block; }
+.ld-logo polygon { opacity: 0; transform-box: fill-box; transform-origin: center; animation: ldIn 1.9s ease-in-out infinite; }
+.ld-logo .ld-b2 { animation-delay: .22s; }
+.ld-logo .ld-b3 { animation-delay: .44s; }
+@keyframes ldIn { 0% { opacity: 0; transform: translate(-3px, 4px); } 18%, 72% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; transform: none; } }
+.ld-bar { width: 190px; height: 3px; border-radius: 3px; background: #ECECEE; overflow: hidden; }
+.ld-bar i { display: block; height: 100%; width: 4%; border-radius: 3px; background: var(--red-1, #FA000F); transition: width .35s ease-out; }
+.ld-txt { color: var(--gray-5); font-size: 12px; letter-spacing: .02em; }
+@media (prefers-reduced-motion: reduce) {
+  .ld-logo polygon { animation: none !important; opacity: 1; transform: none; }
+  .ld-bar i { transition: none !important; }
+}
+
+/* ===== L2 (Kiệt 07/12 06h48): skeleton vệt sáng lướt + thanh đỏ mảnh trên cùng ===== */
+.top-prog { position: fixed; top: 0; left: 0; z-index: 9999; height: 3px; width: 0; background: var(--red-1, #FA000F); box-shadow: 0 0 6px rgba(250, 0, 15, .35); opacity: 0; pointer-events: none; }
+.top-prog.on { opacity: 1; animation: tpRun 8s cubic-bezier(.1, .7, .3, 1) forwards; }
+.top-prog.done { opacity: 0; width: 100%; transition: width .2s ease-out, opacity .3s ease .15s; }
+.top-prog.flash { animation: tpFlash .5s ease-out forwards; }
+@keyframes tpRun { from { width: 0; } to { width: 88%; } }
+@keyframes tpFlash { 0% { width: 0; opacity: 1; } 70% { width: 100%; opacity: 1; } 100% { width: 100%; opacity: 0; } }
+.sk { border-radius: 8px; background: linear-gradient(90deg, #ECECEF 0%, #F6F6F8 40%, #ECECEF 80%) 0 0 / 200% 100%; animation: skSweep 1.4s linear infinite; }
+@keyframes skSweep { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.sk-page { display: flex; flex-direction: column; gap: 14px; padding: 4px 0 24px; }
+.sk-title { width: 220px; height: 26px; }
+.sk-sub { width: 340px; max-width: 70%; height: 12px; margin-bottom: 8px; }
+.sk-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.sk-card { height: 118px; border-radius: 12px; }
+.sk-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; }
+.sk-panel { height: 300px; border-radius: 12px; }
+.sk-tools { display: flex; gap: 10px; }
+.sk-btn { width: 120px; height: 34px; }
+.sk-table { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 12px; background: #fff; border: 1px solid #EEE; }
+.sk-row { height: 22px; border-radius: 6px; }
+.sk-rows { display: flex; flex-direction: column; gap: 10px; padding: 6px 0; }
+.sk-line { height: 12px; border-radius: 6px; }
+@media (max-width: 900px) { .sk-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sk-grid { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) {
+  .sk { animation: none !important; background: #ECECEF; }
+  .top-prog.on { animation: none !important; width: 70%; }
+  .top-prog.flash { animation: none !important; opacity: 0; }
+}
 </style>
 
 <style>
@@ -7014,12 +7059,12 @@ input[type="date"]::-webkit-calendar-picker-indicator { position: absolute; inse
 <body>
 <div id="loginScreen" class="login-screen">
   <div class="login-hero" aria-hidden="true"><div class="login-hero-text"><b>Human Resource Management</b><span>Hitachi Energy</span></div></div>
-  <div class="login-box" id="loginBox">
-    <div class="login-brand">HRM</div>
-    <div class="login-sub" id="loginSub">Đang tải...</div>
+  <div class="login-box is-loading" id="loginBox">
+    <div class="ld" id="ld" role="status" aria-live="polite"><svg class="ld-logo" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100" rx="18" fill="#FA000F"/><polygon class="ld-b1" points="31.7,18.6 45.4,18.6 29.9,42.7 16.1,42.7" fill="#fff" fill-opacity=".72"/><polygon class="ld-b2" points="48.7,22.8 68,22.8 40.3,65.1 21.2,65.1" fill="#fff"/><polygon class="ld-b3" points="65.8,40.7 84.5,40.7 59.5,78.5 40.4,78.5" fill="#fff"/></svg><div class="ld-bar"><i id="ldBar"></i></div><div class="ld-txt" id="loginSub">Loading…</div></div>
   </div>
 </div>
 
+<div class="top-prog" id="topProg" aria-hidden="true"></div>
 <div class="app hidden" id="app">
   <aside class="sidebar">
     <button class="brand brand-home" type="button" data-action="nav" data-screen="home" id="brandHome" aria-label="Overview"><span class="brand-logo" id="brandLogo"></span><span class="brand-text">HRM <small>Hitachi Energy</small></span></button>
@@ -7534,7 +7579,7 @@ var NAV = [
   { group: 'Planning', key: 'plan', icon: 'chart', main: 'headcount' },
   { id: 'headcount', label: 'Headcount Plan' },
   { id: 'myteam', label: 'Departments', lmLabel: 'My Team' },
-  { group: 'Tools', key: 'tools', icon: 'mail', main: 'pre', edit: true },
+  { group: 'Tools', key: 'tools', icon: 'toolbox', main: 'pre', edit: true },
   { id: 'pre', label: 'Info Sheets', edit: true },
   { id: 'assess', label: 'Assessment & NHOF', edit: true },
   { id: 'hrt', label: 'HR Ticket', edit: true },
@@ -7553,7 +7598,9 @@ var NAV_ICONS = {
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4"/><path d="M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/>',
   chart: '<path d="M3 21h18"/><path d="M6 21V11"/><path d="M11 21V5"/><path d="M16 21v-7"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m3.5 6 8.5 7 8.5-7"/>',
-  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>'
+  // Kiệt 07/12 06h48 duyệt phac-icon-loading.png: Settings = S1 bánh răng có răng (kiểu Lucide), Tools = T1 hộp đồ nghề
+  gear: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  toolbox: '<rect x="2.5" y="8" width="19" height="12" rx="2"/><path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M2.5 13.5h19M10 12v3M14 12v3"/>'
 };
 function navIcon(k) { return '<svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + (NAV_ICONS[k] || '') + '</svg>'; }
 // Logo (vẽ lại từ ảnh Kiệt gửi 29/11): 3 thanh chéo trắng trên nền đỏ bo góc
@@ -7730,6 +7777,29 @@ var busyCount = 0;
 function busy(on) {
   busyCount = Math.max(0, busyCount + (on ? 1 : -1));
   var b = $('busy'); if (b) b.classList.toggle('hidden', busyCount === 0);
+  topProg(busyCount > 0);
+}
+// L2 (Kiệt 07/12 06h48): thanh đỏ mảnh trên cùng khi gọi máy chủ lâu (>250ms) và khi chuyển màn
+var tpTimer = 0, tpDone = 0;
+function topProg(on) {
+  var p = $('topProg'); if (!p) return;
+  clearTimeout(tpTimer);
+  if (on) {
+    if (p.classList.contains('on')) return;
+    tpTimer = setTimeout(function () { var a = $('app'); if (a && a.classList.contains('hidden')) return; clearTimeout(tpDone); p.className = 'top-prog'; void p.offsetWidth; p.className = 'top-prog on'; }, 250);
+  } else if (p.classList.contains('on')) {
+    p.className = 'top-prog done'; clearTimeout(tpDone); tpDone = setTimeout(function () { p.className = 'top-prog'; }, 420);
+  }
+}
+function topFlash() { var p = $('topProg'); if (!p || busyCount > 0) return; clearTimeout(tpDone); p.className = 'top-prog'; void p.offsetWidth; p.className = 'top-prog flash'; tpDone = setTimeout(function () { p.className = 'top-prog'; }, 520); }
+// Khung xương (skeleton) xám có vệt sáng lướt cho màn đang mở khi chưa vẽ xong / dữ liệu chưa về
+function skelRows(n) { var h = ''; for (var i = 0; i < n; i++) h += '<div class="sk sk-line" style="width:' + (92 - (i * 17) % 30) + '%"></div>'; return '<div class="sk-rows" aria-hidden="true">' + h + '</div>'; }
+function skelScreen(id) {
+  var cards = id === 'home' || id === 'dashboard' || id === 'mywork' || id === 'headcount';
+  var h = '<div class="sk-page" aria-busy="true" aria-hidden="true"><div class="sk sk-title"></div><div class="sk sk-sub"></div>';
+  if (cards) h += '<div class="sk-cards"><div class="sk sk-card"></div><div class="sk sk-card"></div><div class="sk sk-card"></div><div class="sk sk-card"></div></div><div class="sk-grid"><div class="sk sk-panel"></div><div class="sk sk-panel"></div></div>';
+  else { h += '<div class="sk-tools"><div class="sk sk-btn"></div><div class="sk sk-btn"></div><div class="sk sk-btn"></div></div><div class="sk-table">'; for (var i = 0; i < 9; i++) h += '<div class="sk sk-row"></div>'; h += '</div>'; }
+  return h + '</div>';
 }
 // Chạy trong Apps Script thì dùng google.script.run; chạy trên GitHub Pages thì gọi API (window.HT_API_URL) bằng fetch.
 function rawCall(action, payload) {
@@ -7850,24 +7920,41 @@ function workshops() {
   return base;
 }
 
+// ---------------- chờ load L1 (Kiệt 07/12 06h48, phac-icon-loading.png) ----------------
+// Logo 3 thanh hiện lần lượt + thanh đỏ chạy theo bước THẬT (bootInfo → me → loadAll → xong); giữa 2 bước thanh nhích chậm tới gần bước sau
+var LD_HTML = "<div class=\"ld\" id=\"ld\" role=\"status\" aria-live=\"polite\"><svg class=\"ld-logo\" viewBox=\"0 0 100 100\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"100\" height=\"100\" rx=\"18\" fill=\"#FA000F\"/><polygon class=\"ld-b1\" points=\"31.7,18.6 45.4,18.6 29.9,42.7 16.1,42.7\" fill=\"#fff\" fill-opacity=\".72\"/><polygon class=\"ld-b2\" points=\"48.7,22.8 68,22.8 40.3,65.1 21.2,65.1\" fill=\"#fff\"/><polygon class=\"ld-b3\" points=\"65.8,40.7 84.5,40.7 59.5,78.5 40.4,78.5\" fill=\"#fff\"/></svg><div class=\"ld-bar\"><i id=\"ldBar\"></i></div><div class=\"ld-txt\" id=\"loginSub\">Loading…</div></div>";
+var ldTimer = 0;
+function ldOn() { var b = $('loginBox'); if (!b) return; if (!$('ld')) b.insertAdjacentHTML('beforeend', LD_HTML); b.classList.add('is-loading'); }
+function ldOff() { var l = $('ld'), b = $('loginBox'); clearTimeout(ldTimer); if (l) l.remove(); if (b) b.classList.remove('is-loading'); }
+function ldStep(n, total) {
+  var i = $('ldBar'); if (!i) return;
+  clearTimeout(ldTimer);
+  i.style.transitionDuration = ''; i.style.width = Math.max(4, Math.round(n / total * 100)) + '%';
+  i.setAttribute('data-step', n + '/' + total);
+  if (n < total) ldTimer = setTimeout(function () { i.style.transitionDuration = '9s'; i.style.width = Math.round((n + .85) / total * 100) + '%'; }, 380);
+}
+
 // ---------------- khởi động, đăng nhập ----------------
 function boot() {
   S.token = readToken();
+  ldStep(0, 4);
   call('bootInfo').then(function (info) {
     S.version = info.version;
     if (info.needSetup) { renderSetup(info); return; }
     if (!S.token) { renderLogin(); return; }
+    ldStep(1, 4);
     call('me').then(function (u) {
       S.user = u;
       if (u.doiMatKhau) { renderFirstLogin(); return; }
-      return loadAll().then(showApp);
+      ldStep(2, 4);
+      return loadAll().then(function () { ldStep(4, 4); showApp(); });
     }).catch(function () { storeToken(''); renderLogin(); });
   }).catch(function (e) { $('loginSub').textContent = 'Không tải được trang: ' + e.message; });
 }
 
 function renderSetup(info) {
   $('app').classList.add('hidden'); $('loginScreen').classList.remove('hidden');
-  $('loginBox').innerHTML =
+  clearTimeout(ldTimer); $('loginBox').classList.remove('is-loading'); $('loginBox').innerHTML =
     '<div class="login-brand">Tạo tài khoản quản trị</div>' +
     '<div class="field"><label for="setupEmail">Email</label><input id="setupEmail" type="email" autocomplete="username" value="' + esc(info.adminEmail) + '"></div>' +
     '<div class="field"><label for="setupName">Tên hiển thị</label><input id="setupName" type="text" placeholder="Ví dụ: Anh Kiệt"></div>' +
@@ -7879,7 +7966,7 @@ function renderSetup(info) {
 
 function renderLogin(msg) {
   $('app').classList.add('hidden'); $('loginScreen').classList.remove('hidden');
-  $('loginBox').innerHTML =
+  clearTimeout(ldTimer); $('loginBox').classList.remove('is-loading'); $('loginBox').innerHTML =
     '<div class="login-brand">HRM</div>' +
     '<form id="loginForm" autocomplete="on">' +
     '<div class="field"><label for="loginEmail">Email công ty</label><input id="loginEmail" type="email" autocomplete="username" placeholder="name@hitachienergy.com"></div>' +
@@ -7892,7 +7979,7 @@ function renderLogin(msg) {
 // Lần đầu đăng nhập (hoặc sau khi quản trị đặt lại mật khẩu): bắt buộc đặt tên hiển thị + mật khẩu mới
 function renderFirstLogin(msg) {
   $('app').classList.add('hidden'); $('loginScreen').classList.remove('hidden');
-  $('loginBox').innerHTML =
+  clearTimeout(ldTimer); $('loginBox').classList.remove('is-loading'); $('loginBox').innerHTML =
     '<div class="login-brand">Chào mừng bạn</div>' +
     '<form id="firstLoginForm" autocomplete="on">' +
     '<input type="email" autocomplete="username" value="' + esc(S.user ? S.user.email : '') + '" hidden readonly>' +
@@ -7925,7 +8012,10 @@ function showApp() {
   $('topName').textContent = $('profileName').textContent; $('topRole').textContent = $('profileRole').textContent; $('topAvatar').textContent = $('avatar').textContent;
   // HRBP / TA Manager vào My Work trước (Kiệt 06/12 10h42, tạm)
   if (S.screen === 'home' && (S.user.quyen === 'HRBP' || S.user.quyen === 'TA Manager')) S.screen = 'mywork';
-  go(S.screen);
+  // Lần đầu vào app: hiện skeleton đúng màn sắp mở (L2) rồi mới vẽ màn thật ở khung hình sau
+  $('content').innerHTML = skelScreen(S.screen); renderNav(); topFlash();
+  var scr = S.screen;
+  requestAnimationFrame(function () { setTimeout(function () { if (S.user && S.screen === scr && $('content').querySelector('.sk-page')) go(scr); }, 0); });
 }
 
 // ---------------- điều hướng ----------------
@@ -8032,6 +8122,7 @@ function go(screen, force) {
     var keys = draftKeysOfGroup(SCREEN_GROUP[S.screen]);
     if (keys.length) { unsavedModal(keys, screen); return; }
   }
+  if (S.screen !== screen) topFlash();
   S.screen = screen; S.navOpen = {}; flowHintClose();
   renderNav();
   $('breadcrumb').textContent = 'HRM / ' + ((NAV.filter(function (n) { return n.id === screen; })[0] || item || {}).label || '');
@@ -9406,7 +9497,7 @@ function aiColActs(k, list) {
 function renderMailHistory() {
   if (!S.mailLog && !S.mailLogLoading) { S.mailLogLoading = true; call('readMailLog').then(function (r) { S.mailLog = r || []; S.mailLogLoading = false; if (S.screen === 'mail') render(); }).catch(function (e) { S.mailLogLoading = false; S.mailLog = []; fail(e); }); }
   var rows = S.mailLog || [];
-  if (!rows.length) return '<div class="panel"><div class="panel-body"><div class="empty">' + (S.mailLogLoading ? 'Loading...' : '-') + '</div></div></div>';
+  if (!rows.length) return '<div class="panel"><div class="panel-body"><div class="empty">' + (S.mailLogLoading ? skelRows(4) : '-') + '</div></div></div>';
   return '<div class="panel"><div class="table-wrap"><table><thead><tr><th>Time</th><th>By</th><th>Mail Type</th><th>People</th></tr></thead><tbody>' + rows.map(function (r) {
     var t = String(r.hanhDong || '').replace(/^Soạn mail:\s*/, ''), mas = String(r.maUngVien || '').split(',').filter(String);
     var names = mas.map(function (m) { var c = findCand(m); return c ? c.hoTen : m; });
@@ -11735,9 +11826,9 @@ function renderAdmin() {
       '<button class="btn primary small" data-action="sla-save" id="btnSlaSave">Save</button></div>' +
     '<div class="panel side-card"><h2>Google Sheets</h2><div class="sla-row"><span>NIC</span><b class="ok-mark">' + (cfg.SYNC_NIC_ID && cfg.LAST_SYNC ? '✓ ' + esc(cfg.LAST_SYNC) : '-') + '</b></div><div class="sla-row"><span>HE</span><b class="ok-mark">' + (cfg.SYNC_HE_ID && cfg.LAST_SYNC ? '✓ ' + esc(cfg.LAST_SYNC) : '-') + '</b></div>' +
       '<div class="actions"><button class="btn primary small" data-action="sync-preview">Sync Now</button><button class="btn small" data-action="sync-toggle">' + (S.syncOpen ? 'Close' : 'Sheet IDs') + '</button></div></div>' +
-    '<div class="panel side-card"><h2>Activity Log</h2>' + ((S.logRows || []).slice(0, 5).map(function (r) {
+    '<div class="panel side-card"><h2>Activity Log</h2>' + (S.logLoading && !S.logRows ? skelRows(5) : '') + ((S.logRows || []).slice(0, 5).map(function (r) {
       return '<div class="log-row"><span>' + esc(String(r.email || '').split('@')[0]) + ' · ' + esc(r.hanhDong) + '</span><small>' + esc((String(r.thoiGian || '').match(/\d{1,2}:\d{2}/) || [String(r.thoiGian || '').slice(0, 10)])[0]) + '</small></div>';
-    }).join('') || '<div class="mini">-</div>') + '<button class="btn small" data-action="log-all">' + (S.logAll ? 'Close' : 'View All') + '</button></div>';
+    }).join('') || (S.logLoading ? '' : '<div class="mini">-</div>')) + '<button class="btn small" data-action="log-all">' + (S.logAll ? 'Close' : 'View All') + '</button></div>';
   var logAll = S.logAll && S.logRows ? '<div class="panel"><div class="panel-head"><h2 style="margin:0">Activity Log</h2></div><div class="table-wrap" id="logBox"><table><thead><tr><th>Time</th><th>User</th><th>Action</th><th>ID</th><th>Detail</th></tr></thead><tbody>' +
     S.logRows.map(function (r) { return '<tr><td data-label="Time">' + esc(r.thoiGian) + '</td><td data-label="User">' + esc(r.email) + '</td><td data-label="Action">' + esc(r.hanhDong) + '</td><td data-label="ID">' + esc(r.maUngVien) + '</td><td data-label="Detail">' + esc(r.chiTiet) + '</td></tr>'; }).join('') + '</tbody></table></div></div>' : '';
   var left = acc + logAll + ((S.syncOpen || S.syncPrev) ? renderSyncPanel() : '') + ('<div class="panel"><div class="panel-head"><h2 style="margin:0">Đọc form ứng tuyển</h2></div><div class="panel-body">' +
@@ -11777,12 +11868,13 @@ var A = {
     if (pw !== $('setupPw2').value) { $('loginError').textContent = 'Hai mật khẩu không khớp.'; return; }
     call('setupAdmin', { email: $('setupEmail').value, ten: $('setupName').value, password: pw }).then(function () {
       return call('login', { email: $('setupEmail').value, password: pw });
-    }).then(afterLogin).catch(function (e) { $('loginError').textContent = e.message; });
+    }).then(afterLogin).catch(function (e) { ldOff(); $('loginError').textContent = e.message; });
   },
   'login': function () {
     var btn = $('loginBtn'); btn.disabled = true;
+    ldOn(); ldStep(0, 3);
     call('login', { email: $('loginEmail').value, password: $('loginPassword').value }).then(afterLogin)
-      .catch(function (e) { $('loginError').textContent = e.message; btn.disabled = false; });
+      .catch(function (e) { ldOff(); $('loginError').textContent = e.message; btn.disabled = false; });
   },
   'logout': function () {
     var t = S.token;
@@ -11797,11 +11889,11 @@ var A = {
   'first-login': function () {
     var btn = $('firstLoginBtn');
     if ($('fiPw').value !== $('fiPw2').value) { $('loginError').textContent = 'Hai mật khẩu không khớp.'; return; }
-    btn.disabled = true;
+    btn.disabled = true; ldOn(); ldStep(0, 3);
     call('firstLogin', { ten: $('fiTen').value, newPassword: $('fiPw').value }).then(function (u) {
-      S.user = u;
-      return loadAll().then(function () { S.screen = 'home'; showApp(); toast('Đã lưu thông tin. Chào mừng ' + (u.ten || '') + ' đến với HRM.'); });
-    }).catch(function (e) { $('loginError').textContent = e.message; btn.disabled = false; });
+      S.user = u; ldStep(1, 3);
+      return loadAll().then(function () { ldStep(3, 3); S.screen = 'home'; showApp(); toast('Đã lưu thông tin. Chào mừng ' + (u.ten || '') + ' đến với HRM.'); });
+    }).catch(function (e) { ldOff(); $('loginError').textContent = e.message; btn.disabled = false; });
   },
   'password-save': function () {
     if ($('pwNew').value !== $('pwNew2').value) { toast('Hai mật khẩu mới không khớp.'); return; }
@@ -12331,7 +12423,8 @@ RENDER = { mywork: renderMyWork, hrt: renderHrt, assess: renderAssess, after: re
 function afterLogin(r) {
   storeToken(r.token);
   if (r.user && r.user.doiMatKhau) { S.user = r.user; renderFirstLogin(); return Promise.resolve(); }
-  return loadAll().then(function () { S.screen = 'home'; showApp(); });
+  ldOn(); ldStep(1, 3);
+  return loadAll().then(function () { ldStep(3, 3); S.screen = 'home'; showApp(); });
 }
 
 document.addEventListener('click', function (e) {
