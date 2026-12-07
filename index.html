@@ -7046,6 +7046,24 @@ input[type="date"]::-webkit-calendar-picker-indicator { position: absolute; inse
   .top-prog.on { animation: none !important; width: 70%; }
   .top-prog.flash { animation: none !important; opacity: 0; }
 }
+/* Kiệt 07/12 09h05-09h13 điện thoại: tab có vạch đỏ ngắn giữa, ô tìm 1 viền + kết quả nhóm như web; chữ chờ load đổi mềm */
+.ph-tabs button { position: relative; border-top: 0; }
+.ph-tabs button.on { border-top: 0; }
+.ph-tabs button.on::before { content: ""; position: absolute; top: -6px; left: 50%; width: 32px; height: 3px; margin-left: -16px; border-radius: 0 0 3px 3px; background: #E3000F; }
+.ph-search { border: 1px solid #E4E4E7; border-radius: 12px; padding: 2px 4px 2px 12px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.ph-search:focus-within { border-color: #E3000F; box-shadow: 0 0 0 3px rgba(227,0,15,.12); }
+.ph-search input, .ph-search input:focus, .ph-search input:focus-visible { outline: none !important; border: 0 !important; box-shadow: none !important; }
+.ph-x { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; }
+.ph-search input::-webkit-search-cancel-button, .ph-search input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+.ph-sec { margin: 6px 2px -4px; font-size: 12px; font-weight: 700; color: #737373; text-transform: uppercase; letter-spacing: .04em; }
+.ph-hit .ph-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; } .ph-hit .ph-tags .tag { font-size: 11px; }
+.ph-hit mark { background: #FFE3E5; color: inherit; border-radius: 2px; padding: 0 1px; }
+.ph-ivt { color: #111 !important; display: block; } .ph-row small { display: block; color: #737373; font-size: 12px; margin-top: 2px; text-align: left; }
+.ph-row > span { text-align: left; } .ph-empty { color: #737373; text-align: center; padding: 28px 0; } .ph-more { color: #737373; text-align: center; font-size: 13px; }
+.ld-txt { min-height: 16px; }
+.ld-swap { animation: ldSwap .25s ease-out; }
+@keyframes ldSwap { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ld-swap { animation: none !important; } }
 </style>
 
 <style>
@@ -7925,7 +7943,18 @@ function workshops() {
 var LD_HTML = "<div class=\"ld\" id=\"ld\" role=\"status\" aria-live=\"polite\"><svg class=\"ld-logo\" viewBox=\"0 0 100 100\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"100\" height=\"100\" rx=\"18\" fill=\"#FA000F\"/><polygon class=\"ld-b1\" points=\"31.7,18.6 45.4,18.6 29.9,42.7 16.1,42.7\" fill=\"#fff\" fill-opacity=\".72\"/><polygon class=\"ld-b2\" points=\"48.7,22.8 68,22.8 40.3,65.1 21.2,65.1\" fill=\"#fff\"/><polygon class=\"ld-b3\" points=\"65.8,40.7 84.5,40.7 59.5,78.5 40.4,78.5\" fill=\"#fff\"/></svg><div class=\"ld-bar\"><i id=\"ldBar\"></i></div><div class=\"ld-txt\" id=\"loginSub\">Loading…</div></div>";
 var ldTimer = 0;
 function ldOn() { var b = $('loginBox'); if (!b) return; if (!$('ld')) b.insertAdjacentHTML('beforeend', LD_HTML); b.classList.add('is-loading'); }
-function ldOff() { var l = $('ld'), b = $('loginBox'); clearTimeout(ldTimer); if (l) l.remove(); if (b) b.classList.remove('is-loading'); }
+function ldOff() { var l = $('ld'), b = $('loginBox'); clearTimeout(ldTimer); clearInterval(ldMsgTimer); if (l) l.remove(); if (b) b.classList.remove('is-loading'); }
+// Kiệt 07/12 09h05: chữ chờ load theo bước thật (Connecting -> Checking account -> Loading candidates, interviews, pipeline, plan... -> số thật vừa tải)
+var LD_MSGS = ['Loading Candidates…', 'Loading Interviews…', 'Loading Pipeline…', 'Loading Headcount Plan…', 'Loading Departments…', 'Loading Mail Templates…', 'Loading Reports…'];
+var ldMsgTimer = 0;
+function ldMsg(t) { var e = $('loginSub'); if (!e || e.textContent === t) return; e.classList.remove('ld-swap'); void e.offsetWidth; e.textContent = t; e.classList.add('ld-swap'); }
+function ldRotate() { clearInterval(ldMsgTimer); var k = 0; ldMsg(LD_MSGS[0]); ldMsgTimer = setInterval(function () { if (k < LD_MSGS.length - 1) ldMsg(LD_MSGS[++k]); else clearInterval(ldMsgTimer); }, 900); }
+function ldDone(d) {
+  clearInterval(ldMsgTimer);
+  var nC = (d && d.candidates || []).length, nI = (d && d.interviews || []).length;
+  ldMsg(nC.toLocaleString('en-US') + ' Candidates · ' + nI.toLocaleString('en-US') + ' Interviews Loaded');
+  return new Promise(function (res) { setTimeout(res, 450); });
+}
 function ldStep(n, total) {
   var i = $('ldBar'); if (!i) return;
   clearTimeout(ldTimer);
@@ -7937,17 +7966,17 @@ function ldStep(n, total) {
 // ---------------- khởi động, đăng nhập ----------------
 function boot() {
   S.token = readToken();
-  ldStep(0, 4);
+  ldStep(0, 4); ldMsg('Connecting To HRM…');
   call('bootInfo').then(function (info) {
     S.version = info.version;
     if (info.needSetup) { renderSetup(info); return; }
     if (!S.token) { renderLogin(); return; }
-    ldStep(1, 4);
+    ldStep(1, 4); ldMsg('Checking Your Account…');
     call('me').then(function (u) {
       S.user = u;
       if (u.doiMatKhau) { renderFirstLogin(); return; }
-      ldStep(2, 4);
-      return loadAll().then(function () { ldStep(4, 4); showApp(); });
+      ldStep(2, 4); ldRotate();
+      return loadAll().then(function (d) { ldStep(4, 4); return ldDone(d); }).then(function () { ldMsg('Opening ' + ((NAV.filter(function (n) { return n.id === S.screen; })[0] || {}).label || 'HRM') + '…'); showApp(); });
     }).catch(function () { storeToken(''); renderLogin(); });
   }).catch(function (e) { $('loginSub').textContent = 'Không tải được trang: ' + e.message; });
 }
@@ -8248,11 +8277,13 @@ function phState() { if (!S.ph) S.ph = { tab: S.user && S.user.quyen === 'Line M
 function phF() { return ovState().nhaMay; }
 function phPhone(c) { var p = String(c.sdt || '').trim(); return p ? p.replace(/(\d)(\d)$/, '••') : ''; }
 function phTel(c) { var p = String(c.sdt || '').replace(/[^0-9+]/g, ''); return p ? '<a class="ph-call" href="tel:' + esc(p) + '" aria-label="Call ' + esc(c.hoTen) + '">' + PH_ICON.call + '</a>' : ''; }
+// Kiệt 07/12 09h05: tab điện thoại dùng ĐÚNG icon menu máy tính (Home / Recruitment = người / Headcount = biểu đồ cột)
+function phNavIco(k) { return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + NAV_ICONS[k] + '</svg>'; }
 var PH_ICON = {
   call: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
-  home: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
-  rec: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 12l3 3 5-6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
-  hc: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 4v16M10 4v16M15 4v16M20 4v16M3 4h18M3 20h18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+  home: phNavIco('home'),
+  rec: phNavIco('users'),
+  hc: phNavIco('chart'),
   search: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.8"/></svg>'
 };
 function phPerson(c, right) {
@@ -8343,6 +8374,12 @@ function phListView(f) {
     var lv = phJoinLeave(f).leavers;
     return back0 + '<div class="ph-card ph-today"><b>Leavers This Month · ' + lv.length + '</b></div>' + (lv.map(function (l) { return '<div class="ph-card ph-row static"><span>' + esc(String(l.luc || '').split(' ')[0].slice(0, 5)) + ' · ' + esc(deptLabel(l.boPhan || l.xuong || '') || f) + (l.lyDo ? ' · ' + esc(l.lyDo) : '') + '</span><b class="down">-' + Math.max(0, (+l.cu || 0) - (+l.moi || 0)) + '</b></div>'; }).join('') || '<div class="empty">-</div>');
   }
+  if (k.indexOf('iv:') === 0) {
+    var ivk = k.slice(3).split('|'), ivd = ivk[0], ivf = ivk[1], seen = {}, cm = {}; cands().forEach(function (c) { cm[c.ma] = c; });
+    var ivl = (S.data.interviews || []).filter(function (r) { var c = cm[r.ma], d = parseVnDate(r.ngayPV); return c && c.removed !== 'Removed' && d && ymd(d) === ivd && (c.nhaMay === 'PGTR' ? 'PGTR' : 'PGHV') === ivf && !seen[r.ma] && (seen[r.ma] = 1); }).map(function (r) { return cm[r.ma]; });
+    var ivDate = parseVnDate(ivd.split('-').reverse().join('/'));
+    return '<button class="ph-back" data-action="ph-back">‹ Search</button><div class="ph-card ph-today"><b>Interview ' + (ivDate ? dmyStr(ivDate) : esc(ivd)) + ' · ' + esc(ivf) + ' · ' + ivl.length + '</b></div>' + (ivl.map(function (c) { return phPerson(c, 'meta'); }).join('') || '<div class="empty">-</div>');
+  }
   if (k === 'joiners') item = { t: 'Joiners This Month', l: phJoinLeave(f).joiners };
   else if (k.indexOf('dept:') === 0) { var dp = k.slice(5); item = { t: deptLabel(dp) + ' · In Recruiting + Joining', l: hcCands(dp, f).filter(function (c) { return !isHist(c) && c.buoc !== 'Dừng' && c.buoc !== 'Onboard' && (HC_PIPE.indexOf(c.buoc) >= 0 || dKey(c.ngayOnboard) > todayKey()); }) }; }
   else
@@ -8351,13 +8388,31 @@ function phListView(f) {
   var back = { home: 'Home', rec: 'Recruitment', hc: 'Headcount' }[P.tab];
   return '<button class="ph-back" data-action="ph-back">‹ ' + back + '</button><div class="ph-card ph-today"><b>' + esc(item.t) + ' · ' + item.l.length + '</b></div>' + (item.l.map(function (c) { return phPerson(c, 'meta'); }).join('') || '<div class="empty">-</div>');
 }
+// Kiệt 07/12 09h13: tìm trên điện thoại thông minh như ô Ctrl+K của web: dùng chung gsCands / gsSessions
+// (tên không dấu, SĐT từng phần, năm sinh, mã UV, ngày PV dd/mm; gồm cả History) + nhóm Pages (3 tab, Desktop Version)
 function phSearchRes() {
-  var P = phState(), q = foldVi(P.q), d = String(P.q || '').replace(/\D/g, '');
-  var res = q.length >= 2 ? cands().filter(function (c) { return c.removed !== 'Removed' && (foldVi(c.hoTen).indexOf(q) >= 0 || (d.length >= 3 && String(c.sdt || '').replace(/\D/g, '').indexOf(d) >= 0)); }).slice(0, 30) : [];
-  return res.map(function (c) { return phPerson(c, 'meta'); }).join('') || (q.length >= 2 ? '<div class="empty">-</div>' : '');
+  var P = phState(), q = String(P.q || '').trim(); if (!q) return '';
+  var fq = foldVi(q), dq = gsDigits(q), sec = function (t, n) { return '<div class="ph-sec">' + t + ' · ' + n + '</div>'; }, h = '';
+  var cs = gsCands(q), ss = gsSessions(q);
+  if (cs.length) h += sec('Candidates', cs.length) + cs.slice(0, 20).map(function (c) {
+    var n = ivRounds(c.ma).length, st = c.buoc === 'Dừng';
+    var tags = (isHist(c) ? '<span class="tag gray">History</span>' : '') + (n >= 2 ? '<span class="tag amber">Interviewed ' + n + ' Times</span>' : '') + '<span class="tag ' + (st ? 'gray' : c.buoc === 'Onboard' ? 'green' : 'blue') + '">' + esc(st ? 'Stopped' : stepEn(c.buoc)) + '</span>';
+    var y = (String(c.ngaySinh || '').match(/(19|20)\d{2}/) || [''])[0];
+    return '<div class="ph-card ph-person ph-hit"><div class="ph-pinfo"><b data-no-i18n>' + esc(c.hoTen) + (y ? ' · ' + y : '') + '</b><span data-no-i18n>' + gsMarkPhone(phPhone(c), dq.length >= 3 ? dq : '') + '</span><span class="ph-meta">' + esc(deptLabel(c.xuong)) + ' · ' + esc(srcOf(c)) + (c.ngayPV ? ' · Interview ' + esc(String(c.ngayPV).slice(0, 5)) : '') + '</span><span class="ph-tags">' + tags + '</span></div><div class="ph-pact">' + phTel(c) + '</div></div>';
+  }).join('') + (cs.length > 20 ? '<div class="ph-more">+' + (cs.length - 20) + '</div>' : '');
+  if (ss.length) h += sec('Interviews', ss.length) + ss.slice(0, 6).map(function (x) {
+    var depts = uniq(x.list.map(function (c) { return deptLabel(c.xuong); }).filter(Boolean)).slice(0, 3).join(', ');
+    return '<button class="ph-row" data-action="ph-iv" data-k="iv:' + ymd(x.d) + '|' + x.f + '"><span><b class="ph-ivt">Interview ' + dmyStr(x.d) + ' · ' + x.f + '</b><small>' + plural(x.list.length, 'candidate') + (depts ? ' · ' + esc(depts) : '') + '</small></span><b>›</b></button>';
+  }).join('');
+  var lm = S.user && S.user.quyen === 'Line Manager';
+  var pages = (lm ? [['hc', 'Headcount']] : [['home', 'Home'], ['rec', 'Recruitment'], ['hc', 'Headcount']]).filter(function (x) { return foldVi(x[1]).indexOf(fq) >= 0; })
+    .map(function (x) { return '<button class="ph-row" data-action="ph-tab" data-t="' + x[0] + '"><span>' + x[1] + '</span><b>›</b></button>'; });
+  if (foldVi('Desktop Version').indexOf(fq) >= 0) pages.push('<button class="ph-row" data-action="ph-desktop"><span>Desktop Version</span><b>›</b></button>');
+  if (pages.length) h += sec('Pages', pages.length) + '<div class="ph-card">' + pages.join('') + '</div>';
+  return h || '<div class="ph-empty">No results for “' + esc(q) + '”</div>';
 }
 function phSearch() {
-  return '<div class="ph-search"><input id="phQ" type="search" value="' + esc(phState().q) + '" placeholder="Name or phone" aria-label="Search" autocomplete="off"><button class="ph-x" data-action="ph-search-close" aria-label="Close">×</button></div>' +
+  return '<div class="ph-search"><input id="phQ" type="search" value="' + esc(phState().q) + '" placeholder="Name, phone, birth year or interview date" aria-label="Search" autocomplete="off"><button class="ph-x" data-action="ph-search-close" aria-label="Close">×</button></div>' +
     '<div id="phRes">' + phSearchRes() + '</div>';
 }
 // Ô tìm kiếm: không vẽ lại khi đang gõ dấu (IME), chờ 150 ms sau phím cuối, chỉ thay vùng kết quả (giữ nguyên ô đang gõ)
@@ -8374,7 +8429,7 @@ function renderPhone() {
   var body = P.search ? phSearch() : P.list ? phListView(f) : P.tab === 'home' ? phHome(f) : P.tab === 'rec' ? phRec(f) : phHc(f);
   var ini = String((S.user && (S.user.ten || S.user.email)) || '-').trim().charAt(0).toUpperCase();
   var tabs = (lm ? [['hc', 'Headcount']] : [['home', 'Home'], ['rec', 'Recruitment'], ['hc', 'Headcount']]).map(function (x) {
-    return '<button class="' + (P.tab === x[0] && !P.search ? 'on' : '') + '" data-action="ph-tab" data-t="' + x[0] + '" aria-current="' + (P.tab === x[0]) + '">' + PH_ICON[x[0]] + '<span>' + x[1] + '</span></button>';
+    return '<button class="' + (P.tab === x[0] && !P.search && !P.fromSearch ? 'on' : '') + '" data-action="ph-tab" data-t="' + x[0] + '" aria-current="' + (P.tab === x[0]) + '">' + PH_ICON[x[0]] + '<span>' + x[1] + '</span></button>';
   }).join('');
   var menu = P.menu ? '<div class="ph-menu"><button data-action="open-password">Change Password</button><button data-action="ph-desktop">Desktop Version</button><button data-action="logout">Log Out</button></div>' : '';
   return '<div class="ph-app" data-no-i18n-skip><header class="ph-top"><label class="ph-brand">HRM · <select id="phFactory" aria-label="Factory">' + options(['PGHV', 'PGTR'], f) + '</select></label>' +
@@ -11876,7 +11931,7 @@ var A = {
   },
   'login': function () {
     var btn = $('loginBtn'); btn.disabled = true;
-    ldOn(); ldStep(0, 3);
+    ldOn(); ldStep(0, 3); ldMsg('Signing In…');
     call('login', { email: $('loginEmail').value, password: $('loginPassword').value }).then(afterLogin)
       .catch(function (e) { ldOff(); $('loginError').textContent = e.message; btn.disabled = false; });
   },
@@ -12116,10 +12171,11 @@ var A = {
   },
   'row-add': function (el) { var K = el.getAttribute('data-t'), t = tname(K); var o = {}; S.data.schema[t].forEach(function (f) { o[f[0]] = ''; }); if (t === 'DANH_BA') o.daXacNhan = 'Không'; if (SITE_T[t]) o.nhaMay = curSite(); S.edit[K].push(o); render(); },
   'row-delete': function (el) { var t = el.getAttribute('data-t'); S.edit[t].splice(+el.getAttribute('data-i'), 1); render(); },
-  'ph-tab': function (el) { var P = phState(); P.tab = el.getAttribute('data-t'); P.list = null; P.search = false; P.menu = false; render(); window.scrollTo(0, 0); },
+  'ph-tab': function (el) { var P = phState(); P.tab = el.getAttribute('data-t'); P.list = null; P.search = false; P.fromSearch = false; P.menu = false; render(); window.scrollTo(0, 0); },
   'ph-sub': function (el) { phState().sub[el.getAttribute('data-t')] = el.getAttribute('data-v'); render(); },
   'ph-list': function (el) { phState().list = el.getAttribute('data-k'); render(); window.scrollTo(0, 0); },
-  'ph-back': function () { phState().list = null; render(); },
+  'ph-back': function () { var P = phState(); if (P.fromSearch) { P.search = true; P.fromSearch = false; } P.list = null; render(); },
+  'ph-iv': function (el) { var P = phState(); P.list = el.getAttribute('data-k'); P.search = false; P.fromSearch = true; render(); window.scrollTo(0, 0); },
   'ph-search': function () { var P = phState(); P.search = true; P.menu = false; render(); var q = $('phQ'); if (q) q.focus(); },
   'ph-search-close': function () { var P = phState(); P.search = false; P.q = ''; render(); },
   'ph-menu': function () { phState().menu = !phState().menu; render(); },
@@ -12427,8 +12483,8 @@ RENDER = { mywork: renderMyWork, hrt: renderHrt, assess: renderAssess, after: re
 function afterLogin(r) {
   storeToken(r.token);
   if (r.user && r.user.doiMatKhau) { S.user = r.user; renderFirstLogin(); return Promise.resolve(); }
-  ldOn(); ldStep(1, 3);
-  return loadAll().then(function () { ldStep(3, 3); S.screen = 'home'; showApp(); });
+  ldOn(); ldStep(1, 3); ldRotate();
+  return loadAll().then(function (dd) { ldStep(3, 3); return ldDone(dd); }).then(function () { S.screen = 'home'; ldMsg('Opening Overview…'); showApp(); });
 }
 
 document.addEventListener('click', function (e) {
