@@ -8036,7 +8036,9 @@ function renderNav() {
     if (!gr.group || !navAllowed(gr)) return;
     var items = groupItems(gr.key); if (!items.length) return;
     var open = S.navOpen[gr.key] != null ? S.navOpen[gr.key] : gr.key === cur;
-    var cnt = gr.count ? '<span class="nav-number">' + cands().filter(function (c) { return matchFactory(c, S.user.nhaMay); }).length + '</span>' : '';
+    // Soát 07/12: số cạnh Recruitment = số việc My Work (cùng số với chuông), trước đếm TOÀN BỘ hồ sơ của nhà máy (gồm History, Dừng) nên nhảy 595 khi có dữ liệu cũ
+    var nTask = gr.count && gsNavOk('mywork') ? mwTasks(S.user.nhaMay === 'PGTR' ? 'PGTR' : 'PGHV').length : 0;
+    var cnt = nTask ? '<span class="nav-number" id="navRecN">' + (nTask > 99 ? '99+' : nTask) + '</span>' : '';
     h += '<div class="nav-group' + (gr.key === cur ? ' current' : '') + (open ? ' open' : '') + '">' +
       '<div class="nav-head"><button class="nav-main" data-action="nav" data-screen="' + groupMain(gr) + '" id="navg-' + gr.key + '">' + navIcon(gr.icon) + '<span>' + esc(gr.group) + '</span>' + cnt + '</button>' +
       '<button class="nav-chev" data-action="nav-toggle" data-g="' + gr.key + '" aria-expanded="' + open + '" aria-label="' + esc(gr.group) + '" id="navc-' + gr.key + '"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button></div>' +
@@ -9570,7 +9572,9 @@ function aiCard(c) {
 }
 function renderAfter() {
   var A2 = aiState(), pool = aiPool(), view = isViewer();
-  var stopped = recOf(A2.f).filter(function (c) { return c.buoc === 'Dừng' && (c.lyDoDung === 'Từ chối offer' || c.lyDoDung === 'Hủy onboard'); });
+  // Soát 07/12: PV trước mốc 27/11 nhưng DỪNG sau mốc (ngày dừng >= mốc) vẫn là việc tuyển hiện tại, đếm vào Declined / Cancelled (cùng ý Q7 cho onboard)
+  var mk = mocKey();
+  var stopped = poolOf(A2.f).filter(function (c) { return c.buoc === 'Dừng' && (c.lyDoDung === 'Từ chối offer' || c.lyDoDung === 'Hủy onboard') && (!mk || !isHist(c) || dKey(c.ngayDung) >= mk); });
   var tools = '<input id="aiQ" type="search" placeholder="Search name" value="' + esc(A2.q) + '" style="width:170px">' +
     '<select id="aiDept" style="width:auto" aria-label="Department">' + options(positionWorkshops(), A2.dept, 'Department') + '</select>' +
     '<select id="aiSrc" style="width:auto" aria-label="Source">' + options(['NIC', 'HE'], A2.src, 'Source') + '</select>' +
