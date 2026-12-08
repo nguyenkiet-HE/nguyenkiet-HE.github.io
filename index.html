@@ -4,12 +4,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#FA000F">
-<meta name="apple-mobile-web-app-title" content="HRM">
+<meta name="apple-mobile-web-app-title" content="ATS">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <meta charset="UTF-8">
-<title>HRM - Human Resource Management</title>
+<title>Applicant Tracking System</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23FA000F'/%3E%3Cpolygon points='31.7,18.6 45.4,18.6 29.9,42.7 16.1,42.7' fill='%23fff' fill-opacity='.72'/%3E%3Cpolygon points='48.7,22.8 68,22.8 40.3,65.1 21.2,65.1' fill='%23fff'/%3E%3Cpolygon points='65.8,40.7 84.5,40.7 59.5,78.5 40.4,78.5' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -7067,6 +7067,122 @@ input[type="date"]::-webkit-calendar-picker-indicator { position: absolute; inse
 .ld-swap { animation: ldSwap .25s ease-out; }
 @keyframes ldSwap { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .ld-swap { animation: none !important; } }
+
+/* ===== Interviews v2 (09/12): khóa cuộn, 2 tab gạch đỏ, menu thu thành dải icon ===== */
+.sidebar .brand.brand-home { flex-direction: column; align-items: flex-start; gap: 8px; }
+.brand-home .brand-ats { font-size: 22px; font-weight: 800; letter-spacing: .04em; color: #fff; line-height: 1; }
+.brand-home .brand-row { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.brand-home .brand-text small { font-size: 13px; opacity: .8; }
+body.iv-rail { --rail: 64px; }
+body.iv-rail .sidebar { width: var(--rail); z-index: 120; transition: width .16s ease, box-shadow .16s ease; overflow: hidden; }
+body.iv-rail .main { margin-left: var(--rail); width: calc(100% - var(--rail)); }
+body.iv-rail .sidebar:not(:hover):not(:focus-within) .brand-row .brand-text,
+body.iv-rail .sidebar:not(:hover):not(:focus-within) .nav-main span,
+body.iv-rail .sidebar:not(:hover):not(:focus-within) .nav-number,
+body.iv-rail .sidebar:not(:hover):not(:focus-within) .nav-chev,
+body.iv-rail .sidebar:not(:hover):not(:focus-within) .nav-sub,
+body.iv-rail .sidebar:not(:hover):not(:focus-within) .profile { display: none !important; }
+body.iv-rail .sidebar:not(:hover):not(:focus-within) .brand.brand-home { padding: 14px 10px; align-items: center; }
+body.iv-rail .sidebar:not(:hover):not(:focus-within) .brand-ats { font-size: 15px; }
+body.iv-rail .sidebar:not(:hover):not(:focus-within) .nav-group { margin: 2px 6px; }
+body.iv-rail .sidebar:not(:hover):not(:focus-within) .nav .nav-head .nav-main { justify-content: center; padding: 11px 0; }
+body.iv-rail .sidebar:hover, body.iv-rail .sidebar:focus-within { width: var(--sidebar-width); box-shadow: 8px 0 28px rgba(0, 0, 0, .28); }
+body.iv-rail .content { max-width: none; padding: 14px 20px 0; }
+.iv2 { display: flex; flex-direction: column; gap: 12px; height: calc(100vh - var(--tb, 64px) - 28px); min-height: 420px; }
+.iv2-head { flex: none; display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid #E4E4E7; }
+.iv2-head h1 { margin: 0 4px 8px 0; font-size: 24px; font-weight: 700; color: #FA000F; letter-spacing: -.02em; }
+.iv2-ses { width: auto; margin-bottom: 8px; min-height: 36px; }
+.iv2-tabs { display: flex; gap: 6px; margin-left: 12px; align-self: flex-end; }
+.iv2-tab { border: 1px solid #E4E4E7; border-bottom: 0; background: #F1F1F3; color: #555; padding: 10px 18px; border-radius: 8px 8px 0 0; font: inherit; font-size: 14.5px; cursor: pointer; position: relative; top: 1px; }
+.iv2-tab.on { background: #fff; color: #111; font-weight: 700; border-top: 3px solid #FA000F; padding-top: 8px; }
+.iv2-tab:focus-visible { outline: 2px solid #FA000F; outline-offset: 2px; }
+.iv2-acts { margin-left: auto; display: flex; gap: 8px; margin-bottom: 8px; }
+.iv2-sync { width: 8px; height: 8px; border-radius: 50%; background: transparent; margin-bottom: 20px; }
+.iv2-sync.on { background: #F2A900; }
+.iv2-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 30%); gap: 14px; }
+.iv2:not(.with-prof) .iv2-grid { grid-template-columns: minmax(0, 1fr); }
+.iv2 > .iv2-panel, .iv2-grid > .iv2-panel { flex: 1; min-height: 0; }
+.iv2-panel { display: flex; flex-direction: column; min-height: 0; margin: 0; overflow: hidden; }
+.iv2-bar { flex: none; display: flex; justify-content: flex-end; padding: 10px 12px; border-bottom: 1px solid #EEE; }
+.iv2-chips { display: flex; gap: 6px; }
+.iv2-chip { border: 1px solid #DADADF; background: #fff; border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.iv2-chip.on { background: #1B2024; color: #fff; border-color: #1B2024; }
+.iv2-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.iv2-t { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+.iv2-t thead th { position: sticky; top: 0; z-index: 2; background: #FAFAFB; text-align: left; font-weight: 600; color: #555; padding: 10px 12px; border-bottom: 1px solid #E4E4E7; white-space: nowrap; }
+.iv2-t td { padding: 9px 12px; border-bottom: 1px solid #F0F0F2; vertical-align: middle; font-weight: 400 !important; color: #222 !important; }
+.iv2-t td b { font-weight: 600; }
+.iv2-t td small { display: block; color: #777; font-size: 12.5px; margin-top: 2px; }
+.iv2-row { cursor: default; }
+.iv2-sel .iv2-row { cursor: pointer; }
+.iv2-row.on td { background: #FFF1F2; }
+.iv2-row:hover td { background: #FAFAFB; }
+.iv2-row.on:hover td { background: #FFE9EB; }
+.iv2-moved td { color: #9A9AA0; background: #FBFBFC; }
+.iv2-moved b { font-weight: 500; }
+.iv2-t .tag { font-size: 11.5px; margin-left: 4px; vertical-align: 1px; }
+.iv2-tags { display: block; margin-top: 3px; } .iv2-tags .tag:first-child { margin-left: 0; }
+.iv2-name { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.iv2-name:hover b { text-decoration: underline; }
+.iv2-clip { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 340px; }
+.iv2-attc { white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+.iv2-att { min-width: 72px; height: 32px; border-radius: 6px; border: 1px solid #1B2024; background: #1B2024; color: #fff; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.iv2-att.att-late { background: #FFF4CC; border-color: #F2D272; color: #7A5A00; }
+.iv2-att.att-out { background: #fff; border-color: #DADADF; color: #8A8A90; }
+.iv2-att.att-left { background: #F1F1F3; border-color: #DADADF; color: #555; }
+.iv2-date { width: 84px; height: 32px; border: 2px solid #FA000F; border-radius: 6px; padding: 0 8px; font: inherit; }
+.iv2-date.bad { background: #FFF1F2; }
+.iv2-wsh { text-align: center !important; }
+.iv2-wsc { text-align: center; width: 70px; }
+.iv2-pick { width: 52px; height: 32px; border-radius: 16px; border: 1px dashed #D6D6DB; background: #fff; color: #B0B0B5; font-size: 16px; cursor: pointer; }
+.iv2-pick.p-Y { border: 1px solid #A7DDB7; background: #E7F6EC; color: #1E7F3E; font-weight: 700; }
+.iv2-pick.p-N { border: 1px solid #F3B6BC; background: #FFECEE; color: #D0021B; font-weight: 700; }
+.iv2-final { width: auto; min-height: 30px; }
+.iv2-walk { flex: none; position: relative; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-top: 1px solid #E4E4E7; background: #fff; }
+.iv2-plus { color: #FA000F; font-size: 20px; width: 18px; text-align: center; }
+.iv2-walk > input#iv2Walk { flex: 0 1 460px; border: 0; border-bottom: 2px solid #FA000F; border-radius: 0; padding: 6px 2px; font: inherit; background: transparent; }
+.iv2-walk > input#iv2Walk:focus { outline: none; box-shadow: none; }
+.iv2-quickadd input, .iv2-quickadd select { width: auto; min-width: 0; flex: 1 1 120px; min-height: 34px; }
+.iv2-quickadd #iv2wName { flex: 1 1 180px; }
+.iv2-sug { position: absolute; left: 40px; bottom: calc(100% - 2px); width: min(560px, 90%); background: #fff; border: 1px solid #E4E4E7; border-radius: 8px; box-shadow: 0 8px 28px rgba(0,0,0,.12); overflow: hidden; z-index: 5; }
+.iv2-sug-i { display: flex; justify-content: space-between; gap: 12px; width: 100%; padding: 10px 14px; border: 0; border-bottom: 1px solid #F0F0F2; background: #fff; font: inherit; text-align: left; cursor: pointer; }
+.iv2-sug-i:hover, .iv2-sug-i:focus { background: #FAFAFB; outline: none; }
+.iv2-sug-i:disabled { color: #9A9AA0; cursor: default; }
+.iv2-sug-i em { font-style: normal; color: #555; white-space: nowrap; }
+.iv2-sug-i.add b { color: #111; }
+.iv2-prof { display: flex; flex-direction: column; min-height: 0; margin: 0; overflow: hidden; }
+.iv2-prof-body { flex: 1; min-height: 0; overflow: auto; padding: 16px 18px; }
+.iv2-prof-foot { flex: none; display: flex; justify-content: flex-end; padding: 10px 18px; border-top: 1px solid #F0F0F2; }
+.iv2-ph { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.iv2-ph h2 { margin: 0; font-size: 20px; }
+.iv2-prof h3 { margin: 16px 0 6px; padding-top: 12px; border-top: 1px solid #F0F0F2; font-size: 13px; font-weight: 700; color: #D0021B; text-transform: uppercase; letter-spacing: .02em; }
+.iv2-quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 12px; }
+.iv2-quick.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.iv2-f label { display: block; font-size: 12px; color: #777; margin-bottom: 1px; }
+.iv2-f input { width: 100%; border: 1px solid transparent; border-radius: 4px; padding: 3px 4px; margin-left: -5px; font: inherit; font-weight: 600; background: transparent; min-height: 0; }
+.iv2-f input:hover { border-color: #E4E4E7; }
+.iv2-f input:focus { border-color: #FA000F; background: #fff; outline: none; }
+.iv2-tl { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; font-size: 14px; }
+.iv2-tl small { color: #777; white-space: nowrap; }
+.iv2-exp { width: 100%; margin-top: 6px; font-size: 13px; color: #444; }
+#iv2Note { width: 100%; }
+@media (max-width: 1180px) { .iv2-grid { grid-template-columns: minmax(0, 1fr) 320px; } .iv2-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* điện thoại */
+.ph-ivhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 2px 8px; }
+.ph-ivt2 { color: #D0021B; font-size: 17px; line-height: 1.25; }
+.ph-ses { width: auto; max-width: 52%; min-height: 34px; font-size: 13px; }
+.ph-lock { position: sticky; top: 0; z-index: 3; background: #F4F4F6; padding: 6px 0; }
+.ph-ivseg { position: sticky; top: 0; z-index: 4; }
+.ph-grp { font-size: 12.5px; font-weight: 700; color: #737373; margin: 8px 4px -2px; }
+.ph-moved { opacity: .55; }
+.ph-undo { border: 0; background: none; color: #333; font: inherit; padding: 8px; }
+.ph-date { width: 76px; height: 38px; font-size: 16px; }
+.ph-copy { width: 100%; text-align: center; font: inherit; font-size: 16px; padding: 14px; border: 1px solid #E4E4E7; background: #fff; }
+.ph-walk { padding: 0; overflow: visible; }
+.ph-walk .iv2-walk { border-top: 0; flex-wrap: wrap; border-radius: 12px; }
+.ph-walk .iv2-walk > input#iv2Walk { flex: 1 1 auto; font-size: 16px; }
+.ph-walk .iv2-quickadd input, .ph-walk .iv2-quickadd select { flex: 1 1 40%; font-size: 16px; }
+.ph-walk .iv2-sug { left: 0; width: 100%; }
 </style>
 
 <style>
@@ -7079,7 +7195,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { position: absolute; inse
 </head>
 <body>
 <div id="loginScreen" class="login-screen">
-  <div class="login-hero" aria-hidden="true"><div class="login-hero-text"><b>Human Resource Management</b><span>Hitachi Energy</span></div></div>
+  <div class="login-hero" aria-hidden="true"><div class="login-hero-text"><b>Applicant Tracking System</b><span>Hitachi Energy</span></div></div>
   <div class="login-box is-loading" id="loginBox">
     <div class="ld" id="ld" role="status" aria-live="polite"><svg class="ld-logo" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100" rx="18" fill="#FA000F"/><polygon class="ld-b1" points="31.7,18.6 45.4,18.6 29.9,42.7 16.1,42.7" fill="#fff" fill-opacity=".72"/><polygon class="ld-b2" points="48.7,22.8 68,22.8 40.3,65.1 21.2,65.1" fill="#fff"/><polygon class="ld-b3" points="65.8,40.7 84.5,40.7 59.5,78.5 40.4,78.5" fill="#fff"/></svg><div class="ld-bar"><i id="ldBar"></i></div><div class="ld-txt" id="loginSub">Loading…</div></div>
   </div>
@@ -7088,7 +7204,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { position: absolute; inse
 <div class="top-prog" id="topProg" aria-hidden="true"></div>
 <div class="app hidden" id="app">
   <aside class="sidebar">
-    <button class="brand brand-home" type="button" data-action="nav" data-screen="home" id="brandHome" aria-label="Overview"><span class="brand-logo" id="brandLogo"></span><span class="brand-text">HRM <small>Hitachi Energy</small></span></button>
+    <button class="brand brand-home" type="button" data-action="nav" data-screen="home" id="brandHome" aria-label="Overview"><span class="brand-ats">ATS</span><span class="brand-row"><span class="brand-logo" id="brandLogo"></span><span class="brand-text"><small>Hitachi Energy</small></span></span></button>
     <nav class="nav" id="nav"></nav>
     <div class="profile">
       <div class="avatar" id="avatar">--</div>
@@ -7147,7 +7263,7 @@ var PASS_XLSX_TPL_B64 = 'UEsDBBQAAAAIAAAAIQCnDOt5WAEAAA0FAAATAAAAW0NvbnRlbnRfVHl
 'use strict';
 var HT_DICT = {
   // ---- khung, menu
-  'Hiring Tools': 'HRM', 'Tổng quan': 'Overview', 'Trang chủ': 'Home', 'Báo cáo tuần': 'Weekly report',
+  'Hiring Tools': 'ATS', 'Tổng quan': 'Overview', 'Trang chủ': 'Home', 'Báo cáo tuần': 'Weekly report',
   'Tuyển dụng': 'Recruitment', 'Ứng viên': 'Candidates', 'Hồ sơ ứng viên': 'Candidate profile', 'Nhập ứng viên': 'Import candidates',
   'Công cụ': 'Tools', 'Soạn mail': 'Email builder', 'Kiểm tra giấy tờ': 'Document check', 'Thiết lập': 'Settings',
   'Mẫu mail': 'Email templates', 'Tiêu chí và danh bạ': 'Criteria & contacts', 'Tài khoản và hệ thống': 'Accounts & system',
@@ -7458,9 +7574,9 @@ var HT_DICT = {
 };
 // Chuỗi có tên/ngày ở giữa: dịch theo mẫu (phần trong ngoặc được dịch tiếp nếu có trong từ điển)
 var HT_PATTERNS = [
-  [/^HRM \/ (.+)$/, function (m) { return 'HRM / ' + tr(m[1]); }],
+  [/^ATS \/ (.+)$/, function (m) { return 'ATS / ' + tr(m[1]); }],
   [/^Xin chào, (.+)$/, function (m) { return 'Hello, ' + m[1]; }],
-  [/^Đã lưu thông tin\. Chào mừng (.+) đến với HRM\.$/, function (m) { return 'Your details have been saved. Welcome to HRM, ' + m[1] + '.'; }],
+  [/^Đã lưu thông tin\. Chào mừng (.+) đến với ATS\.$/, function (m) { return 'Your details have been saved. Welcome to ATS, ' + m[1] + '.'; }],
   [/^Chọn (.+)$/, function (m) { return 'Select ' + tr(m[1]); }],
   [/^Nhà máy mặc định: (.+)$/, function (m) { return 'Default plant: ' + m[1]; }],
   [/^Trùng với (.+) \(cùng đợt nhập\)$/, function (m) { return 'Duplicate of ' + m[1] + ' (same import batch)'; }],
@@ -7597,9 +7713,6 @@ var NAV = [
   { id: 'candidates', label: 'Candidates' },
   { id: 'mywork', label: 'My Work' },
   { id: 'profile', label: 'Candidate Profile', hidden: true },
-  { group: 'Planning', key: 'plan', icon: 'chart', main: 'headcount' },
-  { id: 'headcount', label: 'Headcount Plan' },
-  { id: 'myteam', label: 'Departments', lmLabel: 'My Team' },
   { group: 'Tools', key: 'tools', icon: 'toolbox', main: 'pre', edit: true },
   { id: 'pre', label: 'Info Sheets', edit: true },
   { id: 'assess', label: 'Assessment & NHOF', edit: true },
@@ -7607,6 +7720,9 @@ var NAV = [
   { id: 'mail', label: 'Mail', edit: true },
   // Document Check gộp vào cột Pre-onboard (nút Documents x/y), không còn mục riêng trên menu
   { id: 'forms', label: 'Document Check', edit: true, hidden: true },
+  { group: 'Planning', key: 'plan', icon: 'chart', main: 'headcount' },
+  { id: 'headcount', label: 'Headcount Plan' },
+  { id: 'myteam', label: 'Departments', lmLabel: 'My Team' },
   { group: 'Settings', key: 'set', icon: 'gear', main: 'rules', edit: true },
   { id: 'rules', label: 'Mail Templates', edit: true },
   { id: 'catalog', label: 'Criteria & Contacts', edit: true },
@@ -7969,7 +8085,7 @@ function ldStep(n, total) {
 // ---------------- khởi động, đăng nhập ----------------
 function boot() {
   S.token = readToken();
-  ldStep(0, 4); ldMsg('Connecting To HRM…');
+  ldStep(0, 4); ldMsg('Connecting To ATS…');
   call('bootInfo').then(function (info) {
     S.version = info.version;
     if (info.needSetup) { renderSetup(info); return; }
@@ -7979,7 +8095,7 @@ function boot() {
       S.user = u;
       if (u.doiMatKhau) { renderFirstLogin(); return; }
       ldStep(2, 4); ldRotate();
-      return loadAll().then(function (d) { ldStep(4, 4); return ldDone(d); }).then(function () { ldMsg('Opening ' + ((NAV.filter(function (n) { return n.id === S.screen; })[0] || {}).label || 'HRM') + '…'); showApp(); });
+      return loadAll().then(function (d) { ldStep(4, 4); return ldDone(d); }).then(function () { ldMsg('Opening ' + ((NAV.filter(function (n) { return n.id === S.screen; })[0] || {}).label || 'ATS') + '…'); showApp(); });
     }).catch(function () { storeToken(''); renderLogin(); });
   }).catch(function (e) { $('loginSub').textContent = 'Không tải được trang: ' + e.message; });
 }
@@ -7999,7 +8115,7 @@ function renderSetup(info) {
 function renderLogin(msg) {
   $('app').classList.add('hidden'); $('loginScreen').classList.remove('hidden');
   clearTimeout(ldTimer); $('loginBox').classList.remove('is-loading'); $('loginBox').innerHTML =
-    '<div class="login-brand">HRM</div>' +
+    '<div class="login-brand">ATS</div>' +
     '<form id="loginForm" autocomplete="on">' +
     '<div class="field"><label for="loginEmail">Email công ty</label><input id="loginEmail" type="email" autocomplete="username" placeholder="name@hitachienergy.com"></div>' +
     '<div class="field"><label for="loginPassword">Mật khẩu</label><input id="loginPassword" type="password" autocomplete="current-password"></div>' +
@@ -8159,7 +8275,7 @@ function go(screen, force) {
   if (S.screen !== screen) topFlash();
   S.screen = screen; S.navOpen = {}; flowHintClose();
   renderNav();
-  $('breadcrumb').textContent = 'HRM / ' + ((NAV.filter(function (n) { return n.id === screen; })[0] || item || {}).label || '');
+  $('breadcrumb').textContent = 'ATS / ' + ((NAV.filter(function (n) { return n.id === screen; })[0] || item || {}).label || '');
   render();
   window.scrollTo(0, 0);
 }
@@ -8180,6 +8296,7 @@ function render() {
 function renderInner() {
   var ph = !!(S.user && S.data && isPhone());
   document.body.classList.toggle('is-phone', ph);
+  document.body.classList.toggle('iv-rail', !ph && S.screen === 'interviews');
   if (ph) { $('content').innerHTML = renderPhone(); return; }
   var fn = RENDER[S.screen];
   $('content').innerHTML = fn ? fn() : '';
@@ -8189,6 +8306,7 @@ function renderInner() {
   if (S.screen === 'candidates') updateCandidateTable();
   if (S.screen === 'mail' && S.mailView !== 'history') updateMailList();
   if (S.screen === 'profile') profileDraftRestore();
+  if (S.screen === 'interviews') ivAfterRender();
   if (isViewer()) document.querySelectorAll('#content [data-field]').forEach(function (el) { el.disabled = true; });
   linkLabels($('content'));
   gsBell();
@@ -8350,18 +8468,45 @@ function phRec(f) {
     return tabs + '<div class="ph-card">' + AI_COLS.map(function (col) { var n = pool.filter(function (c) { return aiColOf(c) === col.k; }).length; return phRow('ai:' + col.k, col.t, n); }).join('') +
       phRow('ai:onb', 'Onboarded', pool.filter(function (c) { return c.buoc === 'Onboard'; }).length) + '</div>';
   }
-  var I = ivState(); I.f = f; if (!I.ngay || ivDates(f).indexOf(I.ngay) < 0) I.ngay = ivDefaultDate(ivDates(f));
-  var list = I.ngay ? ivList() : [], cnt = { In: 0, Late: 0, Out: 0, Left: 0, '': 0 };
-  list.forEach(function (x) { cnt[attOf(x.pv)] = (cnt[attOf(x.pv)] || 0) + 1; });
-  var isToday = I.ngay === dmyStr(todayStart());
-  var attF = I.attF || '';
-  var chips = '<div class="ph-attf">' + IV_ATT_F.map(function (o) { var n = o[0] ? cnt[o[0]] || 0 : list.length; return '<button class="ph-chip' + (attF === o[0] ? ' on' : '') + '" data-action="ph-attf" data-v="' + o[0] + '">' + o[1] + ' ' + n + '</button>'; }).join('') + '</div>';
-  var headTxt = '<div class="ph-card ph-today"><b>' + (isToday ? 'Today · ' : '') + esc(String(I.ngay || '-').slice(0, 5)) + '</b>' + chips + '</div>';
-  var shown = ivAttFilter(list);
-  return tabs + headTxt + (shown.length ? shown.map(function (x) {
-    var v = attOf(x.pv), pill = '<button class="ph-pill ' + v.toLowerCase() + '"' + (view ? ' disabled' : ' data-action="ph-att" data-ma="' + esc(x.c.ma) + '"') + ' aria-label="Attendance: ' + v + '">' + v + '</button>';
-    return phPerson(x.c, pill);
-  }).join('') : '<div class="empty">-</div>');
+  var I = ivState(), dates = ivDates(f); I.f = f; if (!I.ngay || dates.indexOf(I.ngay) < 0) I.ngay = ivDefaultDate(dates);
+  return tabs + phIv(f, dates, view);
+}
+var PH_GRP = ['HE · Female', 'HE · Male', 'NIC · Female', 'NIC · Male'];
+// Interviews v2 điện thoại (phac-iv-phone-1): 2 tab Check-In | Passed, không gõ note
+function phIv(f, dates, view) {
+  var I = ivState(), all = I.ngay ? ivListAll() : [], list = all.filter(function (x) { return !x.pv.doiDen; }), t = I.phTab || 'checkin';
+  var sel = '<select id="iv2Ses" class="ph-ses" aria-label="Session">' + (dates.map(function (d) { return '<option value="' + d + '"' + (d === I.ngay ? ' selected' : '') + '>' + esc(ivSesLabel(d)) + '</option>'; }).join('') || '<option>-</option>') + '</select>';
+  var h = '<div class="ph-ivhead"><b class="ph-ivt2">Interview ' + esc(String(I.ngay || '-').slice(0, 5)) + ' · ' + esc(f) + '</b>' + sel + '</div>' +
+    '<div class="ph-seg ph-ivseg" role="tablist">' + [['checkin', 'Check-In'], ['passed', 'Passed']].map(function (x) { return '<button role="tab" aria-selected="' + (t === x[0]) + '" class="' + (t === x[0] ? 'on' : '') + '" data-action="ph-ivtab" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+  var grpHead = function (x, last) { var g = x.pv.walkIn === '1' ? 'Walk-in' : PH_GRP[ivGroup(x.c)]; return g !== last ? '<div class="ph-grp">' + g + '</div>' : ''; };
+  if (t === 'passed') {
+    var pl = list.filter(ivPassed), ws = uniq([].concat.apply([], pl.map(ivPassWs))), wf = ws.indexOf(I.phWs) >= 0 ? I.phWs : '';
+    var shownP = wf ? pl.filter(function (x) { return ivPassWs(x).indexOf(wf) >= 0; }) : pl, lastP = '';
+    h += '<div class="ph-attf ph-lock">' + [['', 'All', pl.length]].concat(ws.map(function (w) { return [w, deptLabel(w), pl.filter(function (x) { return ivPassWs(x).indexOf(w) >= 0; }).length]; })).map(function (o) { return '<button class="ph-chip' + (wf === o[0] ? ' on' : '') + '" data-action="ph-ivws" data-v="' + esc(o[0]) + '">' + esc(o[1]) + ' ' + o[2] + '</button>'; }).join('') + '</div>';
+    h += shownP.map(function (x, i) {
+      var gh = grpHead(x, lastP); lastP = x.pv.walkIn === '1' ? 'Walk-in' : PH_GRP[ivGroup(x.c)];
+      return gh + '<div class="ph-card ph-person"><div class="ph-pinfo"><b data-no-i18n>' + (i + 1) + '. ' + esc(x.c.hoTen) + '</b><span>' + esc(x.c.ngaySinh || '') + '</span><span class="ph-tags">' + ivPassWs(x).map(function (w) { return '<span class="tag green">' + esc(deptLabel(w)) + '</span>'; }).join('') + '</span></div><div class="ph-pact">' + phTel(x.c) + '</div></div>';
+    }).join('') || '<div class="empty">-</div>';
+    if (shownP.length && !view) h += '<button class="ph-card ph-copy" data-action="ph-ivcopy">Copy List</button>';
+    return h;
+  }
+  var cnt = { In: 0, Late: 0, Out: 0, Left: 0 }; list.forEach(function (x) { cnt[attOf(x.pv)]++; });
+  var af = I.attF || '';
+  h += '<div class="ph-attf ph-lock">' + IV_ATT_F.map(function (o) { var n = o[0] ? cnt[o[0]] : list.length; return '<button class="ph-chip' + (af === o[0] ? ' on' : '') + '" data-action="ph-attf" data-v="' + o[0] + '">' + o[1] + ' ' + n + '</button>'; }).join('') + '</div>';
+  var no = 0, last = '';
+  h += all.map(function (x) {
+    var moved = !!x.pv.doiDen, a = attOf(x.pv), id = x.pv.id; if (!moved) no++;
+    if (af && (moved || a !== af)) return '';
+    var gh = grpHead(x, last); last = x.pv.walkIn === '1' ? 'Walk-in' : PH_GRP[ivGroup(x.c)];
+    if (moved) return gh + '<div class="ph-card ph-person ph-moved"><div class="ph-pinfo"><b data-no-i18n>' + esc(x.c.hoTen) + '</b><span>Moved To ' + esc(String(x.pv.doiDen).slice(0, 5)) + '</span></div><div class="ph-pact">' + (view ? '' : '<button class="ph-undo" data-action="iv2-undo" data-id="' + esc(id) + '">Undo</button>') + '</div></div>';
+    var box = I.resch === id && !view ? '<input class="iv2-date ph-date" id="iv2Date" inputmode="numeric" autocomplete="off" placeholder="dd/mm" aria-label="Move To Date" data-id="' + esc(id) + '" data-ma="' + esc(x.c.ma) + '">' : '';
+    var pill = '<button class="ph-pill ' + a.toLowerCase() + '"' + (view ? ' disabled' : ' data-action="ph-att" data-ma="' + esc(x.c.ma) + '"') + ' aria-label="Attendance: ' + a + '">' + a + '</button>';
+    var undo = I.undo[id] && !view ? '<button class="ph-undo" data-action="iv2-undo" data-id="' + esc(id) + '">Undo</button>' : '';
+    var tg = ivTags(x, 1);
+    return gh + '<div class="ph-card ph-person"><div class="ph-pinfo"><b data-no-i18n>' + no + '. ' + esc(x.c.hoTen) + '</b><span>' + esc(x.c.ngaySinh || '') + '</span>' + (tg ? '<span class="ph-tags">' + tg + '</span>' : '') + '</div><div class="ph-pact">' + phTel(x.c) + box + pill + undo + '</div></div>';
+  }).join('') || '<div class="empty">-</div>';
+  if (!view && I.ngay) h += '<div class="ph-card ph-walk">' + ivWalkRow() + '</div>';
+  return h;
 }
 function phHc(f) {
   // Một nguồn số với Home (phLists): In Recruiting / Joining Soon đếm đúng danh sách mở ra khi bấm
@@ -8451,7 +8596,7 @@ function renderPhone() {
     return '<button class="' + (P.tab === x[0] && !P.search && !P.fromSearch ? 'on' : '') + '" data-action="ph-tab" data-t="' + x[0] + '" aria-current="' + (P.tab === x[0]) + '">' + PH_ICON[x[0]] + '<span>' + x[1] + '</span></button>';
   }).join('');
   var menu = P.menu ? '<div class="ph-menu"><button data-action="open-password">Change Password</button><button data-action="ph-desktop">Desktop Version</button><button data-action="logout">Log Out</button></div>' : '';
-  return '<div class="ph-app" data-no-i18n-skip><header class="ph-top"><label class="ph-brand">HRM · <select id="phFactory" aria-label="Factory">' + options(['PGHV', 'PGTR'], f) + '</select></label>' +
+  return '<div class="ph-app" data-no-i18n-skip><header class="ph-top"><label class="ph-brand">ATS · <select id="phFactory" aria-label="Factory">' + options(['PGHV', 'PGTR'], f) + '</select></label>' +
     '<button class="ph-ic" data-action="ph-search" aria-label="Search">' + PH_ICON.search + '</button><button class="ph-av" data-action="ph-menu" aria-label="Account">' + esc(ini) + '</button></header>' + menu +
     (title ? '<h1 class="ph-title">' + title + '</h1>' : '') + '<div class="ph-body">' + body + '</div><nav class="ph-tabs">' + tabs + '</nav></div>';
 }
@@ -8697,7 +8842,9 @@ function recOf(f) { var m = mocKey(); return m ? poolOf(f).filter(function (c) {
 // Q7 (Kiệt 06/12 14h27): PV trước mốc nhưng ngày onboard >= mốc vẫn là việc tuyển (HR Ticket, Pre-onboard, Onboarded, Document Check)
 function recOnbOf(f) { var m = mocKey(); return m ? poolOf(f).filter(function (c) { return !isHist(c) || (c.buoc !== 'Dừng' && dKey(c.ngayOnboard) >= m); }) : poolOf(f); }
 function pvRec(f) { var m = mocKey(); return pvPool(f).filter(function (x) { return !m || dKey(x.pv.ngayPV) >= m; }); }
-function pvPool(f) { var ok = {}; poolOf(f).forEach(function (c) { ok[c.ma] = c; }); return (S.data.interviews || []).filter(function (r) { return ok[r.ma]; }).map(function (r) { return { pv: r, c: ok[r.ma] }; }); }
+// v2: lần PV đã dời sang ngày khác (doiDen) không tính vào số liệu
+function pvPool(f) { return pvPoolAll(f).filter(function (x) { return !x.pv.doiDen; }); }
+function pvPoolAll(f) { var ok = {}; poolOf(f).forEach(function (c) { ok[c.ma] = c; }); return (S.data.interviews || []).filter(function (r) { return ok[r.ma]; }).map(function (r) { return { pv: r, c: ok[r.ma] }; }); }
 function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function dmyStr(d) { return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); }
 function inR(s, a, b) { var d = parseVnDate(s); return !!d && d >= a && d < b; }
@@ -9107,12 +9254,13 @@ var IV_RES = ['Pass', 'Consider', 'Fail'];
 var IV_INFO = [['hoTen', 'Full Name'], ['ngaySinh', 'Date Of Birth'], ['gioiTinh', 'Gender'], ['sdt', 'Phone'], ['nguonNIC', 'Source'], ['chieuCaoGoc', 'Height, Weight'],
   ['bangCap', 'Education'], ['chuyenNganh', 'Major - School'], ['noiO', 'Address', 1], ['viTri', 'Position', 1], ['lichSuLamViec', 'Experience', 2],
   ['luongHienTai', 'Current Salary'], ['luongKyVong', 'Expected Salary'], ['daTungPV', 'Worked At HE Before']];
-function ivState() { if (!S.iv) S.iv = { ngay: '', f: (S.user && S.user.nhaMay === 'PGTR') ? 'PGTR' : 'PGHV', cur: '', open: '', d: {}, prev: '', edits: {}, sync: false }; return S.iv; }
+function ivState() { if (!S.iv) S.iv = { ngay: '', f: (S.user && S.user.nhaMay === 'PGTR') ? 'PGTR' : 'PGHV', cur: '', open: '', d: {}, prev: '', edits: {}, sync: false, tab: '', hide: false, undo: {}, walk: null, resch: '', scroll: {}, curBy: {}, pending: false, phTab: 'checkin', phWs: '' }; return S.iv; }
 function ivGroup(c) { return (srcOf(c) === 'HE' ? 0 : 2) + (String(c.gioiTinh || '').trim() === 'Nữ' ? 0 : 1); }
-function ivSort(arr) { return arr.slice().sort(function (a, b) { return ivGroup(a.c) - ivGroup(b.c) || String(a.c.ma).localeCompare(String(b.c.ma)); }); }
+// v2: walk-in luôn cuối list (giữ số người trước), theo thứ tự thêm
+function ivSort(arr) { return arr.slice().sort(function (a, b) { var wa = a.pv && a.pv.walkIn === '1' ? 1 : 0, wb = b.pv && b.pv.walkIn === '1' ? 1 : 0; return wa - wb || (wa ? String(a.pv.id).localeCompare(String(b.pv.id)) : ivGroup(a.c) - ivGroup(b.c) || String(a.c.ma).localeCompare(String(b.c.ma))); }); }
 function ivDay(s) { var d = parseVnDate(s); return d ? dmyStr(d) : ''; }
 function ivDates(f) {
-  var m = {}; pvPool(f).forEach(function (x) { var k = ivDay(x.pv.ngayPV); if (k) m[k] = 1; });
+  var m = {}; pvPoolAll(f).forEach(function (x) { var k = ivDay(x.pv.ngayPV); if (k) m[k] = 1; });
   return Object.keys(m).sort(function (a, b) { return parseVnDate(b) - parseVnDate(a); });
 }
 function ivDefaultDate(dates) {
@@ -9122,7 +9270,9 @@ function ivDefaultDate(dates) {
   return fut.length ? fut[fut.length - 1] : dates[0];
 }
 // [{pv, c}] của buổi PV đã chọn
-function ivList() { var I = ivState(); return ivSort(pvPool(I.f).filter(function (x) { return ivDay(x.pv.ngayPV) === I.ngay; })); }
+// ivListAll: cả dòng đã dời (mờ tại chỗ); ivList: người còn trong buổi (đếm, file, Next)
+function ivListAll() { var I = ivState(); return ivSort(pvPoolAll(I.f).filter(function (x) { return ivDay(x.pv.ngayPV) === I.ngay; })); }
+function ivList() { return ivListAll().filter(function (x) { return !x.pv.doiDen; }); }
 function ivRounds(ma) { return (S.data.interviews || []).filter(function (r) { return r.ma === ma; }).sort(function (a, b) { return (+a.lan || 0) - (+b.lan || 0); }); }
 function ivDraft(ma) { var I = ivState(); return I.d[ma] || (I.d[ma] = { pv: {}, cand: {} }); }
 function ivVal(x, part, k) { var dr = ivState().d[x.c.ma]; if (dr && dr[part] && k in dr[part]) return dr[part][k]; return part === 'pv' ? (x.pv[k] || '') : (x.c[k] || ''); }
@@ -9164,64 +9314,224 @@ function renderInterviews() {
   var I = ivState(), view = isViewer();
   ivRestoreDrafts();
   var dates = ivDates(I.f);
-  if (!I.ngay || dates.indexOf(I.ngay) < 0) I.ngay = ivDefaultDate(dates);
-  var list = ivList();
-  var tools = '<select id="ivDate" style="width:auto" aria-label="Interview Date">' + options(dates, I.ngay, dates.length ? '' : '-') + '</select>' +
-    '<select id="ivFactory" style="width:auto" aria-label="Factory">' + options(['PGHV', 'PGTR'], I.f) + '</select>' +
-    '<select id="ivAttF" style="width:auto" aria-label="Attendance">' + IV_ATT_F.map(function (o) { return '<option value="' + o[0] + '"' + ((I.attF || '') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>';
-  var h = head('Interview ' + (I.ngay || '') + ' · ' + I.f, plural(list.length, 'candidate'), tools, true);
-  // Nút của buổi PV (Kiệt 06/12 11h29): tờ khai, mail cổng an ninh, DS PV, điểm danh
-  if (list.length && !view) {
-    var ivD = parseVnDate(I.ngay), isFuture = ivD && ivD > todayStart(), isToday = ivD && ivD.getTime() === todayStart().getTime();
-    var prd = prePrinted(), nPr = list.filter(function (x) { return prd[x.c.ma]; }).length;
-    h += '<div class="iv-session-acts"><button class="btn" data-action="iv-info">Info Sheets ' + nPr + '/' + list.length + '</button>' +
-      '<button class="btn' + (isFuture ? ' primary' : '') + '" data-action="ov-mail" data-type="Đăng ký cổng an ninh">Security Gate Email</button>' +
-      '<button class="btn" data-action="iv-dl" data-k="pv">Interview List</button>' +
-      '<button class="btn' + (isToday ? ' primary' : '') + '" data-action="iv-checkin">Start Check-In</button></div>';
-  }
-  if (!list.length) return h + '<div class="empty">-</div>';
-  if (!I.cur || !list.some(function (x) { return x.c.ma === I.cur; })) I.cur = list[0].c.ma;
-  var shown = ivAttFilter(list);
-  var cards = shown.map(function (x) {
-    var ma = x.c.ma, on = ma === I.cur, open = I.open === ma, att = ivVal(x, 'pv', 'diemDanh') || 'In', lan = +x.pv.lan || 1;
-    var info = '';
-    if (open) info = '<div class="iv-info">' + IV_INFO.map(function (f) {
-      var v = ivVal(x, 'cand', f[0]), dis = view ? ' disabled' : '';
-      var inp = f[0] === 'gioiTinh' ? '<select data-iv-c="gioiTinh" data-ma="' + esc(ma) + '"' + dis + '>' + options(['Nam', 'Nữ'], v, '') + '</select>'
-        : f[0] === 'nguonNIC' ? '<select data-iv-c="nguonNIC" data-ma="' + esc(ma) + '"' + dis + '>' + options(['NIC', 'HE'], srcOf({ nguonNIC: v }) === 'NIC' ? 'NIC' : (v ? 'HE' : ''), '') + '</select>'
-        : f[2] === 2 ? '<textarea rows="3" data-iv-c="' + f[0] + '" data-ma="' + esc(ma) + '"' + dis + '>' + esc(v) + '</textarea>'
-        : '<input data-iv-c="' + f[0] + '" data-ma="' + esc(ma) + '" value="' + esc(v) + '"' + dis + '>';
-      var changed = ivState().d[ma] && f[0] in ivState().d[ma].cand;
-      return '<div class="field iv-f' + (f[2] || 0) + (changed ? ' is-changed' : '') + '"><label>' + f[1] + '</label>' + inp + '</div>';
-    }).join('') + '</div>';
-    return '<div class="iv-card' + (on ? ' on' : '') + (open ? ' open' : '') + '">' +
-      '<div class="iv-card-head" data-action="iv-pick" data-ma="' + esc(ma) + '">' +
-      '<div class="iv-who"><b data-no-i18n>' + esc(ivVal(x, 'cand', 'hoTen')) + '</b>' + (lan > 1 ? ' <span class="tag blue">Round ' + lan + '</span>' : '') + (ivDirty(ma) ? ' <span class="iv-dot" title="Draft"></span>' : '') +
-      '<span class="iv-sub">' + esc([namSinh(x.c), deptLabel(ivVal(x, 'pv', 'xuong') || x.c.xuong), srcOf(x.c)].filter(String).join(' · ')) + '</span></div>' +
-      (view ? '<span class="iv-att att-' + ivAttCls(att) + '">' + esc(att || '-') + '</span>' : '<button class="iv-att att-' + ivAttCls(att) + '" data-action="iv-att-cycle" data-ma="' + esc(ma) + '">' + esc(att || 'Not Yet') + '</button>') +
-      '<button class="nav-chev-sm" data-action="iv-open" data-ma="' + esc(ma) + '" aria-expanded="' + open + '" aria-label="Details"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(' + (open ? 180 : 0) + 'deg)"><path d="m6 9 6 6 6-6"/></svg></button></div>' + info + '</div>';
+  if (!I.ngay || dates.indexOf(I.ngay) < 0) { I.ngay = ivDefaultDate(dates); I.tab = ''; }
+  if (!I.tab) { var dd0 = parseVnDate(I.ngay); I.tab = dd0 && dd0 < todayStart() ? 'sel' : 'checkin'; }
+  var all = ivListAll(), list = ivList();
+  var nIn = list.filter(function (x) { var a = attOf(x.pv); return a === 'In' || a === 'Late'; }).length, nPass = list.filter(function (x) { return ivPassed(x); }).length;
+  var sesOpts = dates.map(function (d) { return '<option value="' + d + '"' + (d === I.ngay ? ' selected' : '') + '>' + esc(ivSesLabel(d)) + '</option>'; }).join('') || '<option>-</option>';
+  var tab = function (k, t) { return '<button class="iv2-tab' + (I.tab === k ? ' on' : '') + '" role="tab" aria-selected="' + (I.tab === k) + '" data-action="iv2-tab" data-t="' + k + '" id="iv2Tab-' + k + '">' + t + '</button>'; };
+  var right = I.tab === 'checkin'
+    ? (view ? '' : '<button class="btn" data-action="iv-dl" data-k="pv"' + (list.length ? '' : ' disabled') + '>Interview List</button><button class="btn" data-action="iv-info"' + (list.length ? '' : ' disabled') + '>Info Sheets</button><button class="btn" data-action="ov-mail" data-type="Đăng ký cổng an ninh"' + (list.length ? '' : ' disabled') + '>Gate Email</button>')
+    : (view ? '' : '<button class="btn" data-action="iv-dl" data-k="pass"' + (nPass ? '' : ' disabled') + '>Passed List</button>') + '<button class="btn" data-action="iv2-hide" id="btnIvHide">' + (I.hide ? 'Show Profile' : 'Hide Profile') + '</button>';
+  var h = '<div class="iv2' + (I.tab === 'sel' && !I.hide ? ' with-prof' : '') + '" id="iv2">' +
+    '<div class="iv2-head"><h1>Interview · ' + esc(I.f) + '</h1>' +
+    '<select id="iv2Ses" class="iv2-ses" aria-label="Session">' + sesOpts + '</select>' +
+    '<select id="ivFactory" class="iv2-ses" aria-label="Factory">' + options(['PGHV', 'PGTR'], I.f) + '</select>' +
+    '<div class="iv2-tabs" role="tablist">' + tab('checkin', 'Check-In · ' + nIn + '/' + list.length) + tab('sel', 'Interview &amp; Selection · ' + nPass + ' Passed') + '</div>' +
+    '<span class="iv2-sync' + (IV2Q.length ? ' on' : '') + '" id="iv2Dot" title="Offline"></span>' +
+    '<div class="iv2-acts">' + right + '</div></div>';
+  if (!I.ngay) return h + '<div class="empty">-</div></div>';
+  h += I.tab === 'checkin' ? ivCheckin(all, list, view) : ivSelection(list, view);
+  return h + '</div>';
+}
+// ---- v2 helpers ----
+function ivSesLabel(d) {
+  var rows = pvPoolAll(ivState().f).filter(function (x) { return ivDay(x.pv.ngayPV) === d && !x.pv.doiDen; });
+  var kho = rows.filter(function (x) { return (x.pv.xuong || x.c.xuong) === 'Kho'; }).length;
+  return d.slice(0, 5) + ' · ' + (rows.length && kho * 2 > rows.length ? 'Warehouse' : 'Operator') + ' · ' + rows.length;
+}
+function ivPicks(x) { var o = {}; String((x.pv && x.pv.chonXuong) || '').split(';').forEach(function (p) { var i = p.lastIndexOf(':'); if (i > 0) o[p.slice(0, i)] = p.slice(i + 1); }); return o; }
+function ivPickStr(o) { return Object.keys(o).filter(function (k) { return o[k] === 'Y' || o[k] === 'N'; }).map(function (k) { return k + ':' + o[k]; }).join(';'); }
+function ivPassWs(x) { var o = ivPicks(x); return Object.keys(o).filter(function (k) { return o[k] === 'Y'; }); }
+function ivPassed(x) { return ivPassWs(x).length > 0 || (!x.pv.chonXuong && x.pv.ketQua === 'Pass'); }
+var IV_WS_BASE = ['Spacer', 'Interrupter', 'Pole'];
+var IV_WS_SHORT = { Spacer: 'SPA', Interrupter: 'INT', Pole: 'POLE', Kho: 'WH', 'Chất lượng': 'QC' };
+// Cột xưởng: SPA/INT/POLE; buổi chỉ có xưởng khác (Kho...) thì TẠM theo xưởng của buổi
+function ivWsCols(list) {
+  var ws = uniq(list.map(function (x) { return x.pv.xuong || x.c.xuong; }).filter(function (w) { return w && w !== 'Khác'; }));
+  var extra = ws.filter(function (w) { return IV_WS_BASE.indexOf(w) < 0; });
+  if (ws.length && extra.length === ws.length) return extra;
+  return IV_WS_BASE.concat(extra);
+}
+function ivMissing(c) { var m = []; if (!String(c.ngaySinh || '').trim()) m.push('Date Of Birth'); if (!String(c.gioiTinh || '').trim()) m.push('Gender'); if (!String(c.sdt || '').trim()) m.push('Phone'); return m; }
+function ivTags(x, short) {
+  var t = '', c = x.c, pv = x.pv, n = ivRounds(c.ma).filter(function (r) { return !r.doiDen && dKey(r.ngayPV) < dKey(pv.ngayPV); }).length;
+  if (pv.walkIn === '1') t += '<span class="tag blue">Walk-in</span>';
+  if (pv.walkIn === '1') { var mi = ivMissing(c); if (mi.length) t += '<span class="tag amber">' + (mi.length === 1 ? 'Missing ' + mi[0] : 'Missing Info') + '</span>'; }
+  if ((+pv.soLanDoi || 0) >= 3) t += '<span class="tag amber">Moved ' + pv.soLanDoi + ' Times</span>';
+  else if (pv.tuNgay && !short) t += '<span class="tag gray">From ' + esc(String(pv.tuNgay).slice(0, 5)) + '</span>';
+  if (n) t += '<span class="tag gray">Round ' + (n + 1) + '</span>';
+  if (/^(có|co|rồi|roi|yes|đã|da)/i.test(String(c.daTungPV || '').trim())) t += '<span class="tag gray">Worked At HE</span>';
+  return t;
+}
+function ivSex(c) { var g = String(c.gioiTinh || '').trim(); return g === 'Nữ' ? 'F' : g === 'Nam' ? 'M' : ''; }
+function ivYear(c) { var m = String(c.ngaySinh || c.namSinh || '').match(/(19|20)\d{2}/); return m ? m[0] : ''; }
+// Kinh nghiệm chữ tự do: tách được "Công ty - việc 2020-2023" thì ra timeline, không thì để nguyên văn (không đoán)
+function ivExp(s) {
+  var txt = String(s || '').trim(); if (!txt) return { raw: '', items: [], years: 0 };
+  var parts = txt.split(/\n|;|•/).map(function (p) { return p.trim(); }).filter(Boolean), items = [], nowY = new Date().getFullYear();
+  parts.forEach(function (p) {
+    var m = p.match(/((?:19|20)\d{2})\s*(?:-|–|—|đến|to)\s*((?:19|20)\d{2}|nay|hiện tại|hien tai|now|present)/i);
+    if (!m) return;
+    var a = +m[1], b = /^\d/.test(m[2]) ? +m[2] : nowY, rest = p.replace(m[0], '').replace(/[()\[\],:]+\s*$/, '').replace(/^\s*[-–:,]\s*/, '').trim();
+    var bits = rest.split(/\s+[-–]\s+|,\s*|:\s*/).map(function (z) { return z.trim(); }).filter(Boolean);
+    items.push({ place: bits[0] || rest, role: bits.slice(1).join(' · '), a: a, b: b, now: !/^\d/.test(m[2]) });
+  });
+  if (!items.length) return { raw: txt, items: [], years: 0 };
+  items.sort(function (x, y) { return y.b - x.b || y.a - x.a; });
+  return { raw: txt, items: items, years: items.reduce(function (s2, x) { return s2 + Math.max(0, x.b - x.a); }, 0) };
+}
+function ivCheckin(all, list, view) {
+  var I = ivState(), cnt = { In: 0, Late: 0, Out: 0, Left: 0 };
+  list.forEach(function (x) { cnt[attOf(x.pv)]++; });
+  var f = I.attF || '';
+  var chips = '<div class="iv2-chips" role="group" aria-label="Attendance">' + IV_ATT_F.map(function (o) { var n = o[0] ? cnt[o[0]] : list.length; return '<button class="iv2-chip' + (f === o[0] ? ' on' : '') + '" data-action="iv2-attf" data-v="' + o[0] + '" aria-pressed="' + (f === o[0]) + '">' + o[1] + ' ' + n + '</button>'; }).join('') + '</div>';
+  var no = 0, rows = all.map(function (x) {
+    var moved = !!x.pv.doiDen, a = attOf(x.pv);
+    if (!moved) no++;
+    if (f && (moved || a !== f)) return '';
+    var ma = x.c.ma, id = x.pv.id;
+    if (moved) return '<tr class="iv2-moved" data-id="' + esc(id) + '"><td>–</td><td><b data-no-i18n>' + esc(x.c.hoTen) + '</b></td><td colspan="4" class="muted">Moved To ' + esc(String(x.pv.doiDen).slice(0, 5)) + '</td><td>' + (view ? '' : '<button class="btn small" data-action="iv2-undo" data-id="' + esc(id) + '">Undo</button>') + '</td></tr>';
+    var box = I.resch === id && !view ? '<input class="iv2-date" id="iv2Date" inputmode="numeric" autocomplete="off" placeholder="dd/mm" aria-label="Move To Date" data-id="' + esc(id) + '" data-ma="' + esc(ma) + '">' : '';
+    var btn = view ? '<span class="iv2-att att-' + ivAttCls(a) + '">' + a + '</span>' : '<button class="iv2-att att-' + ivAttCls(a) + '" data-action="iv2-att" data-ma="' + esc(ma) + '" data-id="' + esc(id) + '" aria-label="Check-In: ' + a + '">' + a + '</button>';
+    var undo = I.undo[id] && !view ? '<button class="btn small" data-action="iv2-undo" data-id="' + esc(id) + '">Undo</button>' : '';
+    return '<tr class="iv2-row' + (I.cur === ma ? ' on' : '') + '" data-ma="' + esc(ma) + '"><td>' + no + '</td><td><b data-no-i18n>' + esc(x.c.hoTen) + '</b> ' + ivTags(x) + '</td><td>' + esc(x.c.ngaySinh || '') + '</td><td>' + ivSex(x.c) + '</td><td>' + srcOf(x.c) + '</td><td data-no-i18n>' + esc(x.c.sdt || '') + '</td><td class="iv2-attc">' + box + btn + undo + '</td></tr>';
   }).join('');
-  h += '<div class="iv-grid"><div class="panel iv-list"><div class="panel-head"><h2 style="margin:0">Candidates (' + (I.attF ? shown.length + '/' + list.length + ' · ' + I.attF : list.length) + ')</h2></div><div class="iv-cards">' + (cards || '<div class="empty">-</div>') + '</div></div>' + ivPanel(list) + ivFiles(list) + '</div>';
-  return h;
+  return '<div class="panel iv2-panel"><div class="iv2-bar">' + chips + '</div><div class="iv2-scroll" id="iv2Scroll"><table class="iv2-t iv2-ci"><thead><tr><th>#</th><th>Full Name</th><th>Date Of Birth</th><th>Sex</th><th>Source</th><th>Phone</th><th>Check-In</th></tr></thead><tbody>' +
+    (rows || '<tr><td colspan="7" class="empty">-</td></tr>') + '</tbody></table></div>' + (view ? '' : ivWalkRow()) + '</div>';
 }
-function ivPanel(list) {
-  var I = ivState(), x = list.filter(function (y) { return y.c.ma === I.cur; })[0]; if (!x) return '';
-  var ma = x.c.ma, view = isViewer(), att = ivVal(x, 'pv', 'diemDanh') || 'In', kq = ivVal(x, 'pv', 'ketQua'), xu = ivVal(x, 'pv', 'xuong') || x.c.xuong || '';
-  var idx = list.indexOf(x), lan = +x.pv.lan || 1, dis = view ? ' disabled' : '';
-  var prev = ivRounds(ma).filter(function (r) { return r.id !== x.pv.id; });
-  var h = '<div class="panel iv-panel"><div class="panel-body">' +
-    '<div class="iv-top"><h2 data-no-i18n>' + esc(ivVal(x, 'cand', 'hoTen')) + '</h2>' + (lan > 1 ? '<span class="tag blue">Round ' + lan + '</span>' : '') + '</div>' +
-    (view ? '' : '<div class="iv-chips" role="group" aria-label="Attendance">' + IV_ATT.map(function (v) { return ivChip('iv-att', ma, v, att === v); }).join('') + '</div>') +
-    '<div class="field"><label for="ivNote">Notes</label><textarea id="ivNote" rows="9" data-iv-p="ghiChu" data-ma="' + esc(ma) + '"' + dis + '>' + esc(ivVal(x, 'pv', 'ghiChu')) + '</textarea></div>' +
-    '<div class="field"><label for="ivAssess">Assessment</label><input id="ivAssess" data-iv-p="danhGia" data-ma="' + esc(ma) + '" value="' + esc(ivVal(x, 'pv', 'danhGia')) + '"' + dis + '></div>' +
-    '<div class="field"><label>Result</label><div class="iv-chips" role="group" aria-label="Result">' + IV_RES.map(function (v) { return view ? (kq === v ? '<span class="iv-chip on">' + v + '</span>' : '') : ivChip('iv-res', ma, v, kq === v); }).join('') + '</div></div>' +
-    '<div class="field"><label>Department</label><div class="iv-chips" role="group" aria-label="Department">' + positionWorkshops().map(function (v) { return view ? (xu === v ? '<span class="iv-chip on">' + esc(deptLabel(v)) + '</span>' : '') : ivChip('iv-dept', ma, v, xu === v, deptLabel(v)); }).join('') + '</div></div>' +
-    (view ? '' : '<div class="actions"><button class="btn primary" data-action="iv-save" id="btnIvSave">' + (idx < list.length - 1 ? 'Save And Next' : 'Save') + '</button></div>');
-  if (prev.length) h += '<div class="iv-hist">' + prev.map(function (r) {
-    return '<details class="iv-round"><summary>Round ' + esc(r.lan || '?') + ' · ' + esc(ivDay(r.ngayPV)) + ' · ' + esc(r.diemDanh || '-') + ' · ' + esc(r.ketQua || '-') + '</summary><div class="iv-round-body">' + esc(r.ghiChu || '') + (r.danhGia ? '<div class="mini">' + esc(r.danhGia) + '</div>' : '') + '</div></details>';
-  }).join('') + '</div>';
-  return h + '</div></div>';
+function ivSelection(list, view) {
+  var I = ivState(), ws = ivWsCols(list);
+  if (!I.cur || !list.some(function (x) { return x.c.ma === I.cur; })) I.cur = list.length ? list[0].c.ma : '';
+  var cnt = {}; ws.forEach(function (w) { cnt[w] = list.filter(function (x) { return ivPicks(x)[w] === 'Y'; }).length; });
+  var head = '<tr><th>#</th><th>Candidate</th><th>Education</th><th>Experience</th><th>Notes</th>' + ws.map(function (w) { return '<th class="iv2-wsh" title="' + esc(deptLabel(w)) + '">' + esc(IV_WS_SHORT[w] || deptLabel(w)) + ' ' + cnt[w] + '</th>'; }).join('') + (I.hide ? '<th>Final</th>' : '') + '</tr>';
+  var rows = list.map(function (x, i) {
+    var ma = x.c.ma, pk = ivPicks(x), ex = ivExp(x.c.lichSuLamViec), top = ex.items[0];
+    var expC = top ? esc(top.place) + (top.role ? ' · ' + esc(top.role) : '') + '<small>' + ex.years + ' yrs</small>' : ex.raw ? '<span class="iv2-clip">' + esc(ex.raw) + '</span>' : '—';
+    var cells = ws.map(function (w) {
+      var v = pk[w] || '', sym = v === 'Y' ? '✓' : v === 'N' ? '✕' : '·';
+      return '<td class="iv2-wsc">' + (view ? '<span class="iv2-pick p-' + (v || 'e') + '">' + sym + '</span>' : '<button class="iv2-pick p-' + (v || 'e') + '" data-action="iv2-pick" data-ma="' + esc(ma) + '" data-w="' + esc(w) + '" aria-label="' + esc(deptLabel(w)) + ': ' + (v === 'Y' ? 'Passed' : v === 'N' ? 'Not Selected' : 'Empty') + '">' + sym + '</button>') + '</td>';
+    }).join('');
+    var fin = I.hide ? '<td>' + (view ? esc(x.pv.final || '') : '<select class="iv2-final" data-ma="' + esc(ma) + '" aria-label="Final">' + options(['Consider', 'Fail', 'Declined'], x.pv.final || '', '') + '</select>') + '</td>' : '';
+    return '<tr class="iv2-row' + (I.cur === ma ? ' on' : '') + '" data-ma="' + esc(ma) + '"><td>' + (i + 1) + '</td><td><button class="iv2-name" data-action="iv2-pickrow" data-ma="' + esc(ma) + '"><b data-no-i18n>' + esc(x.c.hoTen) + '</b></button><small>' + esc([ivYear(x.c), ivSex(x.c), x.pv.walkIn === '1' ? 'Walk-in' : srcOf(x.c)].filter(String).join(' · ')) + '</small>' + (ivTags(x, 1) ? '<span class="iv2-tags">' + ivTags(x, 1) + '</span>' : '') + '</td>' +
+      '<td>' + esc(x.c.bangCap || '—') + '</td><td>' + expC + '</td><td><span class="iv2-clip">' + esc(x.pv.ghiChu || '') + '</span></td>' + cells + fin + '</tr>';
+  }).join('');
+  var tbl = '<div class="panel iv2-panel"><div class="iv2-scroll" id="iv2Scroll"><table class="iv2-t iv2-sel"><thead>' + head + '</thead><tbody>' + (rows || '<tr><td colspan="9" class="empty">-</td></tr>') + '</tbody></table></div>' + (view ? '' : ivWalkRow()) + '</div>';
+  return '<div class="iv2-grid">' + tbl + (I.hide ? '' : ivProfile(list, view)) + '</div>';
 }
+function ivProfile(list, view) {
+  var I = ivState(), x = list.filter(function (y) { return y.c.ma === I.cur; })[0];
+  if (!x) return '<div class="panel iv2-prof"><div class="empty">-</div></div>';
+  var c = x.c, ma = c.ma, dis = view ? ' disabled' : '';
+  var inp = function (k, lbl) { return '<div class="iv2-f"><label for="iv2c-' + k + '">' + lbl + '</label><input id="iv2c-' + k + '" data-iv2-c="' + k + '" data-ma="' + esc(ma) + '" value="' + esc(c[k] || '') + '"' + dis + ' autocomplete="off"></div>'; };
+  var prev = ivRounds(ma).filter(function (r) { return !r.doiDen && dKey(r.ngayPV) < dKey(x.pv.ngayPV); }).pop();
+  var pd = prev && parseVnDate(prev.ngayPV);
+  var ex = ivExp(c.lichSuLamViec);
+  var tl = ex.items.map(function (it) { return '<div class="iv2-tl"><span><b>' + esc(it.place) + '</b>' + (it.role ? ' · ' + esc(it.role) : '') + '</span><small>' + it.a + ' – ' + (it.now ? 'Now' : it.b) + ' · ' + (it.b - it.a) + 'y</small></div>'; }).join('');
+  var idx = list.indexOf(x);
+  return '<div class="panel iv2-prof" id="iv2Prof"><div class="iv2-prof-body" id="iv2ProfBody">' +
+    '<div class="iv2-ph"><h2 data-no-i18n>' + esc(c.hoTen) + '</h2>' + (pd ? '<span class="tag blue">Interviewed ' + ('0' + (pd.getMonth() + 1)).slice(-2) + '/' + pd.getFullYear() + '</span>' : '') + ivTags(x, 1).replace(/<span class="tag gray">Round \d+<\/span>/, '') + '</div>' +
+    '<div class="iv2-quick">' + inp('ngaySinh', 'Born') + inp('chieuCaoGoc', 'Height / Weight') + inp('sdt', 'Phone') + inp('noiO', 'Address') + inp('luongHienTai', 'Current Salary') + inp('luongKyVong', 'Expected') + '</div>' +
+    '<h3>Education</h3><div class="iv2-quick two">' + inp('bangCap', 'Degree') + inp('chuyenNganh', 'Major - School') + '</div>' +
+    '<h3>Work History' + (ex.years ? ' · ' + ex.years + ' Yrs' : '') + '</h3>' + tl +
+    '<textarea class="iv2-exp" rows="3" data-iv2-c="lichSuLamViec" data-ma="' + esc(ma) + '" aria-label="Work History"' + dis + '>' + esc(c.lichSuLamViec || '') + '</textarea>' +
+    '<h3><label for="iv2Note">Notes</label></h3><textarea id="iv2Note" rows="6" data-iv2-p="ghiChu" data-ma="' + esc(ma) + '"' + dis + '>' + esc(x.pv.ghiChu || '') + '</textarea>' +
+    '</div><div class="iv2-prof-foot"><button class="btn primary" data-action="iv2-next" id="btnIv2Next"' + (idx < list.length - 1 ? '' : ' disabled') + '>Next</button></div></div>';
+}
+function ivWalkRow() {
+  var W2 = ivState().walk;
+  if (W2) return '<div class="iv2-walk iv2-quickadd" id="iv2Quick"><span class="iv2-plus">+</span>' +
+    '<input id="iv2wName" value="' + esc(W2.hoTen || '') + '" aria-label="Full Name" placeholder="Full Name">' +
+    '<input id="iv2wDob" value="' + esc(W2.ngaySinh || '') + '" aria-label="Date Of Birth" placeholder="Date Of Birth" inputmode="numeric">' +
+    '<select id="iv2wSex" aria-label="Gender">' + options(['Nam', 'Nữ'], W2.gioiTinh || '', '') + '</select>' +
+    '<select id="iv2wSrc" aria-label="Source">' + options(['HE', 'NIC'], W2.nguonNIC || 'HE') + '</select>' +
+    '<input id="iv2wPhone" value="' + esc(W2.sdt || '') + '" aria-label="Phone" placeholder="Phone" inputmode="tel">' +
+    '<button class="btn primary" data-action="iv2-walk-add" id="btnIv2Add">Add</button><button class="btn" data-action="iv2-walk-cancel">Cancel</button></div>';
+  return '<div class="iv2-walk"><span class="iv2-plus">+</span><input id="iv2Walk" autocomplete="off" placeholder="Type a name to add walk-in" aria-label="Add Walk-in" role="combobox" aria-expanded="false" aria-controls="iv2Sug"><div class="iv2-sug hidden" id="iv2Sug" role="listbox"></div></div>';
+}
+// Soát data khi gõ walk-in: đang hẹn buổi khác -> Move Here; từng PV -> Interview Again; đã trong buổi -> không thêm
+function ivWalkSug(q) {
+  var I = ivState(), fq = foldVi(q), dq = gsDigits(q); if (fq.length < 2 && dq.length < 3) return [];
+  var here = {}; ivList().forEach(function (x) { here[x.c.ma] = 1; });
+  var t = todayKey ? todayKey() : 0;
+  return cands().filter(function (c) { return c.removed !== 'Removed' && (dq.length >= 3 ? gsDigits(c.sdt).indexOf(dq) >= 0 : foldVi(c.hoTen).indexOf(fq) >= 0); }).slice(0, 6).map(function (c) {
+    var rs = ivRounds(c.ma).filter(function (r) { return !r.doiDen; }), other = rs.filter(function (r) { return ivDay(r.ngayPV) !== I.ngay && dKey(r.ngayPV) >= dKey(I.ngay); })[0];
+    var kind = here[c.ma] ? 'here' : other ? 'move' : rs.length ? 'again' : 'add';
+    return { c: c, kind: kind, other: other };
+  });
+}
+function ivWalkSugHtml(q) {
+  var s = ivWalkSug(q), lbl = { here: 'In This Session', move: 'Move Here', again: 'Interview Again', add: 'Add To Session' };
+  return s.map(function (o, i) { return '<button class="iv2-sug-i" role="option" data-action="iv2-walk-pick" data-i="' + i + '"' + (o.kind === 'here' ? ' disabled' : '') + '><span><b data-no-i18n>' + esc(o.c.hoTen) + '</b> · ' + esc(ivYear(o.c) || '-') + (o.other ? ' · Session ' + esc(String(o.other.ngayPV).slice(0, 5)) : '') + '</span><em>' + lbl[o.kind] + '</em></button>'; }).join('') +
+    '<button class="iv2-sug-i add" role="option" data-action="iv2-walk-new"><span><b>+ Add "' + esc(q) + '" As Walk-in</b></span><em>Enter</em></button>';
+}
+// dd/mm hoặc ddmm (năm nay; qua năm nếu tháng đã qua hơn nửa năm); ngày sai / đã qua: không nhận
+function ivParseDay(s) {
+  var t = String(s || '').replace(/\s/g, ''), m = t.match(/^(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{2,4}))?$/) || t.match(/^(\d{2})(\d{2})$/);
+  if (!m) return '';
+  var dd = +m[1], mm = +m[2], today = todayStart(), y = m[3] ? (m[3].length === 2 ? 2000 + +m[3] : +m[3]) : today.getFullYear();
+  var d = new Date(y, mm - 1, dd);
+  if (d.getMonth() !== mm - 1 || d.getDate() !== dd) return '';
+  if (!m[3] && d <= today && (today - d) > 180 * 864e5) d = new Date(y + 1, mm - 1, dd);
+  return d > today ? dmyStr(d) : '';
+}
+// Ghi nhanh (lạc quan) + hàng đợi khi mất mạng
+var IV2Q = (function () { try { return JSON.parse(localStorage.getItem('iv2_q') || '[]') || []; } catch (e) { return []; } })();
+function ivQSave() { try { localStorage.setItem('iv2_q', JSON.stringify(IV2Q)); } catch (e) { } var d = $('iv2Dot'); if (d) d.classList.toggle('on', IV2Q.length > 0); }
+function ivNetErr(e) { return !navigator.onLine || /network|failed to fetch|kết nối|timeout|NetworkError/i.test(String((e && e.message) || e)); }
+// Gọi máy chủ không hiện "Đang xử lý" (đồng bộ im lặng), mở gói {ok, data}
+function qcall(action, p) { return rawCall(action, p).then(function (r) { if (!r || !r.ok) throw new Error((r && r.error) || 'Lỗi không xác định'); return r.data; }); }
+function ivApply(r) {
+  if (!r) return;
+  if (r.candidate) replaceCand(r.candidate);
+  if (r.interviews) { var ma = r.ma || (r.candidate && r.candidate.ma) || (r.interviews[0] && r.interviews[0].ma); if (ma) S.data.interviews = (S.data.interviews || []).filter(function (y) { return y.ma !== ma; }).concat(r.interviews); }
+  if (r.removed && r.ma) S.data.candidates = cands().filter(function (c) { return c.ma !== r.ma; });
+}
+function ivCall(action, p) {
+  return qcall(action, p).then(function (r) { ivApply(r); return r; }, function (e) {
+    if (ivNetErr(e) && (action === 'savePV' || action === 'saveCandidate')) { IV2Q.push([action, p]); ivQSave(); return null; }
+    throw e;
+  });
+}
+function ivFlushQ() {
+  if (!IV2Q.length) return Promise.resolve();
+  var q = IV2Q.slice(); IV2Q = []; ivQSave();
+  return q.reduce(function (pr, it) { return pr.then(function () { return qcall(it[0], it[1]).then(ivApply); }); }, Promise.resolve()).catch(function (e) { IV2Q = q.concat(IV2Q); ivQSave(); });
+}
+function ivPvSet(x, k, v) {
+  x.pv[k] = v;
+  var p = { ma: x.c.ma, id: x.pv.id, ngayPV: x.pv.ngayPV }; p[k] = v;
+  return ivCall('savePV', p).then(function () { if (S.screen === 'interviews' || isPhone()) ivSoftRender(); }).catch(fail);
+}
+// Vẽ lại không nhảy: giữ cuộn từng tab + ô đang gõ (render() đã giữ vị trí cuộn trong .iv2-scroll)
+function ivSoftRender() {
+  var a = document.activeElement;
+  if (a && a.closest && a.closest('#content') && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.id !== 'iv2Walk') { ivState().pending = true; return; }
+  render();
+}
+// Đồng bộ im lặng ~10 giây khi đang ở Interviews + khi quay lại cửa sổ
+var IV_POLL = { t: 0, at: '', busy: false };
+function ivPollNow() {
+  if (!S.user || !S.data || IV_POLL.busy || document.hidden) return;
+  var onIv = S.screen === 'interviews' || (isPhone() && S.ph && S.ph.tab === 'rec' && S.ph.sub && S.ph.sub.rec === 'interviews' && !S.ph.list);
+  if (!onIv) return;
+  IV_POLL.busy = true;
+  ivFlushQ().then(function () { return qcall('ivPoll', { since: IV_POLL.at }); }).then(function (r) {
+    IV_POLL.busy = false; if (!r) return;
+    var before = ivSig();
+    S.data.interviews = r.interviews;
+    (r.candidates || []).forEach(function (c) { replaceCand(c); });
+    if (r.mas) { var ok = {}; r.mas.forEach(function (m) { ok[m] = 1; }); S.data.candidates = cands().filter(function (c) { return ok[c.ma]; }); }
+    IV_POLL.at = r.at;
+    if (ivSig() !== before) ivSoftRender();
+  }, function () { IV_POLL.busy = false; var d = $('iv2Dot'); if (d) d.classList.add('on'); });
+}
+function ivSig() { var I = ivState(); return JSON.stringify(pvPoolAll(I.f).filter(function (x) { return ivDay(x.pv.ngayPV) === I.ngay; }).map(function (x) { return [x.pv.id, x.pv.diemDanh, x.pv.chonXuong, x.pv.ghiChu, x.pv.doiDen, x.pv.final, x.c.hoTen, x.c.sdt, x.c.ngaySinh, x.c.capNhatLuc]; })); }
+setInterval(ivPollNow, 10000);
+window.addEventListener('focus', function () { setTimeout(ivPollNow, 300); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(ivPollNow, 300); });
+window.addEventListener('online', function () { ivFlushQ().then(ivPollNow); });
+document.addEventListener('focusout', function () { setTimeout(function () { var I = S.iv, a = document.activeElement; if (I && I.pending && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) { I.pending = false; render(); } }, 50); });
 
 // ---- Cột file xuất (hiện sẵn, không có menu Export) ----
 var IV_XCOLS = [['hoTen', 'Họ và tên', 24], ['ngaySinh', 'Ngày sinh', 12], ['gioiTinh', 'Giới tính', 9], ['sdt', 'Số điện thoại', 15], ['noiO', 'Địa chỉ', 28], ['bangCap', 'Bằng cấp cao nhất', 16],
@@ -9234,15 +9544,17 @@ var IV_FILES = { pv: 'Interview List', gate: 'Security Gate List', info: 'Info S
 function ivCols(kind) { return kind === 'gate' ? IV_GATE : kind === 'pass' ? [['xuongHoa', 'Selected by', 14]].concat(IV_XCOLS) : IV_XCOLS; }
 function ivRows(kind) {
   var list = ivList();
-  if (kind === 'pass') list = list.filter(function (x) { return x.pv.ketQua === 'Pass'; }).sort(function (a, b) { return String(deptLabel(a.pv.xuong || a.c.xuong)).localeCompare(String(deptLabel(b.pv.xuong || b.c.xuong))) || ivGroup(a.c) - ivGroup(b.c); });
+  // v2: Passed = có ít nhất 1 xưởng ✓; thứ tự HE nữ → HE nam → NIC nữ → NIC nam, walk-in cuối
+  if (kind === 'pass') list = list.filter(ivPassed);
   return list;
 }
 function ivCellRaw(x, k) {
   var dept = x.pv.xuong || x.c.xuong || '';
   if (k === 'ngaySinh') return namSinh(x.c);
   if (k === 'namSinhY') { var yy = String(x.c.ngaySinh || x.c.namSinh || '').match(/(19|20)\d{2}/); return yy ? yy[0] : ''; }
-  if (k === 'xuongHoa') return String(deptLabel(dept)).toUpperCase();
-  if (k === 'danhGia') return x.pv.danhGia || (dept ? (dept === 'Kho' ? 'Nhân viên kho' : 'Công nhân xưởng ' + deptLabel(dept)) : '');
+  if (k === 'xuongHoa') { var pw = ivPassWs(x); return (pw.length ? pw.map(deptLabel).join(', ') : String(deptLabel(dept))).toUpperCase(); }
+  // v2: Đánh giá = "Passed - <xưởng>[, <xưởng>]" (tên xưởng đầy đủ); ô Đánh giá đã gõ tay thì giữ
+  if (k === 'danhGia') { var ys = ivPassWs(x); return x.pv.danhGia || (ys.length ? 'Passed - ' + ys.map(deptLabel).join(', ') : dept ? (dept === 'Kho' ? 'Nhân viên kho' : 'Công nhân xưởng ' + deptLabel(dept)) : ''); }
   if (k === 'ghiChu') return x.pv.ghiChu || '';
   if (k === 'nguonNIC') return srcOf(x.c);
   return String(x.c[k] || '').replace(/\r/g, '');
@@ -9531,7 +9843,7 @@ var FLOW = [
 var MAIL_FLOW = { 'Thư mời phỏng vấn': 'before', 'Đăng ký cổng an ninh': 'before', 'Nhờ HRBP xác nhận offer': 'passed', 'Đăng ký khám sức khỏe': 'hc', 'Gửi danh sách NIC': 'pre', 'Pre-onboarding': 'pre' };
 function flowStepOf(screen) {
   if (screen === 'mail') return MAIL_FLOW[S.mailType] || '';
-  return { import: 'before', pre: 'before', interviews: 'iv', assess: 'passed', hrt: 'pre', forms: 'pre' }[screen] || '';
+  return { import: 'before', pre: 'before', assess: 'passed', hrt: 'pre', forms: 'pre' }[screen] || ''; // v2: bỏ stepper ở Interviews
 }
 function flowGo(k) {
   var st = FLOW.filter(function (x) { return x.k === k; })[0]; if (!st) return;
@@ -11512,6 +11824,8 @@ function buildMailCards() {
     if (!to.length) warn.push('Chưa có người nhận (To). Điền ở Mẫu mail.');
     to.concat(cc).forEach(function (x) { if (x.missing || !x.email) warn.push('Chưa có địa chỉ mail của "' + x.ten + '". Thêm ở Tiêu chí và danh bạ > Danh bạ.'); });
     if (type === 'Nhờ HRBP xác nhận offer') { var nf = arr.filter(function (c) { return c.ketQuaPV !== 'Đạt'; }).length; if (nf) warn.push(nf + ' ứng viên chưa có kết quả PV "Đạt".'); }
+    // Interviews v2: người trúng 2 xưởng phải chốt còn 1 trước khi gửi HRBP (chặn đúng người)
+    var block = type === 'Nhờ HRBP xác nhận offer' ? arr.filter(function (c) { var r = ivRounds(c.ma).filter(function (z) { return !z.doiDen; }).pop(); return r && ivPassWs({ pv: r }).length > 1; }).map(function (c) { return c.hoTen; }) : [];
     var okSteps = MAIL_STEPS[type] || [];
     var wrong = arr.filter(function (c) { return okSteps.length && okSteps.indexOf(c.buoc) < 0; });
     if (wrong.length) warn.push(wrong.length + ' ứng viên không ở bước hợp với loại mail này (' + uniq(wrong.map(function (c) { return c.hoTen + ': ' + c.buoc; })).join('; ') + ').');
@@ -11522,7 +11836,7 @@ function buildMailCards() {
     var guessed = to.concat(cc).filter(function (x) { return x.email && !x.missing && x.daXacNhan !== 'Có'; });
     if (guessed.length) warn.push('Địa chỉ chưa xác nhận (ĐOÁN): ' + guessed.map(function (x) { return x.email; }).join(', ') + '. Kiểm tra trước khi gửi.');
     return {
-      group: g, mas: arr.map(function (c) { return c.ma; }), to: to, cc: cc, cols: cols, rows: rows, matrix: matrix, warn: uniq(warn), loiNhac: rule.loiNhac || '',
+      group: g, block: block, mas: arr.map(function (c) { return c.ma; }), to: to, cc: cc, cols: cols, rows: rows, matrix: matrix, warn: uniq(warn), loiNhac: rule.loiNhac || '',
       subject: enFix(fillTpl(rule.tieuDe, vars)), intro: enFix(fillTpl(rule.moDau, vars)), outro: fillTpl(rule.loiKet, vars), done: {}, en: !MT_VI[type]
     };
   });
@@ -11581,8 +11895,9 @@ function renderMailCards() {
       '<div class="form-grid two" style="margin:10px 0"><div class="field"><label for="intro' + i + '">Mở đầu</label><textarea id="intro' + i + '" data-mail-field="intro" data-i="' + i + '">' + esc(c.intro) + '</textarea></div>' +
       '<div class="field"><label for="outro' + i + '">Lời kết</label><textarea id="outro' + i + '" data-mail-field="outro" data-i="' + i + '">' + esc(c.outro) + '</textarea></div></div>' +
       '<div class="field-label" style="margin-bottom:6px">Xem trước nội dung</div><div class="mail-preview" data-no-i18n id="mailPreview' + i + '">' + mailHtml(c) + '</div>' +
+      ((c.block || []).length ? '<div class="notice danger mail-block" id="mailBlock' + i + '">Choose one workshop before sending: ' + c.block.map(esc).join(', ') + '</div></div></div>' :
       '<div class="actions" style="margin-top:12px"><button class="btn primary" data-action="mail-outlook" data-i="' + i + '" id="mailOutlook' + i + '">Open In Outlook</button>' + doneBtn(c, i, 'body', 'copy-body', 'Copy nội dung', 'Đã copy nội dung', '', 'copyBody' + i) +
-      doneBtn(c, i, 'log', 'log-mail', 'Ghi vào lịch sử ứng viên', 'Đã ghi lịch sử', '', 'logMail' + i) + '</div></div></div>';
+      doneBtn(c, i, 'log', 'log-mail', 'Ghi vào lịch sử ứng viên', 'Đã ghi lịch sử', '', 'logMail' + i) + '</div></div></div>');
   }).join('');
 }
 function markDone(i, key) {
@@ -11998,7 +12313,7 @@ var A = {
     btn.disabled = true; ldOn(); ldStep(0, 3);
     call('firstLogin', { ten: $('fiTen').value, newPassword: $('fiPw').value }).then(function (u) {
       S.user = u; ldStep(1, 3);
-      return loadAll().then(function () { ldStep(3, 3); S.screen = 'home'; showApp(); toast('Đã lưu thông tin. Chào mừng ' + (u.ten || '') + ' đến với HRM.'); });
+      return loadAll().then(function () { ldStep(3, 3); S.screen = 'home'; showApp(); toast('Đã lưu thông tin. Chào mừng ' + (u.ten || '') + ' đến với ATS.'); });
     }).catch(function (e) { ldOff(); $('loginError').textContent = e.message; btn.disabled = false; });
   },
   'password-save': function () {
@@ -12526,6 +12841,117 @@ var A = {
   'load-log': function () { call('readLog').then(function (rows) { S.logRows = rows; render(); }).catch(fail); }
 };
 
+// ---------------- Interviews v2: thao tác ----------------
+function ivAfterRender() {
+  var I = ivState(), tb = document.querySelector('.topbar');
+  if (tb) document.documentElement.style.setProperty('--tb', tb.offsetHeight + 'px');
+  var sc = $('iv2Scroll');
+  if (sc) { sc.scrollTop = I.scroll[I.tab] || 0; sc.addEventListener('scroll', function () { I.scroll[I.tab] = sc.scrollTop; }, { passive: true }); }
+  var pb = $('iv2ProfBody'); if (pb) { if (I.pscrollMa === I.cur) pb.scrollTop = I.pscroll || 0; pb.addEventListener('scroll', function () { I.pscroll = pb.scrollTop; I.pscrollMa = I.cur; }, { passive: true }); }
+  var dt = $('iv2Date'); if (dt) dt.focus();
+  if (I.walk) { var wf = $(I.walkFocus || 'iv2wDob'); if (wf) wf.focus(); I.walkFocus = ''; }
+}
+function ivRowOf(ma) { return ivList().filter(function (y) { return y.c.ma === ma; })[0]; }
+function ivFieldSave(t) {
+  var ma = t.getAttribute('data-ma'), x = ivRowOf(ma); if (!x) return;
+  if (t.hasAttribute('data-iv2-p')) { var k = t.getAttribute('data-iv2-p'); if ((x.pv[k] || '') === t.value) return; ivPvSet(x, k, t.value); return; }
+  var kc = t.getAttribute('data-iv2-c'); if ((x.c[kc] || '') === t.value) return;
+  var ch = {}; ch[kc] = t.value; x.c[kc] = t.value;
+  ivCall('saveCandidate', { ma: ma, changes: ch }).then(function (r) { if (r) (r.warnings || []).forEach(toast); ivSoftRender(); }).catch(fail);
+}
+function ivReschedule(id, ma, val) {
+  var I = ivState(), v = String(val || '').trim();
+  if (!v) { I.resch = ''; render(); return; }
+  var day = ivParseDay(v); if (!day) { toast('Enter a future date, e.g. 11/12.'); var d0 = $('iv2Date'); if (d0) { d0.classList.add('bad'); d0.select(); } return; }
+  I.resch = '';
+  qcall('ivReschedule', { ma: ma, id: id, toDate: day, out: true }).then(function (r) { ivApply(r); toast('Moved to ' + day.slice(0, 5) + '.'); render(); }).catch(fail);
+}
+function ivWalkAdd() {
+  var I = ivState(), W2 = I.walk || {};
+  ['hoTen:iv2wName', 'ngaySinh:iv2wDob', 'gioiTinh:iv2wSex', 'nguonNIC:iv2wSrc', 'sdt:iv2wPhone'].forEach(function (p) { var kv = p.split(':'), el = $(kv[1]); if (el) W2[kv[0]] = el.value.trim(); });
+  if (!W2.hoTen) { toast('Enter the full name.'); return; }
+  ivWalkSend({ hoTen: W2.hoTen, ngaySinh: W2.ngaySinh, gioiTinh: W2.gioiTinh, nguonNIC: W2.nguonNIC || 'HE', sdt: W2.sdt });
+}
+function ivWalkSend(p) {
+  var I = ivState();
+  p.ngayPV = I.ngay; p.nhaMay = I.f;
+  qcall('ivWalkin', p).then(function (r) { ivApply(r); I.walk = null; if (r && r.id) I.undo[r.id] = 1; I.scroll[I.tab] = 1e6; render(); var w = $('iv2Walk') || $('phWalk'); if (w) w.focus(); }).catch(fail);
+}
+A['iv2-tab'] = function (el) { var I = ivState(); I.curBy[I.tab] = I.cur; I.tab = el.getAttribute('data-t'); if (I.curBy[I.tab]) I.cur = I.curBy[I.tab]; I.resch = ''; render(); };
+A['iv2-attf'] = function (el) { ivState().attF = el.getAttribute('data-v') || ''; render(); };
+A['iv2-att'] = function (el) {
+  var I = ivState(), x = ivRowOf(el.getAttribute('data-ma')); if (!x) return;
+  var nx = IV_ATT[(IV_ATT.indexOf(attOf(x.pv)) + 1) % IV_ATT.length];
+  I.cur = x.c.ma; I.resch = nx === 'Out' ? x.pv.id : '';
+  ivPvSet(x, 'diemDanh', nx); render();
+};
+A['iv2-undo'] = function (el) { var id = el.getAttribute('data-id'), I = ivState(); qcall('ivUndo', { id: id }).then(function (r) { ivApply(r); delete I.undo[id]; render(); }).catch(fail); };
+A['iv2-pick'] = function (el) {
+  var x = ivRowOf(el.getAttribute('data-ma')); if (!x) return;
+  var w = el.getAttribute('data-w'), o = ivPicks(x), v = o[w] || '';
+  o[w] = v === '' ? 'Y' : v === 'Y' ? 'N' : '';
+  ivState().cur = x.c.ma;
+  ivPvSet(x, 'chonXuong', ivPickStr(o)); render();
+};
+A['iv2-pickrow'] = function (el) { var I = ivState(); I.cur = el.getAttribute('data-ma'); I.pscroll = 0; if (I.hide) I.hide = false; render(); };
+A['iv2-next'] = function () {
+  var I = ivState(), list = ivList(), i = list.map(function (x) { return x.c.ma; }).indexOf(I.cur);
+  var a = document.activeElement; if (a && a.blur) a.blur();
+  if (i < list.length - 1) { I.cur = list[i + 1].c.ma; I.pscroll = 0; render(); var row = document.querySelector('.iv2-row.on'); if (row) row.scrollIntoView({ block: 'nearest' }); var sc = $('iv2Scroll'); if (sc) I.scroll[I.tab] = sc.scrollTop; }
+};
+A['iv2-hide'] = function () { var I = ivState(); I.hide = !I.hide; render(); };
+A['iv2-walk-pick'] = function (el) {
+  var q = (($('iv2Walk') || $('phWalk')) || {}).value || '', o = ivWalkSug(q)[+el.getAttribute('data-i')]; if (!o || o.kind === 'here') return;
+  if (o.kind === 'move') ivWalkSend({ moveId: o.other.id }); else ivWalkSend({ ma: o.c.ma });
+};
+A['iv2-walk-new'] = function () { var I = ivState(), q = (($('iv2Walk') || $('phWalk')) || {}).value || ''; I.walk = { hoTen: q.trim(), nguonNIC: 'HE' }; I.walkFocus = q.trim() ? 'iv2wDob' : 'iv2wName'; render(); };
+A['iv2-walk-add'] = function () { ivWalkAdd(); };
+A['iv2-walk-cancel'] = function () { ivState().walk = null; render(); };
+document.addEventListener('click', function (e) {
+  if (S.screen !== 'interviews' || isPhone()) return;
+  var tr = e.target.closest && e.target.closest('tr.iv2-row');
+  if (!tr || e.target.closest('button, input, select, a, textarea')) return;
+  var I = ivState(); if (I.cur === tr.getAttribute('data-ma')) return;
+  I.cur = tr.getAttribute('data-ma'); I.pscroll = 0; render();
+});
+document.addEventListener('input', function (e) {
+  var t = e.target; if (!t || (t.id !== 'iv2Walk' && t.id !== 'phWalk')) return;
+  var sg = $(t.id === 'phWalk' ? 'phSug' : 'iv2Sug'), q = t.value.trim(); if (!sg) return;
+  if (!q) { sg.classList.add('hidden'); t.setAttribute('aria-expanded', 'false'); return; }
+  sg.innerHTML = ivWalkSugHtml(q); sg.classList.remove('hidden'); t.setAttribute('aria-expanded', 'true');
+});
+document.addEventListener('keydown', function (e) {
+  var t = e.target; if (!t || !t.id) return;
+  if (t.id === 'iv2Date') {
+    if (e.key === 'Enter') { e.preventDefault(); ivReschedule(t.getAttribute('data-id'), t.getAttribute('data-ma'), t.value); }
+    if (e.key === 'Escape') { ivState().resch = ''; render(); }
+    return;
+  }
+  if (t.id === 'iv2Walk' || t.id === 'phWalk') {
+    if (e.key === 'Escape') { t.value = ''; var sg = $(t.id === 'phWalk' ? 'phSug' : 'iv2Sug'); if (sg) sg.classList.add('hidden'); return; }
+    if (e.key === 'Enter' && t.value.trim()) { e.preventDefault(); A['iv2-walk-new'](); }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { var it = document.querySelector('.iv2-sug .iv2-sug-i:not([disabled])'); if (it) { e.preventDefault(); it.focus(); } }
+    return;
+  }
+  if (/^iv2w/.test(t.id)) {
+    if (e.key === 'Enter') { e.preventDefault(); ivWalkAdd(); }
+    if (e.key === 'Escape') { ivState().walk = null; render(); }
+  }
+});
+A['ph-ivtab'] = function (el) { ivState().phTab = el.getAttribute('data-v'); render(); };
+A['ph-ivws'] = function (el) { ivState().phWs = el.getAttribute('data-v') || ''; render(); };
+A['ph-att'] = function (el) {
+  var I = ivState(), x = ivRowOf(el.getAttribute('data-ma')); if (!x) return;
+  var nx = PH_ATT[(PH_ATT.indexOf(attOf(x.pv)) + 1) % PH_ATT.length];
+  I.resch = nx === 'Out' ? x.pv.id : '';
+  ivPvSet(x, 'diemDanh', nx); render();
+};
+// Copy List (Passed, điện thoại): bảng dán được vào Zalo/Excel, đúng thứ tự HE nữ → HE nam → NIC nữ → NIC nam, walk-in cuối
+A['ph-ivcopy'] = function () {
+  var I = ivState(), pl = ivList().filter(ivPassed); if (I.phWs) pl = pl.filter(function (x) { return ivPassWs(x).indexOf(I.phWs) >= 0; });
+  var tsv = ['STT\tHọ và tên\tNgày sinh\tGiới tính\tSố điện thoại\tXưởng'].concat(pl.map(function (x, i) { return [i + 1, x.c.hoTen, x.c.ngaySinh || '', x.c.gioiTinh || '', x.c.sdt || '', ivPassWs(x).map(deptLabel).join(', ')].join('\t'); })).join('\n');
+  if (navigator.clipboard) navigator.clipboard.writeText(tsv).then(function () { toast('Copied ' + pl.length + ' rows.'); }, fail);
+};
 RENDER = { mywork: renderMyWork, hrt: renderHrt, assess: renderAssess, after: renderAfter, interviews: renderInterviews, headcount: renderHeadcount, myteam: renderTeams, home: renderOverview, dashboard: renderReport, candidates: renderCandidates, profile: renderProfile, import: renderImport, pre: renderPre, mail: renderMail, forms: renderForms, rules: renderRules, catalog: renderCatalog, admin: renderAdmin, password: renderPassword };
 
 function afterLogin(r) {
@@ -12644,6 +13070,9 @@ document.addEventListener('change', function (e) {
   if (t.id === 'ivDate') { ivState().ngay = t.value; ivState().cur = ''; ivState().open = ''; render(); }
   if (t.id === 'ivFactory') { ivState().f = t.value; ivState().ngay = ''; ivState().cur = ''; render(); }
   if (t.id === 'ivAttF') { ivState().attF = t.value; render(); }
+  if (t.id === 'iv2Ses') { var I2 = ivState(); I2.ngay = t.value; I2.tab = ''; I2.cur = ''; I2.attF = ''; I2.scroll = {}; I2.resch = ''; I2.walk = null; render(); }
+  if (t.classList && t.classList.contains('iv2-final')) { var xf = ivList().filter(function (y) { return y.c.ma === t.getAttribute('data-ma'); })[0]; if (xf) ivPvSet(xf, 'final', t.value); }
+  if (t.hasAttribute && (t.hasAttribute('data-iv2-c') || t.hasAttribute('data-iv2-p'))) ivFieldSave(t);
   if (t.id === 'repFactory') { repState().nhaMay = t.value; render(); }
   if (t.id === 'hcFile' && t.files && t.files[0]) {
     var hf = t.files[0];
