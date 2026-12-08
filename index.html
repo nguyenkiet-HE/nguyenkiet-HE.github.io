@@ -6691,6 +6691,9 @@ body.is-phone { background: #F4F4F6; overflow-x: hidden; }
 .ph-tile { display: flex; flex-direction: column; gap: 2px; } .ph-tile span { color: #666; font-size: 13px; } .ph-tile b { font-size: 28px; }
 .ph-tile small, .ph-row b.up, .ph-row b.down { font-weight: 700; } small.up, b.up { color: #1E7B34 !important; } small.down, b.down { color: #E3000F !important; }
 .ph-today { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; } .ph-today small { color: #666; }
+.ph-attf { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+.ph-chip { border: 1px solid var(--border, #ddd); background: #fff; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; color: #333; min-height: 34px; }
+.ph-chip.on { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
 .ph-person { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .ph-pinfo { display: flex; flex-direction: column; min-width: 0; } .ph-pinfo span { color: #666; font-size: 13px; } .ph-pinfo .ph-meta { color: #E3000F; }
 .ph-pact { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
@@ -8161,7 +8164,20 @@ function go(screen, force) {
   window.scrollTo(0, 0);
 }
 
+// Giữ vị trí cuộn khi vẽ lại cùng một màn (Kiệt 08/12: bấm ứng viên / đổi điểm danh bị nhảy về đầu danh sách)
+var KEEP_SCROLL_SEL = '.iv-cards, .iv-prev-wrap';
+function renderKey() { var ph = !!(S.user && S.data && isPhone()), P = ph && S.ph ? S.ph : null; return (ph ? 'ph|' : '') + S.screen + (P ? '|' + (P.tab || '') + '|' + (P.list || '') + '|' + JSON.stringify(P.sub || {}) : ''); }
 function render() {
+  var key = renderKey(), same = key === render._key, keep = null;
+  if (same) { keep = { y: window.scrollY, inner: [].map.call(document.querySelectorAll('#content ' + KEEP_SCROLL_SEL), function (el) { return el.scrollTop; }) }; }
+  renderInner();
+  render._key = renderKey();
+  if (keep) {
+    [].forEach.call(document.querySelectorAll('#content ' + KEEP_SCROLL_SEL), function (el, i) { if (keep.inner[i]) el.scrollTop = keep.inner[i]; });
+    if (window.scrollY !== keep.y) window.scrollTo(0, keep.y);
+  }
+}
+function renderInner() {
   var ph = !!(S.user && S.data && isPhone());
   document.body.classList.toggle('is-phone', ph);
   if (ph) { $('content').innerHTML = renderPhone(); return; }
@@ -8338,8 +8354,11 @@ function phRec(f) {
   var list = I.ngay ? ivList() : [], cnt = { In: 0, Late: 0, Out: 0, Left: 0, '': 0 };
   list.forEach(function (x) { cnt[attOf(x.pv)] = (cnt[attOf(x.pv)] || 0) + 1; });
   var isToday = I.ngay === dmyStr(todayStart());
-  var headTxt = '<div class="ph-card ph-today"><b>' + (isToday ? 'Today · ' : '') + esc(String(I.ngay || '-').slice(0, 5)) + '</b><small>In ' + cnt.In + ' · Late ' + cnt.Late + ' · Out ' + cnt.Out + ' · Left ' + cnt.Left + '</small></div>';
-  return tabs + headTxt + (list.length ? list.map(function (x) {
+  var attF = I.attF || '';
+  var chips = '<div class="ph-attf">' + IV_ATT_F.map(function (o) { var n = o[0] ? cnt[o[0]] || 0 : list.length; return '<button class="ph-chip' + (attF === o[0] ? ' on' : '') + '" data-action="ph-attf" data-v="' + o[0] + '">' + o[1] + ' ' + n + '</button>'; }).join('') + '</div>';
+  var headTxt = '<div class="ph-card ph-today"><b>' + (isToday ? 'Today · ' : '') + esc(String(I.ngay || '-').slice(0, 5)) + '</b>' + chips + '</div>';
+  var shown = ivAttFilter(list);
+  return tabs + headTxt + (shown.length ? shown.map(function (x) {
     var v = attOf(x.pv), pill = '<button class="ph-pill ' + v.toLowerCase() + '"' + (view ? ' disabled' : ' data-action="ph-att" data-ma="' + esc(x.c.ma) + '"') + ' aria-label="Attendance: ' + v + '">' + v + '</button>';
     return phPerson(x.c, pill);
   }).join('') : '<div class="empty">-</div>');
@@ -9081,6 +9100,9 @@ function renderTeams() {
 // ---------------- Interviews (T7): buổi PV theo ngày, thẻ accordion, lưu sang người tiếp, cột 4 file xuất ----------------
 // Dữ liệu: mỗi lần PV 1 dòng PHONG_VAN (savePV); thông tin ứng viên sửa qua saveCandidate. Thứ tự mọi danh sách: HE nữ, HE nam, NIC nữ, NIC nam.
 var IV_ATT = ['In', 'Late', 'Out', 'Left'];
+// Lọc xem riêng theo điểm danh (Kiệt 08/12: xem riêng danh sách ứng viên In)
+var IV_ATT_F = [['', 'All'], ['In', 'In'], ['Late', 'Late'], ['Out', 'Out'], ['Left', 'Left']];
+function ivAttFilter(list) { var f = ivState().attF || ''; return f ? list.filter(function (x) { return attOf(x.pv) === f; }) : list; }
 var IV_RES = ['Pass', 'Consider', 'Fail'];
 var IV_INFO = [['hoTen', 'Full Name'], ['ngaySinh', 'Date Of Birth'], ['gioiTinh', 'Gender'], ['sdt', 'Phone'], ['nguonNIC', 'Source'], ['chieuCaoGoc', 'Height, Weight'],
   ['bangCap', 'Education'], ['chuyenNganh', 'Major - School'], ['noiO', 'Address', 1], ['viTri', 'Position', 1], ['lichSuLamViec', 'Experience', 2],
@@ -9145,7 +9167,8 @@ function renderInterviews() {
   if (!I.ngay || dates.indexOf(I.ngay) < 0) I.ngay = ivDefaultDate(dates);
   var list = ivList();
   var tools = '<select id="ivDate" style="width:auto" aria-label="Interview Date">' + options(dates, I.ngay, dates.length ? '' : '-') + '</select>' +
-    '<select id="ivFactory" style="width:auto" aria-label="Factory">' + options(['PGHV', 'PGTR'], I.f) + '</select>';
+    '<select id="ivFactory" style="width:auto" aria-label="Factory">' + options(['PGHV', 'PGTR'], I.f) + '</select>' +
+    '<select id="ivAttF" style="width:auto" aria-label="Attendance">' + IV_ATT_F.map(function (o) { return '<option value="' + o[0] + '"' + ((I.attF || '') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>';
   var h = head('Interview ' + (I.ngay || '') + ' · ' + I.f, plural(list.length, 'candidate'), tools, true);
   // Nút của buổi PV (Kiệt 06/12 11h29): tờ khai, mail cổng an ninh, DS PV, điểm danh
   if (list.length && !view) {
@@ -9158,7 +9181,8 @@ function renderInterviews() {
   }
   if (!list.length) return h + '<div class="empty">-</div>';
   if (!I.cur || !list.some(function (x) { return x.c.ma === I.cur; })) I.cur = list[0].c.ma;
-  var cards = list.map(function (x) {
+  var shown = ivAttFilter(list);
+  var cards = shown.map(function (x) {
     var ma = x.c.ma, on = ma === I.cur, open = I.open === ma, att = ivVal(x, 'pv', 'diemDanh') || 'In', lan = +x.pv.lan || 1;
     var info = '';
     if (open) info = '<div class="iv-info">' + IV_INFO.map(function (f) {
@@ -9177,7 +9201,7 @@ function renderInterviews() {
       (view ? '<span class="iv-att att-' + ivAttCls(att) + '">' + esc(att || '-') + '</span>' : '<button class="iv-att att-' + ivAttCls(att) + '" data-action="iv-att-cycle" data-ma="' + esc(ma) + '">' + esc(att || 'Not Yet') + '</button>') +
       '<button class="nav-chev-sm" data-action="iv-open" data-ma="' + esc(ma) + '" aria-expanded="' + open + '" aria-label="Details"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(' + (open ? 180 : 0) + 'deg)"><path d="m6 9 6 6 6-6"/></svg></button></div>' + info + '</div>';
   }).join('');
-  h += '<div class="iv-grid"><div class="panel iv-list"><div class="panel-head"><h2 style="margin:0">Candidates (' + list.length + ')</h2></div><div class="iv-cards">' + cards + '</div></div>' + ivPanel(list) + ivFiles(list) + '</div>';
+  h += '<div class="iv-grid"><div class="panel iv-list"><div class="panel-head"><h2 style="margin:0">Candidates (' + (I.attF ? shown.length + '/' + list.length + ' · ' + I.attF : list.length) + ')</h2></div><div class="iv-cards">' + (cards || '<div class="empty">-</div>') + '</div></div>' + ivPanel(list) + ivFiles(list) + '</div>';
   return h;
 }
 function ivPanel(list) {
@@ -12195,6 +12219,7 @@ var A = {
   'row-add': function (el) { var K = el.getAttribute('data-t'), t = tname(K); var o = {}; S.data.schema[t].forEach(function (f) { o[f[0]] = ''; }); if (t === 'DANH_BA') o.daXacNhan = 'Không'; if (SITE_T[t]) o.nhaMay = curSite(); S.edit[K].push(o); render(); },
   'row-delete': function (el) { var t = el.getAttribute('data-t'); S.edit[t].splice(+el.getAttribute('data-i'), 1); render(); },
   'ph-tab': function (el) { var P = phState(); P.tab = el.getAttribute('data-t'); P.list = null; P.search = false; P.fromSearch = false; P.menu = false; render(); window.scrollTo(0, 0); },
+  'ph-attf': function (el) { ivState().attF = el.getAttribute('data-v') || ''; render(); },
   'ph-sub': function (el) { phState().sub[el.getAttribute('data-t')] = el.getAttribute('data-v'); render(); },
   'ph-list': function (el) { phState().list = el.getAttribute('data-k'); render(); window.scrollTo(0, 0); },
   'ph-back': function () { var P = phState(); if (P.fromSearch) { P.search = true; P.fromSearch = false; } P.list = null; render(); },
@@ -12618,6 +12643,7 @@ document.addEventListener('change', function (e) {
   if (t.id === 'aiFactory') { aiState().f = t.value; render(); }
   if (t.id === 'ivDate') { ivState().ngay = t.value; ivState().cur = ''; ivState().open = ''; render(); }
   if (t.id === 'ivFactory') { ivState().f = t.value; ivState().ngay = ''; ivState().cur = ''; render(); }
+  if (t.id === 'ivAttF') { ivState().attF = t.value; render(); }
   if (t.id === 'repFactory') { repState().nhaMay = t.value; render(); }
   if (t.id === 'hcFile' && t.files && t.files[0]) {
     var hf = t.files[0];
