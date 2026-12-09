@@ -12334,7 +12334,7 @@ function renderAdmin() {
       '<button class="btn primary small" data-action="sla-save" id="btnSlaSave">Save</button></div>' +
     '<div class="panel side-card"><h2>Google Sheets</h2><div class="sla-row"><span>NIC</span><b class="ok-mark">' + (cfg.SYNC_NIC_ID && cfg.LAST_SYNC ? '✓ ' + esc(cfg.LAST_SYNC) : '-') + '</b></div><div class="sla-row"><span>HE</span><b class="ok-mark">' + (cfg.SYNC_HE_ID && cfg.LAST_SYNC ? '✓ ' + esc(cfg.LAST_SYNC) : '-') + '</b></div>' +
       '<div class="actions"><button class="btn primary small" data-action="sync-preview">Sync Now</button><button class="btn small" data-action="sync-toggle">' + (S.syncOpen ? 'Close' : 'Sheet IDs') + '</button></div>' +
-      '<div class="sla-row" title="Form CNSX → Sheet HE, tự chạy 30 phút/lần (8h-17h)"><span>CNSX Form → HE</span><button class="btn small" data-action="cnsx-sync" id="btnCnsxSync">Sync CNSX Now</button></div></div>' +
+      '<div class="sla-row" title="Form CNSX → Sheet HE và ghi kết quả tuyển chọn ngược về form, tự chạy 30 phút/lần (8h-17h)"><span>CNSX Form ↔ HE</span><button class="btn small" data-action="cnsx-sync" id="btnCnsxSync">Sync CNSX Now</button></div></div>' +
     '<div class="panel side-card"><h2>Activity Log</h2>' + (S.logLoading && !S.logRows ? skelRows(5) : '') + ((S.logRows || []).slice(0, 5).map(function (r) {
       return '<div class="log-row"><span>' + esc(String(r.email || '').split('@')[0]) + ' · ' + esc(r.hanhDong) + '</span><small>' + esc((String(r.thoiGian || '').match(/\d{1,2}:\d{2}/) || [String(r.thoiGian || '').slice(0, 10)])[0]) + '</small></div>';
     }).join('') || (S.logLoading ? '' : '<div class="mini">-</div>')) + '<button class="btn small" data-action="log-all">' + (S.logAll ? 'Close' : 'View All') + '</button></div>';
@@ -12893,7 +12893,7 @@ var A = {
     el.disabled = true;
     call('cnsxSyncNow', {}).then(function (r) {
       el.disabled = false;
-      toast(r.skipped ? 'CNSX: ' + r.skipped : 'CNSX: ' + r.read + ' new rows, ' + r.added.length + ' added to Sheet HE, ' + r.dup + ' already exist.');
+      toast(r.skipped ? 'CNSX: ' + r.skipped : 'CNSX: ' + r.read + ' new rows, ' + r.added.length + ' added to Sheet HE, ' + r.dup + ' already exist. ' + (r.back && r.back.error ? 'Write-back error: ' + r.back.error : 'Results written back: ' + ((r.back && r.back.changed) || 0) + ' rows updated (' + ((r.back && r.back.matched) || 0) + '/' + ((r.back && r.back.rows) || 0) + ' matched on web).'));
     }).catch(function (e) { el.disabled = false; fail(e); });
   },
   'sync-preview': function () {
