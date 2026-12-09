@@ -7091,21 +7091,16 @@ input[type="date"]::-webkit-calendar-picker-indicator { position: absolute; inse
 @media (prefers-reduced-motion: reduce) { .ld-swap { animation: none !important; } }
 
 /* ===== Interviews v2 (09/12): khóa cuộn, 2 tab gạch đỏ, menu thu thành dải icon ===== */
-.sidebar .brand.brand-home { flex-direction: column; align-items: flex-start; gap: 8px; }
-.brand-home .brand-ats { font-size: 22px; font-weight: 800; letter-spacing: .04em; color: #fff; line-height: 1; }
-.brand-home .brand-row { display: flex; align-items: center; gap: 11px; min-width: 0; }
-.brand-home .brand-text small { font-size: 13px; opacity: .8; }
 body.iv-rail { --rail: 64px; }
 body.iv-rail .sidebar { width: var(--rail); z-index: 120; transition: width .16s ease, box-shadow .16s ease; overflow: hidden; }
 body.iv-rail .main { margin-left: var(--rail); width: calc(100% - var(--rail)); }
-body.iv-rail .sidebar:not(:hover):not(:focus-within) .brand-row .brand-text,
+body.iv-rail .sidebar:not(:hover):not(:focus-within) .brand-home .brand-text,
 body.iv-rail .sidebar:not(:hover):not(:focus-within) .nav-main span,
 body.iv-rail .sidebar:not(:hover):not(:focus-within) .nav-number,
 body.iv-rail .sidebar:not(:hover):not(:focus-within) .nav-chev,
 body.iv-rail .sidebar:not(:hover):not(:focus-within) .nav-sub,
 body.iv-rail .sidebar:not(:hover):not(:focus-within) .profile { display: none !important; }
 body.iv-rail .sidebar:not(:hover):not(:focus-within) .brand.brand-home { padding: 14px 10px; align-items: center; }
-body.iv-rail .sidebar:not(:hover):not(:focus-within) .brand-ats { font-size: 15px; }
 body.iv-rail .sidebar:not(:hover):not(:focus-within) .nav-group { margin: 2px 6px; }
 body.iv-rail .sidebar:not(:hover):not(:focus-within) .nav .nav-head .nav-main { justify-content: center; padding: 11px 0; }
 body.iv-rail .sidebar:hover, body.iv-rail .sidebar:focus-within { width: var(--sidebar-width); box-shadow: 8px 0 28px rgba(0, 0, 0, .28); }
@@ -7228,7 +7223,7 @@ body.iv-rail .content { max-width: none; padding: 14px 20px 0; }
 <div class="top-prog" id="topProg" aria-hidden="true"></div>
 <div class="app hidden" id="app">
   <aside class="sidebar">
-    <button class="brand brand-home" type="button" data-action="nav" data-screen="home" id="brandHome" aria-label="Overview"><span class="brand-ats">ATS</span><span class="brand-row"><span class="brand-logo" id="brandLogo"></span><span class="brand-text"><small>Hitachi Energy</small></span></span></button>
+    <button class="brand brand-home" type="button" data-action="nav" data-screen="home" id="brandHome" aria-label="Overview"><span class="brand-logo" id="brandLogo"></span><span class="brand-text">ATS <small>Hitachi Energy</small></span></button>
     <nav class="nav" id="nav"></nav>
     <div class="profile">
       <div class="avatar" id="avatar">--</div>
@@ -8906,7 +8901,12 @@ var PVK = { ref: null, n: -1, m: {} };
 function lastPvKey(c) {
   var iv = S.data.interviews || [];
   if (PVK.ref !== iv || PVK.n !== iv.length) { PVK = { ref: iv, n: iv.length, m: {} }; iv.forEach(function (r) { var k = dKey(r.ngayPV); if (k > (PVK.m[r.ma] || 0)) PVK.m[r.ma] = k; }); }
-  return PVK.m[c.ma] || dKey(c.ngayPV) || dKey(c.ngayNhap);
+  var k = PVK.m[c.ma] || dKey(c.ngayPV);
+  if (k) return k;
+  // Kiệt 09/12 "ok history": hồ sơ cũ của Sheet HE/NIC nhập đợt "Nhập lịch sử" (Dán bảng, ngày nhập <= 06/12/2026) mà KHÔNG có ngày PV
+  // là dữ liệu cũ, không lấy ngày nhập làm mốc (trước đây lọt vào pipeline hiện tại)
+  if (c.nguon === 'Dán bảng' && dKey(c.ngayNhap) && dKey(c.ngayNhap) <= dKey('06/12/2026')) return 1;
+  return dKey(c.ngayNhap);
 }
 if (window.HT_TEST) window.__setReports = function (rows) { S.data.reports = rows; render(); };
 if (window.HT_TEST) window.__setCand = function (ma, ch) { var c = findCand(ma); if (c) Object.assign(c, ch); render(); };
@@ -12333,7 +12333,8 @@ function renderAdmin() {
     '<div class="panel side-card"><h2>SLA (Days)</h2>' + slaRow('passed', 'Passed') + slaRow('offer', 'Offer') + slaRow('health', 'Health Check') + slaRow('pre', 'Pre-onboard') +
       '<button class="btn primary small" data-action="sla-save" id="btnSlaSave">Save</button></div>' +
     '<div class="panel side-card"><h2>Google Sheets</h2><div class="sla-row"><span>NIC</span><b class="ok-mark">' + (cfg.SYNC_NIC_ID && cfg.LAST_SYNC ? '✓ ' + esc(cfg.LAST_SYNC) : '-') + '</b></div><div class="sla-row"><span>HE</span><b class="ok-mark">' + (cfg.SYNC_HE_ID && cfg.LAST_SYNC ? '✓ ' + esc(cfg.LAST_SYNC) : '-') + '</b></div>' +
-      '<div class="actions"><button class="btn primary small" data-action="sync-preview">Sync Now</button><button class="btn small" data-action="sync-toggle">' + (S.syncOpen ? 'Close' : 'Sheet IDs') + '</button></div></div>' +
+      '<div class="actions"><button class="btn primary small" data-action="sync-preview">Sync Now</button><button class="btn small" data-action="sync-toggle">' + (S.syncOpen ? 'Close' : 'Sheet IDs') + '</button></div>' +
+      '<div class="sla-row" title="Form CNSX → Sheet HE, tự chạy 30 phút/lần (8h-17h)"><span>CNSX Form → HE</span><button class="btn small" data-action="cnsx-sync" id="btnCnsxSync">Sync CNSX Now</button></div></div>' +
     '<div class="panel side-card"><h2>Activity Log</h2>' + (S.logLoading && !S.logRows ? skelRows(5) : '') + ((S.logRows || []).slice(0, 5).map(function (r) {
       return '<div class="log-row"><span>' + esc(String(r.email || '').split('@')[0]) + ' · ' + esc(r.hanhDong) + '</span><small>' + esc((String(r.thoiGian || '').match(/\d{1,2}:\d{2}/) || [String(r.thoiGian || '').slice(0, 10)])[0]) + '</small></div>';
     }).join('') || (S.logLoading ? '' : '<div class="mini">-</div>')) + '<button class="btn small" data-action="log-all">' + (S.logAll ? 'Close' : 'View All') + '</button></div>';
@@ -12887,6 +12888,13 @@ var A = {
   },
   'sync-save-ids': function () {
     call('saveConfig', { SYNC_NIC_ID: $('cfgSyncNic').value, SYNC_HE_ID: $('cfgSyncHe').value }).then(function (cfg) { S.data.config = cfg; toast('Saved.'); render(); }).catch(fail);
+  },
+  'cnsx-sync': function (el) {
+    el.disabled = true;
+    call('cnsxSyncNow', {}).then(function (r) {
+      el.disabled = false;
+      toast(r.skipped ? 'CNSX: ' + r.skipped : 'CNSX: ' + r.read + ' new rows, ' + r.added.length + ' added to Sheet HE, ' + r.dup + ' already exist.');
+    }).catch(function (e) { el.disabled = false; fail(e); });
   },
   'sync-preview': function () {
     call('syncPreview').then(function (p) { S.syncPrev = p; S.syncChoice = {}; render(); var el = $('syncPanel'); if (el) el.scrollIntoView(); }).catch(fail);
