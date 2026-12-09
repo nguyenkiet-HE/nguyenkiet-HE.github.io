@@ -6697,6 +6697,15 @@ body.is-phone { background: #F4F4F6; overflow-x: hidden; }
 .ph-person { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .ph-pinfo { display: flex; flex-direction: column; min-width: 0; } .ph-pinfo span { color: #666; font-size: 13px; } .ph-pinfo .ph-meta { color: #E3000F; }
 .ph-pact { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+/* hồ sơ rút gọn điện thoại (09/12) */
+button.ph-open { flex: 1; border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; align-items: flex-start; }
+.ph-tl { margin: 0; gap: 10px; } .ph-tl li { font-size: 14px; } .ph-tl li i { width: 14px; height: 14px; }
+.ph-ivr { padding: 10px 0; border-bottom: 1px solid #F0F0F0; } .ph-ivr:first-child { padding-top: 0; } .ph-ivr:last-child { border-bottom: 0; padding-bottom: 0; }
+.ph-ivr-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .ph-ivr small { display: block; color: #666; font-size: 12px; margin-top: 4px; }
+.ph-ivr p { margin: 4px 0 0; font-size: 13px; color: #333; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ph-dl { margin: 0; display: grid; gap: 8px; background: none; padding: 0; border: 0; } .ph-dl div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 8px; }
+.ph-dl dt { color: #737373; font-size: 13px; } .ph-dl dd { margin: 0; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+#phHist .history { max-height: 360px; overflow: auto; }
 .ph-call { width: 44px; height: 44px; border-radius: 14px; background: #E7F4EA; color: #1E7B34; display: grid; place-items: center; }
 .ph-pill { min-width: 72px; height: 44px; border-radius: 14px; border: 0; font: inherit; font-weight: 700; }
 .ph-pill.in { background: #E7F4EA; color: #1E7B34; } .ph-pill.late { background: #FFF3D6; color: #8A5A00; } .ph-pill.out, .ph-pill.left { background: #FDE8E8; color: #C00; } .ph-pill.none { background: #EEE; color: #666; }
@@ -6704,6 +6713,12 @@ body.is-phone { background: #F4F4F6; overflow-x: hidden; }
 .ph-hc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; } .ph-hc-top em { color: #E3000F; font-style: normal; font-weight: 700; margin-left: 6px; }
 .ph-num { border: 0; background: none; font: inherit; color: inherit; padding: 0 2px; text-decoration: underline dotted; } span.ph-num { text-decoration: none; }
 .ph-back { border: 0; background: none; color: #E3000F; font: inherit; font-weight: 600; padding: 0; text-align: left; }
+/* mũi tên SVG thay ký tự ‹ › (09/12) */
+svg.chev { display: inline-block; vertical-align: middle; flex: none; }
+.ph-back { display: inline-flex; align-items: center; gap: 2px; font-size: 16px; min-height: 40px; padding: 4px 8px 4px 0; }
+.ph-back svg.chev { width: 24px; height: 24px; margin-left: -4px; }
+.ph-row b, .ph-hc-name { display: inline-flex; align-items: center; gap: 2px; } .ph-row b svg.chev, .ph-hc-name svg.chev { width: 18px; height: 18px; color: #999; }
+.cal-head .btn svg.chev, .pre-nav .btn svg.chev { width: 18px; height: 18px; }
 .ph-search { display: flex; align-items: center; gap: 6px; background: #fff; border: 2px solid #E3000F; border-radius: 14px; padding: 4px 8px; }
 .ph-search input { flex: 1; border: 0 !important; box-shadow: none !important; font-size: 16px; min-height: 40px; background: none; }
 .ph-x { border: 0; background: none; font-size: 22px; color: #666; }
@@ -6921,6 +6936,13 @@ input[type="date"]::-webkit-calendar-picker-indicator { position: absolute; inse
 .pre-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 6px; }
 .pre-item > input[type=checkbox] { width: 18px; height: 18px; margin: 0 2px; accent-color: var(--red-1); }
 .pre-st { font-size: 12px; white-space: nowrap; }
+.pre-pick-btn { overflow: hidden; } .pre-pick-btn .tag { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: left; line-height: 1.35; }
+/* trạng thái in nằm dưới tên + tag, không chen ngang cột tên (cột trái hẹp) */
+.pre-item { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 4px; row-gap: 0; }
+.pre-item > input[type=checkbox] { grid-column: 1; grid-row: 1 / 3; }
+.pre-item > .pre-pick-btn { grid-column: 2; grid-row: 1; padding-bottom: 2px; }
+.pre-item > .pre-st { grid-column: 2; grid-row: 2; padding: 0 8px 8px; }
+.pre-item > .pre-x { grid-column: 3; grid-row: 1 / 3; }
 .pre-st.no { color: var(--red-2); } .pre-st.ok { color: #0A7D33; } .pre-st.file { color: #1D5FB0; max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
 .pre-drop { min-height: 120px; margin-bottom: 14px; padding: 16px; }
 .pre-side .panel-body .btn { display: block; width: 100%; margin-bottom: 8px; }
@@ -8422,11 +8444,14 @@ var PH_ICON = {
   hc: phNavIco('chart'),
   search: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.8"/></svg>'
 };
+// Mũi tên ‹ › dạng SVG (Kiệt 09/12: ký tự ‹ › quá nhỏ)
+var CHEV_L = '<svg class="chev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var CHEV_R = '<svg class="chev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function phPerson(c, right) {
-  return '<div class="ph-card ph-person"><div class="ph-pinfo"><b data-no-i18n>' + esc(c.hoTen) + '</b><span>' + esc(c.ngaySinh || c.namSinh || '') + '</span><span>' + esc(phPhone(c)) + '</span>' +
-    (right === 'meta' ? '<span class="ph-meta">' + esc(deptLabel(c.xuong)) + ' · ' + esc(stepEn(c.buoc)) + '</span>' : '') + '</div><div class="ph-pact">' + phTel(c) + (right && right !== 'meta' ? right : '') + '</div></div>';
+  return '<div class="ph-card ph-person"><button class="ph-pinfo ph-open" data-action="ph-prof" data-ma="' + esc(c.ma) + '"><b data-no-i18n>' + esc(c.hoTen) + '</b><span>' + esc(c.ngaySinh || c.namSinh || '') + '</span><span>' + esc(phPhone(c)) + '</span>' +
+    (right === 'meta' ? '<span class="ph-meta">' + esc(deptLabel(c.xuong)) + ' · ' + esc(stepEn(c.buoc)) + '</span>' : '') + '</button><div class="ph-pact">' + phTel(c) + (right && right !== 'meta' ? right : '') + '</div></div>';
 }
-function phRow(k, label, n) { return '<button class="ph-row" data-action="ph-list" data-k="' + k + '"><span>' + label + '</span><b>' + n + ' ›</b></button>'; }
+function phRow(k, label, n) { return '<button class="ph-row" data-action="ph-list" data-k="' + k + '"><span>' + label + '</span><b>' + n + CHEV_R + '</b></button>'; }
 function phTile(k, label, n, note, up) { return '<button class="ph-card ph-tile" data-action="ph-list" data-k="' + k + '"><span>' + label + '</span><b>' + n + '</b>' + (note !== '' ? '<small class="' + (up == null ? '' : up >= 0 ? 'up' : 'down') + '">' + note + '</small>' : '') + '</button>'; }
 function phLists(f) {
   var t = todayStart(), wk = periodRange('week', 0), pool = recOf(f), pvs = pvRec(f), s = periodStats(f, wk[0], wk[1]);
@@ -8518,12 +8543,12 @@ function phHc(f) {
   var num = function (dept, field, v) { return admin ? '<button class="hc-edit ph-num" data-action="hc-edit" data-year="' + y + '" data-f="' + f + '" data-dept="' + esc(dept) + '" data-field="' + field + '">' + v + '</button>' : '<span class="ph-num">' + v + '</span>'; };
   var rows = c.rows.map(function (x) {
     var pct = x.plan ? Math.min(100, x.current / x.plan * 100) : 0;
-    return '<div class="ph-hc"><div class="ph-hc-top"><button class="ph-hc-name" data-action="ph-list" data-k="dept:' + esc(x.dept) + '"><b>' + esc(deptLabel(x.dept)) + '</b> ›</button><span>' + num(x.dept, 'current', x.current) + ' / ' + num(x.dept, 'plan', x.plan) + ' <em>' + (x.current - x.plan) + '</em></span></div><i class="ph-bar red"><em style="width:' + pct.toFixed(1) + '%"></em></i></div>';
+    return '<div class="ph-hc"><div class="ph-hc-top"><button class="ph-hc-name" data-action="ph-list" data-k="dept:' + esc(x.dept) + '"><b>' + esc(deptLabel(x.dept)) + '</b>' + CHEV_R + '</button><span>' + num(x.dept, 'current', x.current) + ' / ' + num(x.dept, 'plan', x.plan) + ' <em>' + (x.current - x.plan) + '</em></span></div><i class="ph-bar red"><em style="width:' + pct.toFixed(1) + '%"></em></i></div>';
   }).join('');
   return '<div class="ph-red static"><span>' + f + ' · BC</span><b>' + num('', 'current', t.current) + ' / ' + num('', 'plan', t.plan) + '</b><span>Current / Plan (estimate) · Gap ' + (t.current - t.plan) + '</span></div>' +
     '<div class="ph-tiles">' + phTile('headcount', 'In Recruiting', L.headcount.l.length, '', null) + phTile('joining', 'Joining Soon', L.joining.l.length, '', null) + '</div>' +
     '<div class="ph-card">' + (rows || '<div class="empty">-</div>') + '</div>' +
-    '<div class="ph-card"><b class="ph-h">Joiners vs Leavers</b><button class="ph-row" data-action="ph-list" data-k="joiners"><span>This Month · Joiners</span><b class="up">' + joiners + ' ›</b></button><button class="ph-row" data-action="ph-list" data-k="leavers"><span>This Month · Leavers</span><b class="down">' + leavers + ' ›</b></button></div>';
+    '<div class="ph-card"><b class="ph-h">Joiners vs Leavers</b><button class="ph-row" data-action="ph-list" data-k="joiners"><span>This Month · Joiners</span><b class="up">' + joiners + CHEV_R + '</b></button><button class="ph-row" data-action="ph-list" data-k="leavers"><span>This Month · Leavers</span><b class="down">' + leavers + CHEV_R + '</b></button></div>';
 }
 // Joiners (onboard trong tháng tới hôm nay) và Leavers (sửa Current có chip Resignation trong tháng) dùng chung cho thẻ và danh sách
 function phJoinLeave(f) {
@@ -8535,7 +8560,7 @@ function phJoinLeave(f) {
 }
 function phListView(f) {
   var P = phState(), k = P.list, L = phLists(f), item;
-  var back0 = '<button class="ph-back" data-action="ph-back">‹ ' + { home: 'Home', rec: 'Recruitment', hc: 'Headcount' }[P.tab] + '</button>';
+  var back0 = '<button class="ph-back" data-action="ph-back">' + CHEV_L + { home: 'Home', rec: 'Recruitment', hc: 'Headcount' }[P.tab] + '</button>';
   if (k === 'leavers') {
     var lv = phJoinLeave(f).leavers;
     return back0 + '<div class="ph-card ph-today"><b>Leavers This Month · ' + lv.length + '</b></div>' + (lv.map(function (l) { return '<div class="ph-card ph-row static"><span>' + esc(String(l.luc || '').split(' ')[0].slice(0, 5)) + ' · ' + esc(deptLabel(l.boPhan || l.xuong || '') || f) + (l.lyDo ? ' · ' + esc(l.lyDo) : '') + '</span><b class="down">-' + Math.max(0, (+l.cu || 0) - (+l.moi || 0)) + '</b></div>'; }).join('') || '<div class="empty">-</div>');
@@ -8544,7 +8569,7 @@ function phListView(f) {
     var ivk = k.slice(3).split('|'), ivd = ivk[0], ivf = ivk[1], seen = {}, cm = {}; cands().forEach(function (c) { cm[c.ma] = c; });
     var ivl = (S.data.interviews || []).filter(function (r) { var c = cm[r.ma], d = parseVnDate(r.ngayPV); return c && c.removed !== 'Removed' && d && ymd(d) === ivd && (c.nhaMay === 'PGTR' ? 'PGTR' : 'PGHV') === ivf && !seen[r.ma] && (seen[r.ma] = 1); }).map(function (r) { return cm[r.ma]; });
     var ivDate = parseVnDate(ivd.split('-').reverse().join('/'));
-    return '<button class="ph-back" data-action="ph-back">‹ Search</button><div class="ph-card ph-today"><b>Interview ' + (ivDate ? dmyStr(ivDate) : esc(ivd)) + ' · ' + esc(ivf) + ' · ' + ivl.length + '</b></div>' + (ivl.map(function (c) { return phPerson(c, 'meta'); }).join('') || '<div class="empty">-</div>');
+    return '<button class="ph-back" data-action="ph-back">' + CHEV_L + 'Search</button><div class="ph-card ph-today"><b>Interview ' + (ivDate ? dmyStr(ivDate) : esc(ivd)) + ' · ' + esc(ivf) + ' · ' + ivl.length + '</b></div>' + (ivl.map(function (c) { return phPerson(c, 'meta'); }).join('') || '<div class="empty">-</div>');
   }
   if (k === 'joiners') item = { t: 'Joiners This Month', l: phJoinLeave(f).joiners };
   else if (k.indexOf('dept:') === 0) { var dp = k.slice(5); item = { t: deptLabel(dp) + ' · In Recruiting + Joining', l: hcCands(dp, f).filter(function (c) { return !isHist(c) && c.buoc !== 'Dừng' && c.buoc !== 'Onboard' && (HC_PIPE.indexOf(c.buoc) >= 0 || dKey(c.ngayOnboard) > todayKey()); }) }; }
@@ -8552,7 +8577,7 @@ function phListView(f) {
   if (k.indexOf('ai:') === 0) { var ck = k.slice(3), col = AI_COLS.filter(function (x) { return x.k === ck; })[0]; item = { t: col ? col.t : 'Onboarded', l: recOf(f).filter(function (c) { return ck === 'onb' ? c.buoc === 'Onboard' : aiColOf(c) === ck; }) }; }
   else item = L[k] || { t: '-', l: [] };
   var back = { home: 'Home', rec: 'Recruitment', hc: 'Headcount' }[P.tab];
-  return '<button class="ph-back" data-action="ph-back">‹ ' + back + '</button><div class="ph-card ph-today"><b>' + esc(item.t) + ' · ' + item.l.length + '</b></div>' + (item.l.map(function (c) { return phPerson(c, 'meta'); }).join('') || '<div class="empty">-</div>');
+  return '<button class="ph-back" data-action="ph-back">' + CHEV_L + back + '</button><div class="ph-card ph-today"><b>' + esc(item.t) + ' · ' + item.l.length + '</b></div>' + (item.l.map(function (c) { return phPerson(c, 'meta'); }).join('') || '<div class="empty">-</div>');
 }
 // Kiệt 07/12 09h13: tìm trên điện thoại thông minh như ô Ctrl+K của web: dùng chung gsCands / gsSessions
 // (tên không dấu, SĐT từng phần, năm sinh, mã UV, ngày PV dd/mm; gồm cả History) + nhóm Pages (3 tab, Desktop Version)
@@ -8564,18 +8589,64 @@ function phSearchRes() {
     var n = ivRounds(c.ma).length, st = c.buoc === 'Dừng';
     var tags = (isHist(c) ? '<span class="tag gray">History</span>' : '') + (n >= 2 ? '<span class="tag amber">Interviewed ' + n + ' Times</span>' : '') + '<span class="tag ' + (st ? 'gray' : c.buoc === 'Onboard' ? 'green' : 'blue') + '">' + esc(st ? 'Stopped' : stepEn(c.buoc)) + '</span>';
     var y = (String(c.ngaySinh || '').match(/(19|20)\d{2}/) || [''])[0];
-    return '<div class="ph-card ph-person ph-hit"><div class="ph-pinfo"><b data-no-i18n>' + esc(c.hoTen) + (y ? ' · ' + y : '') + '</b><span data-no-i18n>' + gsMarkPhone(phPhone(c), dq.length >= 3 ? dq : '') + '</span><span class="ph-meta">' + esc(deptLabel(c.xuong)) + ' · ' + esc(srcOf(c)) + (c.ngayPV ? ' · Interview ' + esc(String(c.ngayPV).slice(0, 5)) : '') + '</span><span class="ph-tags">' + tags + '</span></div><div class="ph-pact">' + phTel(c) + '</div></div>';
+    return '<div class="ph-card ph-person ph-hit"><button class="ph-pinfo ph-open" data-action="ph-prof" data-ma="' + esc(c.ma) + '"><b data-no-i18n>' + esc(c.hoTen) + (y ? ' · ' + y : '') + '</b><span data-no-i18n>' + gsMarkPhone(phPhone(c), dq.length >= 3 ? dq : '') + '</span><span class="ph-meta">' + esc(deptLabel(c.xuong)) + ' · ' + esc(srcOf(c)) + (c.ngayPV ? ' · Interview ' + esc(String(c.ngayPV).slice(0, 5)) : '') + '</span><span class="ph-tags">' + tags + '</span></button><div class="ph-pact">' + phTel(c) + '</div></div>';
   }).join('') + (cs.length > 20 ? '<div class="ph-more">+' + (cs.length - 20) + '</div>' : '');
   if (ss.length) h += sec('Interviews', ss.length) + ss.slice(0, 6).map(function (x) {
     var depts = uniq(x.list.map(function (c) { return deptLabel(c.xuong); }).filter(Boolean)).slice(0, 3).join(', ');
-    return '<button class="ph-row" data-action="ph-iv" data-k="iv:' + ymd(x.d) + '|' + x.f + '"><span><b class="ph-ivt">Interview ' + dmyStr(x.d) + ' · ' + x.f + '</b><small>' + plural(x.list.length, 'candidate') + (depts ? ' · ' + esc(depts) : '') + '</small></span><b>›</b></button>';
+    return '<button class="ph-row" data-action="ph-iv" data-k="iv:' + ymd(x.d) + '|' + x.f + '"><span><b class="ph-ivt">Interview ' + dmyStr(x.d) + ' · ' + x.f + '</b><small>' + plural(x.list.length, 'candidate') + (depts ? ' · ' + esc(depts) : '') + '</small></span><b>' + CHEV_R + '</b></button>';
   }).join('');
   var lm = S.user && S.user.quyen === 'Line Manager';
   var pages = (lm ? [['hc', 'Headcount']] : [['home', 'Home'], ['rec', 'Recruitment'], ['hc', 'Headcount']]).filter(function (x) { return foldVi(x[1]).indexOf(fq) >= 0; })
-    .map(function (x) { return '<button class="ph-row" data-action="ph-tab" data-t="' + x[0] + '"><span>' + x[1] + '</span><b>›</b></button>'; });
-  if (foldVi('Desktop Version').indexOf(fq) >= 0) pages.push('<button class="ph-row" data-action="ph-desktop"><span>Desktop Version</span><b>›</b></button>');
+    .map(function (x) { return '<button class="ph-row" data-action="ph-tab" data-t="' + x[0] + '"><span>' + x[1] + '</span><b>' + CHEV_R + '</b></button>'; });
+  if (foldVi('Desktop Version').indexOf(fq) >= 0) pages.push('<button class="ph-row" data-action="ph-desktop"><span>Desktop Version</span><b>' + CHEV_R + '</b></button>');
   if (pages.length) h += sec('Pages', pages.length) + '<div class="ph-card">' + pages.join('') + '</div>';
   return h || '<div class="ph-empty">No results for “' + esc(q) + '”</div>';
+}
+// Kiệt 09/12 09h47: điện thoại bấm thẻ ứng viên (tìm kiếm / danh sách) mở hồ sơ rút gọn chỉ xem:
+// Process (timeline có ngày) · Interviews (từng lần PV) · thông tin chính · nút xem lịch sử. LM: ẩn SĐT, địa chỉ, lương, offer, lịch sử.
+function phProcess(c) {
+  var o = {}; try { o = JSON.parse(c.mocNgay || '{}') || {}; } catch (e) { o = {}; }
+  var d5 = function (v) { return v ? String(v).split(' ')[0].slice(0, 5) : ''; };
+  var rounds = ivRounds(c.ma).filter(function (r) { return !r.doiDen; });
+  var lastPv = rounds.length ? rounds[rounds.length - 1].ngayPV : c.ngayPV;
+  var pre = [['Screening', c.ngayNhap], ['Interview Invited', o['buoc:Mời PV']], ['Interview', lastPv], ['Evaluation', o['buoc:Đánh giá']]];
+  var preIdx = ['Sàng lọc', 'Mời PV', 'Phỏng vấn', 'Đánh giá'].indexOf(c.buoc), col = aiColOf(c), stop = c.buoc === 'Dừng';
+  var m = col ? aiMilestone(c) : null, done = col === 'onb', over = isOverSla(c);
+  var li = function (cls, t, em) { return '<li class="' + cls + '"><i></i><span>' + esc(t) + '</span>' + (em ? '<em class="ai-tl-d">' + esc(em) + '</em>' : '') + '</li>'; };
+  var h = pre.map(function (p, i) {
+    var dn = col || (preIdx >= 0 && i < preIdx) || (stop && p[1]);
+    var cu = !col && !stop && i === preIdx;
+    return li(dn ? 'done' : cu ? (over ? 'cur over' : 'cur') : '', p[0], dn ? d5(p[1]) : cu ? aiDaysTxt(c) + (over ? ' · over SLA' : '') : '');
+  }).join('') + AI_TIMELINE.map(function (t, i) {
+    var dn = col && (i < m[3] || done), cu = col && !done && i === m[3];
+    return li(dn ? 'done' : cu ? (over ? 'cur over' : 'cur') : '', t, dn ? aiMocDate(c, i) : cu ? aiDaysTxt(c) + (over ? ' · over SLA' : '') : '');
+  }).join('');
+  return (stop ? '<div class="notice warning">Stopped: ' + esc(c.lyDoDung || '-') + (c.ngayDung ? ' · ' + esc(c.ngayDung) : '') + '</div>' : '') + '<ul class="ai-tl ph-tl">' + h + '</ul>';
+}
+function phRounds(c) {
+  var rs = ivRounds(c.ma);
+  if (!rs.length) return '<div class="muted">No interview yet.</div>';
+  return rs.map(function (r, i) {
+    var res = r.ketQua ? '<span class="tag ' + (r.ketQua === 'Pass' ? 'green' : r.ketQua === 'Fail' ? 'red' : 'amber') + '">' + esc(r.ketQua) + '</span>' : '';
+    var att = r.diemDanh ? '<span class="tag gray">' + esc(r.diemDanh) + '</span>' : '';
+    var sub = [r.xuong && deptLabel(r.xuong), r.nguonNIC && String(r.nguonNIC).toUpperCase(), r.chonXuong && 'Workshops ' + r.chonXuong, r.doiDen && 'Moved to ' + String(r.doiDen).slice(0, 5), r.walkIn === '1' && 'Walk-in'].filter(Boolean).join(' · ');
+    var note = [r.danhGia, r.ghiChu].filter(Boolean).join(' | ');
+    return '<div class="ph-ivr"><div class="ph-ivr-top"><b>Round ' + (r.lan || i + 1) + ' · ' + esc(String(r.ngayPV || '').split(' ')[0]) + '</b>' + att + res + '</div>' +
+      (sub ? '<small data-no-i18n>' + esc(sub) + '</small>' : '') + (note ? '<p data-no-i18n>' + esc(note.length > 220 ? note.slice(0, 220) + '…' : note) + '</p>' : '') + '</div>';
+  }).join('');
+}
+function phProfile(c) {
+  var lm = isLM(), y = (String(c.ngaySinh || '').match(/(19|20)\d{2}/) || [''])[0], n = ivRounds(c.ma).length, st = c.buoc === 'Dừng';
+  var tags = (isHist(c) ? '<span class="tag gray">History</span>' : '') + (n >= 2 ? '<span class="tag amber">Interviewed ' + n + ' Times</span>' : '') + '<span class="tag ' + (st ? 'gray' : c.buoc === 'Onboard' ? 'green' : 'blue') + '">' + esc(st ? 'Stopped' : stepEn(c.buoc)) + '</span>';
+  var rows = [['Date of Birth', c.ngaySinh], ['Gender', c.gioiTinh], !lm && ['Phone', c.sdt], !lm && ['Address', c.noiO], ['Position', c.viTri], ['Department', deptLabel(c.xuong)], ['Source', srcOf(c)], ['Line Manager', c.lm],
+    !lm && ['Current / Expected Salary', [c.luongHienTai, c.luongKyVong].filter(Boolean).join(' / ')], !lm && ['Offer', [c.offerGross, c.phuCap].filter(Boolean).join(' · ')],
+    ['Health Check', [c.ngayKham, c.noiKham, c.ketQuaKham].filter(Boolean).join(' · ')], ['Onboard Date', c.ngayOnboard], ['Work History', c.lichSuLamViec], ['Notes', c.ghiChu]].filter(function (r) { return r && r[1]; });
+  var hist = lm ? '' : '<div class="ph-sec">History</div><div class="ph-card" id="phHist">' + (S.history && S.history.ma === c.ma ? renderHistory(S.history.rows) : '<button class="btn small" data-action="ph-hist" data-ma="' + esc(c.ma) + '">View History</button>') + '</div>';
+  return '<button class="ph-back" data-action="ph-prof-back">' + CHEV_L + 'Back</button>' +
+    '<div class="ph-card ph-person ph-hit"><div class="ph-pinfo"><b data-no-i18n>' + esc(c.hoTen) + (y ? ' · ' + y : '') + '</b><span data-no-i18n>' + esc(c.ma) + (c.viTri ? ' · ' + esc(c.viTri) : '') + '</span><span class="ph-tags">' + tags + '</span></div><div class="ph-pact">' + (lm ? '' : phTel(c)) + '</div></div>' +
+    '<div class="ph-sec">Process</div><div class="ph-card">' + phProcess(c) + '</div>' +
+    '<div class="ph-sec">Interviews · ' + n + '</div><div class="ph-card">' + phRounds(c) + '</div>' +
+    '<div class="ph-sec">Profile</div><div class="ph-card"><dl class="ai-prof ph-dl">' + rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd data-no-i18n>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl></div>' + hist;
 }
 function phSearch() {
   return '<div class="ph-search"><input id="phQ" type="search" value="' + esc(phState().q) + '" placeholder="Name, phone, birth year or interview date" aria-label="Search" autocomplete="off"><button class="ph-x" data-action="ph-search-close" aria-label="Close">×</button></div>' +
@@ -8591,8 +8662,9 @@ function swapParts(html, sels) {
 }
 function renderPhone() {
   var P = phState(), f = phF(), lm = S.user && S.user.quyen === 'Line Manager';
-  var title = P.search ? 'Search' : P.list ? '' : { home: 'Home', rec: 'Recruitment', hc: 'Headcount' }[P.tab];
-  var body = P.search ? phSearch() : P.list ? phListView(f) : P.tab === 'home' ? phHome(f) : P.tab === 'rec' ? phRec(f) : phHc(f);
+  var pc = P.prof && findCand(P.prof); if (P.prof && !pc) P.prof = null;
+  var title = pc ? '' : P.search ? 'Search' : P.list ? '' : { home: 'Home', rec: 'Recruitment', hc: 'Headcount' }[P.tab];
+  var body = pc ? phProfile(pc) : P.search ? phSearch() : P.list ? phListView(f) : P.tab === 'home' ? phHome(f) : P.tab === 'rec' ? phRec(f) : phHc(f);
   var ini = String((S.user && (S.user.ten || S.user.email)) || '-').trim().charAt(0).toUpperCase();
   var tabs = (lm ? [['hc', 'Headcount']] : [['home', 'Home'], ['rec', 'Recruitment'], ['hc', 'Headcount']]).map(function (x) {
     return '<button class="' + (P.tab === x[0] && !P.search && !P.fromSearch ? 'on' : '') + '" data-action="ph-tab" data-t="' + x[0] + '" aria-current="' + (P.tab === x[0]) + '">' + PH_ICON[x[0]] + '<span>' + x[1] + '</span></button>';
@@ -10658,7 +10730,7 @@ function renderCal() {
     cells += '<button class="' + cls + '" data-action="cal-day" data-k="' + k + '">' + d + '</button>';
   }
   var sel = C.a ? keyStr(Math.min(C.a, C.b || C.a)) + (C.b && C.b !== C.a ? ' → ' + keyStr(Math.max(C.a, C.b)) : '') : '';
-  return '<div class="cal-pop" role="dialog" aria-label="Select Dates"><div class="cal-head"><b>' + m.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) + '</b><span><button class="btn small" data-action="cal-nav" data-d="-1" aria-label="Previous month">‹</button><button class="btn small" data-action="cal-nav" data-d="1" aria-label="Next month">›</button></span></div>' +
+  return '<div class="cal-pop" role="dialog" aria-label="Select Dates"><div class="cal-head"><b>' + m.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) + '</b><span><button class="btn small" data-action="cal-nav" data-d="-1" aria-label="Previous month">' + CHEV_L + '</button><button class="btn small" data-action="cal-nav" data-d="1" aria-label="Next month">' + CHEV_R + '</button></span></div>' +
     '<div class="cal-grid"><i>Mo</i><i>Tu</i><i>We</i><i>Th</i><i>Fr</i><i>Sa</i><i>Su</i>' + cells + '</div>' +
     '<div class="cal-foot"><b>' + sel + '</b><span><button class="btn small" data-action="cal-clear">Clear</button><button class="btn small primary" data-action="cal-apply"' + (C.a ? '' : ' disabled') + '>Apply</button></span></div></div>';
 }
@@ -11258,8 +11330,8 @@ function renderPre() {
   var pg = P.page || 0;
   var mid = '<div class="panel pre-col"><div class="pre-tabs"><div class="tabs" role="tablist">' + ['Page 1', 'Page 2', 'Relationship Declaration'].map(function (t, j) {
       return '<button class="tab' + (j === pg ? ' active' : '') + '" role="tab" aria-selected="' + (j === pg) + '" data-action="pre-page" data-p="' + j + '">' + t + '</button>';
-    }).join('') + '</div><span class="pre-nav"><button class="btn small" data-action="pre-cur" data-i="' + Math.max(cur - 1, 0) + '" aria-label="Previous"' + (cur > 0 ? '' : ' disabled') + '>‹</button><b>' + (n ? cur + 1 : 0) + ' / ' + n + '</b>' +
-    '<button class="btn small" data-action="pre-cur" data-i="' + Math.min(cur + 1, Math.max(n - 1, 0)) + '" aria-label="Next"' + (cur < n - 1 ? '' : ' disabled') + '>›</button></span></div>' +
+    }).join('') + '</div><span class="pre-nav"><button class="btn small" data-action="pre-cur" data-i="' + Math.max(cur - 1, 0) + '" aria-label="Previous"' + (cur > 0 ? '' : ' disabled') + '>' + CHEV_L + '</button><b>' + (n ? cur + 1 : 0) + ' / ' + n + '</b>' +
+    '<button class="btn small" data-action="pre-cur" data-i="' + Math.min(cur + 1, Math.max(n - 1, 0)) + '" aria-label="Next"' + (cur < n - 1 ? '' : ' disabled') + '>' + CHEV_R + '</button></span></div>' +
     '<div class="pre-paper" id="prePaper" data-no-i18n>' + (n ? prePaperHtml(P.rows[cur], pg) : '') + '</div>';
   P.rows.forEach(function (r, i) {
     var inp = function (k, lbl, wide, list) { return '<div class="field' + (wide ? ' wide' : '') + '"><label>' + lbl + '</label><input data-pre-i="' + i + '" data-pre-k="' + k + '" value="' + e(r[k] || '') + '"' + (list ? ' list="' + list + '"' : '') + '></div>'; };
@@ -12548,13 +12620,19 @@ var A = {
   },
   'row-add': function (el) { var K = el.getAttribute('data-t'), t = tname(K); var o = {}; S.data.schema[t].forEach(function (f) { o[f[0]] = ''; }); if (t === 'DANH_BA') o.daXacNhan = 'Không'; if (SITE_T[t]) o.nhaMay = curSite(); S.edit[K].push(o); render(); },
   'row-delete': function (el) { var t = el.getAttribute('data-t'); S.edit[t].splice(+el.getAttribute('data-i'), 1); render(); },
-  'ph-tab': function (el) { var P = phState(); P.tab = el.getAttribute('data-t'); P.list = null; P.search = false; P.fromSearch = false; P.menu = false; render(); window.scrollTo(0, 0); },
+  'ph-tab': function (el) { var P = phState(); P.tab = el.getAttribute('data-t'); P.list = null; P.prof = null; P.search = false; P.fromSearch = false; P.menu = false; render(); window.scrollTo(0, 0); },
+  'ph-prof': function (el) { var P = phState(); P.prof = el.getAttribute('data-ma'); P.profY = window.scrollY; P.menu = false; render(); window.scrollTo(0, 0); },
+  'ph-prof-back': function () { var P = phState(), y = P.profY || 0; P.prof = null; render(); window.scrollTo(0, y); },
+  'ph-hist': function (el) {
+    var ma = el.getAttribute('data-ma'); el.disabled = true;
+    call('history', { ma: ma }).then(function (rows) { S.history = { ma: ma, rows: rows }; var b = $('phHist'); if (b) b.innerHTML = renderHistory(rows); }).catch(function (e) { el.disabled = false; fail(e); });
+  },
   'ph-attf': function (el) { ivState().attF = el.getAttribute('data-v') || ''; render(); },
   'ph-sub': function (el) { phState().sub[el.getAttribute('data-t')] = el.getAttribute('data-v'); render(); },
   'ph-list': function (el) { phState().list = el.getAttribute('data-k'); render(); window.scrollTo(0, 0); },
   'ph-back': function () { var P = phState(); if (P.fromSearch) { P.search = true; P.fromSearch = false; } P.list = null; render(); },
   'ph-iv': function (el) { var P = phState(); P.list = el.getAttribute('data-k'); P.search = false; P.fromSearch = true; render(); window.scrollTo(0, 0); },
-  'ph-search': function () { var P = phState(); P.search = true; P.menu = false; render(); var q = $('phQ'); if (q) q.focus(); },
+  'ph-search': function () { var P = phState(); P.search = true; P.prof = null; P.menu = false; render(); var q = $('phQ'); if (q) q.focus(); },
   'ph-search-close': function () { var P = phState(); P.search = false; P.q = ''; render(); },
   'ph-menu': function () { phState().menu = !phState().menu; render(); },
   'ph-desktop': function () { S.phoneOff = true; phState().menu = false; render(); },
