@@ -7107,7 +7107,7 @@ body.iv-rail .content { max-width: none; padding: 14px 20px 0; }
 .iv2-chips { display: flex; gap: 6px; }
 .iv2-chip { border: 1px solid #DADADF; background: #fff; border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; }
 .iv2-chip.on { background: #1B2024; color: #fff; border-color: #1B2024; }
-.iv2-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.iv2-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scroll-padding-top: 44px; }
 .iv2-t { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
 .iv2-t thead th { position: sticky; top: 0; z-index: 2; background: #FAFAFB; text-align: left; font-weight: 600; color: #555; padding: 10px 12px; border-bottom: 1px solid #E4E4E7; white-space: nowrap; }
 .iv2-t td { padding: 9px 12px; border-bottom: 1px solid #F0F0F2; vertical-align: middle; font-weight: 400 !important; color: #222 !important; }
@@ -7125,6 +7125,8 @@ body.iv-rail .content { max-width: none; padding: 14px 20px 0; }
 .iv2-name { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
 .iv2-name:hover b { text-decoration: underline; }
 .iv2-clip { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 340px; }
+/* style bảng chung ép cột 4 không xuống dòng: mở lại cho cột Experience / Notes */
+.iv2-t.iv2-sel td:nth-child(4), .iv2-t.iv2-sel td:nth-child(5) { white-space: normal; min-width: 140px; max-width: 340px; overflow-wrap: anywhere; }
 .iv2-attc { white-space: nowrap; display: flex; align-items: center; gap: 6px; }
 .iv2-att { min-width: 72px; height: 32px; border-radius: 6px; border: 1px solid #1B2024; background: #1B2024; color: #fff; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
 .iv2-att.att-late { background: #FFF4CC; border-color: #F2D272; color: #7A5A00; }
@@ -7170,7 +7172,7 @@ body.iv-rail .content { max-width: none; padding: 14px 20px 0; }
 /* điện thoại */
 .ph-ivhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 2px 8px; }
 .ph-ivt2 { color: #D0021B; font-size: 17px; line-height: 1.25; }
-.ph-ses { width: auto; max-width: 52%; min-height: 34px; font-size: 13px; }
+.ph-ses { width: auto; flex: none; max-width: 62%; min-height: 34px; font-size: 13px; }
 .ph-lock { position: sticky; top: 0; z-index: 3; background: #F4F4F6; padding: 6px 0; }
 .ph-ivseg { position: sticky; top: 0; z-index: 4; }
 .ph-grp { font-size: 12.5px; font-weight: 700; color: #737373; margin: 8px 4px -2px; }
@@ -9367,17 +9369,30 @@ function ivTags(x, short) {
 function ivSex(c) { var g = String(c.gioiTinh || '').trim(); return g === 'Nữ' ? 'F' : g === 'Nam' ? 'M' : ''; }
 function ivYear(c) { var m = String(c.ngaySinh || c.namSinh || '').match(/(19|20)\d{2}/); return m ? m[0] : ''; }
 // Kinh nghiệm chữ tự do: tách được "Công ty - việc 2020-2023" thì ra timeline, không thì để nguyên văn (không đoán)
+// Một dòng nhiều mốc: tách theo mốc. Còn năm nào không xếp được vào mốc thì giữ nguyên văn, tránh hụt số năm.
 function ivExp(s) {
   var txt = String(s || '').trim(); if (!txt) return { raw: '', items: [], years: 0 };
-  var parts = txt.split(/\n|;|•/).map(function (p) { return p.trim(); }).filter(Boolean), items = [], nowY = new Date().getFullYear();
-  parts.forEach(function (p) {
-    var m = p.match(/((?:19|20)\d{2})\s*(?:-|–|—|đến|to)\s*((?:19|20)\d{2}|nay|hiện tại|hien tai|now|present)/i);
-    if (!m) return;
-    var a = +m[1], b = /^\d/.test(m[2]) ? +m[2] : nowY, rest = p.replace(m[0], '').replace(/[()\[\],:]+\s*$/, '').replace(/^\s*[-–:,]\s*/, '').trim();
-    var bits = rest.split(/\s+[-–]\s+|,\s*|:\s*/).map(function (z) { return z.trim(); }).filter(Boolean);
-    items.push({ place: bits[0] || rest, role: bits.slice(1).join(' · '), a: a, b: b, now: !/^\d/.test(m[2]) });
-  });
-  if (!items.length) return { raw: txt, items: [], years: 0 };
+  var raw = { raw: txt, items: [], years: 0 }, items = [], nowY = new Date().getFullYear(), YEAR = /(?:19|20)\d{2}/;
+  var RANGE = /((?:19|20)\d{2})\s*(?:-|–|—|đến|to)\s*((?:19|20)\d{2}|nay|hiện tại|hien tai|now|present)/gi;
+  var clean = function (z) { return z.replace(/\(\s*\)|\[\s*\]/g, ' ').replace(/^(?:[\s,.:\-–—)\]]|(?:từ|from)(?=\s|$))+/i, '').replace(/(?:[\s,.:\-–—(\[]|\s(?:từ|from))+$/i, '').replace(/^(?:từ|from)$/i, '').trim(); };
+  var parts = txt.split(/\n|;|•/).map(function (p) { return p.trim(); }).filter(Boolean);
+  for (var i = 0; i < parts.length; i++) {
+    var p = parts[i], ms = [], m; RANGE.lastIndex = 0;
+    while ((m = RANGE.exec(p))) ms.push({ at: m.index, end: m.index + m[0].length, a: m[1], b: m[2] });
+    if (!ms.length) { if (YEAR.test(p)) return raw; continue; }
+    var before = clean(p.slice(0, ms[0].at)), after = clean(p.slice(ms[ms.length - 1].end));
+    if (ms.length > 1 && before && after) return raw;
+    for (var j = 0; j < ms.length; j++) {
+      var r = ms[j], rest;
+      if (ms.length === 1) rest = clean(p.slice(0, r.at) + ' ' + p.slice(r.end));
+      else if (!before) rest = clean(p.slice(r.end, j + 1 < ms.length ? ms[j + 1].at : p.length));
+      else rest = clean(p.slice(j ? ms[j - 1].end : 0, r.at));
+      if (YEAR.test(rest)) return raw;
+      var open = !/^\d/.test(r.b), bits = rest.split(/\s+[-–]\s+|,\s*|:\s*/).map(function (z) { return z.trim(); }).filter(Boolean);
+      items.push({ place: bits[0] || rest, role: bits.slice(1).join(' · '), a: +r.a, b: open ? nowY : +r.b, now: open });
+    }
+  }
+  if (!items.length) return raw;
   items.sort(function (x, y) { return y.b - x.b || y.a - x.a; });
   return { raw: txt, items: items, years: items.reduce(function (s2, x) { return s2 + Math.max(0, x.b - x.a); }, 0) };
 }
@@ -9407,7 +9422,7 @@ function ivSelection(list, view) {
   var head = '<tr><th>#</th><th>Candidate</th><th>Education</th><th>Experience</th><th>Notes</th>' + ws.map(function (w) { return '<th class="iv2-wsh" title="' + esc(deptLabel(w)) + '">' + esc(IV_WS_SHORT[w] || deptLabel(w)) + ' ' + cnt[w] + '</th>'; }).join('') + (I.hide ? '<th>Final</th>' : '') + '</tr>';
   var rows = list.map(function (x, i) {
     var ma = x.c.ma, pk = ivPicks(x), ex = ivExp(x.c.lichSuLamViec), top = ex.items[0];
-    var expC = top ? esc(top.place) + (top.role ? ' · ' + esc(top.role) : '') + '<small>' + ex.years + ' yrs</small>' : ex.raw ? '<span class="iv2-clip">' + esc(ex.raw) + '</span>' : '—';
+    var expC = top ? '<span class="iv2-clip">' + esc(top.place) + (top.role ? ' · ' + esc(top.role) : '') + '</span><small>' + ex.years + ' yrs</small>' : ex.raw ? '<span class="iv2-clip">' + esc(ex.raw) + '</span>' : '—';
     var cells = ws.map(function (w) {
       var v = pk[w] || '', sym = v === 'Y' ? '✓' : v === 'N' ? '✕' : '·';
       return '<td class="iv2-wsc">' + (view ? '<span class="iv2-pick p-' + (v || 'e') + '">' + sym + '</span>' : '<button class="iv2-pick p-' + (v || 'e') + '" data-action="iv2-pick" data-ma="' + esc(ma) + '" data-w="' + esc(w) + '" aria-label="' + esc(deptLabel(w)) + ': ' + (v === 'Y' ? 'Passed' : v === 'N' ? 'Not Selected' : 'Empty') + '">' + sym + '</button>') + '</td>';
