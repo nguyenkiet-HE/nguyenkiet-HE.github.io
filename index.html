@@ -12202,7 +12202,7 @@ function renderSyncPanel() {
       }).join('') + '</tbody></table></div>';
     }
     if (p.removed.length) h += '<div class="mini">Removed: ' + p.removed.map(function (x) { return esc(x.hoTen) + ' (' + esc(x.ma) + ')'; }).join(', ') + '</div>';
-    h += '<div class="actions" style="margin-top:10px"><button class="btn primary" data-action="sync-apply" id="btnSyncApply">Apply Sync</button></div>';
+    h += '<div class="actions" style="margin-top:10px"><label class="btn" id="btnSyncLoad">Load Choices<input type="file" id="syncFile" accept=".json" hidden></label><button class="btn primary" data-action="sync-apply" id="btnSyncApply">Apply Sync</button></div>';
   }
   return h + '</div></div>';
 }
@@ -13081,6 +13081,13 @@ document.addEventListener('change', function (e) {
       if (!rows.length) throw new Error('No headcount rows found in the file.');
       return call('importHeadcount', { rows: rows, fileName: hf.name });
     }).then(function (r) { S.data.headcount = r.headcount; S.data.hcLog = r.hcLog; toast('Plan imported.'); render(); }).catch(fail);
+  }
+  if (t.id === 'syncFile' && t.files && t.files[0]) {
+    t.files[0].text().then(function (s) {
+      S.syncChoice = JSON.parse(s); render();
+      var n = S.syncPrev.conflicts.filter(function (c) { return S.syncChoice[c.key]; }).length;
+      toast(n + '/' + S.syncPrev.conflicts.length + ' conflicts selected.');
+    }).catch(fail);
   }
   if (t.hasAttribute('data-sync-key')) { S.syncChoice = S.syncChoice || {}; S.syncChoice[t.getAttribute('data-sync-key')] = t.value; }
   if (t.id === 'previewFactory') { S.previewFactory = t.value; $('previewBox').innerHTML = renderPreview(); }
