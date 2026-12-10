@@ -7836,7 +7836,7 @@ function parseVnDate(s) { var m = String(s || '').match(/(\d{1,2})\/(\d{1,2})\/(
 function todayStart() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
 var MAIL_STEPS = {
   'Thư mời phỏng vấn': ['Sàng lọc', 'Mời PV'],
-  'Nhờ HRBP xác nhận offer': ['Phỏng vấn', 'Đánh giá', 'HRBP duyệt offer'],
+  'Nhờ HRBP xác nhận offer': ['Đánh giá', 'HRBP duyệt offer'],
   'Đăng ký khám sức khỏe': ['Gửi offer', 'Khám sức khỏe'],
   'Đăng ký cổng an ninh': ['Mời PV', 'Phỏng vấn'],
   'Gửi danh sách NIC': ['Khám sức khỏe', 'Hồ sơ bản cứng'],
@@ -12420,7 +12420,7 @@ var A = {
   },
   'home-todo': function (el) {
     var t = (S.homeTodos || [])[+el.getAttribute('data-i')]; if (!t) return;
-    if (t.go === 'mail') { S.mailType = t.mailType; S.mailCards = []; S.mailView = 'compose'; S.mailSel = {}; (t.mas || []).forEach(function (c) { S.mailSel[c.ma] = true; }); S.mailAllSteps = true; S.filters.nhaMay = S.home.nhaMay; }
+    if (t.go === 'mail') { S.mailType = t.mailType; S.mailCards = []; S.mailView = 'compose'; S.mailSel = {}; (t.mas || []).forEach(function (c) { S.mailSel[c.ma] = true; }); S.mailAllSteps = false; S.filters.nhaMay = S.home.nhaMay; }
     if (t.go === 'candidates') { S.filters.buoc = t.buoc || ''; S.filters.ketQua = t.ketQua || ''; S.filters.nhaMay = S.home.nhaMay; S.filters.q = ''; }
     go(t.go);
   },
@@ -12569,7 +12569,7 @@ var A = {
     arr.forEach(function (c) { if (allOn) delete S.mailSel[c.ma]; else S.mailSel[c.ma] = true; });
     updateMailList(); markMailStale();
   },
-  'mail-type': function (el) { S.mailType = el.getAttribute('data-t'); S.mailCards = []; S.mailView = 'compose'; S.mailStale = false; S.mailCardTab = 0; S.mailView = 'compose'; render(); },
+  'mail-type': function (el) { S.mailType = el.getAttribute('data-t'); S.mailSel = {}; S.mailAllSteps = false; S.mailCards = []; S.mailView = 'compose'; S.mailStale = false; S.mailCardTab = 0; S.mailView = 'compose'; render(); },
   'mail-card': function (el) { S.mailCardTab = +el.getAttribute('data-i'); var y = window.scrollY; $('mailCards').innerHTML = renderMailCards(); window.scrollTo(0, y); var c = $('mailCard' + S.mailCardTab); if (c) c.scrollIntoView({ block: 'nearest' }); },
   'mail-clear': function () { S.mailSel = {}; S.mailCards = []; S.mailStale = false; updateMailList(); $('mailCards').innerHTML = ''; },
   'build-mail': buildMailCards,
