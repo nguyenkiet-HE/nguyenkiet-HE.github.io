@@ -9362,12 +9362,13 @@ function saveXlsx(rows, sheet, file) { var wb = XLSX.utils.book_new(); XLSX.util
 function renderTeams() {
   if (isLM()) return renderOnboarding();
   var lm = false, f = ovState().nhaMay, y = String(new Date().getFullYear());
-  var hc = hcCalc(y, f), pool = poolOf(f), today = todayStart();
+  // Kiệt 16/12: In Pipeline / Over SLA bỏ hồ sơ History (dữ liệu cũ trước mốc), chỉ còn tra bằng tìm kiếm; Joining / Onboarded giữ nguyên
+  var hc = hcCalc(y, f), pool = poolOf(f), rec = recOnbOf(f), today = todayStart();
   var POST = ['Đánh giá', 'HRBP duyệt offer', 'Gửi offer', 'Khám sức khỏe', 'Hồ sơ bản cứng'];
   var depts = lm ? [S.user.boPhan] : uniq(hc.rows.map(function (x) { return x.dept; }).concat(pool.map(function (c) { return c.xuong; }).filter(String)));
   // Plan / Current / Joining lấy đúng số của Headcount Plan (hcCalc) để mọi màn cùng một số
   var info = depts.map(function (d) {
-    var people = pool.filter(function (c) { return c.xuong === d && c.buoc !== 'Dừng' && (POST.indexOf(c.buoc) >= 0 || (c.ketQuaPV === 'Đạt' && c.buoc !== 'Onboard') || dKey(c.ngayOnboard) > todayKey()); });
+    var people = rec.filter(function (c) { return c.xuong === d && c.buoc !== 'Dừng' && (POST.indexOf(c.buoc) >= 0 || (c.ketQuaPV === 'Đạt' && c.buoc !== 'Onboard') || dKey(c.ngayOnboard) > todayKey()); });
     var row = hc.rows.filter(function (x) { return x.dept === d; })[0];
     var joinList = hcJoiningList(d, f);
     return { dept: d, people: people, plan: row ? row.plan : 0, current: row ? row.current : 0, joinList: joinList, joining: joinList.length,
