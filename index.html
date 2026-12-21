@@ -7202,6 +7202,41 @@ body.iv-rail .content { max-width: none; padding: 14px 20px 0; }
 .ph-walk .iv2-walk > input#iv2Walk { flex: 1 1 auto; font-size: 16px; }
 .ph-walk .iv2-quickadd input, .ph-walk .iv2-quickadd select { flex: 1 1 40%; font-size: 16px; }
 .ph-walk .iv2-sug { left: 0; width: 100%; }
+/* Stopped / Leavers, Onboarding, hàng bộ lọc Pipeline (21/12) */
+.panel.cand-filters { overflow: visible; }
+.ai-tools { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; }
+.ai-tools > * { flex: 0 0 auto; height: 40px; margin: 0; white-space: nowrap; }
+.ai-tools > input { flex: 0 1 190px; width: 190px; min-width: 130px; }
+.ai-tools > select { width: auto; }
+.sl-panel .panel-head { gap: 8px; flex-wrap: wrap; }
+.sl-panel .panel-head h2 { margin: 0; }
+.sl-panel .panel-head select { width: auto; height: 36px; min-height: 36px; padding-top: 0; padding-bottom: 0; }
+.sl-panel .panel-head .btn { height: 36px; }
+.sl-tabs { display: flex; gap: 8px; padding: 12px 16px; }
+.sl-tabs .btn { min-width: 104px; }
+.sl-table { table-layout: fixed; width: 100%; min-width: 760px; }
+.sl-table td { overflow-wrap: anywhere; }
+.sl-table .sl-sort { font: inherit; margin: -6px 0 -6px -10px; padding: 4px 10px; min-height: 0; }
+h2.onb-sec { font-size: 15px; margin: 24px 0 8px; }
+.onb-group { margin-bottom: 8px; }
+.onb-group.is-today { border: 1px solid var(--red-1); }
+.onb-day { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 18px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.onb-day:hover { background: var(--gray-1); }
+.onb-day b { font-size: 17px; min-width: 108px; font-variant-numeric: tabular-nums; }
+.onb-day-n { margin-left: auto; opacity: .75; }
+.onb-day svg { flex: 0 0 auto; transition: transform .15s ease; }
+.onb-day[aria-expanded="true"] svg { transform: rotate(180deg); }
+.onb-chev svg { transition: transform .15s ease; }
+[aria-expanded="true"] > .onb-chev svg { transform: rotate(90deg); }
+span.iv2-att, span.iv2-pick { display: inline-flex; align-items: center; justify-content: center; cursor: default; }
+.iv2-ci td.iv2-attc:has(> span) { display: table-cell; }
+.ph-app .sl-panel .panel-head h2 { flex: 1 1 100%; }
+.ph-app .sl-panel .panel-head .spacer { display: none; }
+.sl-cards { padding: 0 12px 12px; }
+.sl-card { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.sl-card b, .sl-card span { display: block; }
+.sl-card .sl-row { display: flex; justify-content: space-between; gap: 10px; }
+@media (max-width: 1100px) { .ai-tools { flex-wrap: wrap; justify-content: flex-end; } }
 </style>
 
 <style>
@@ -7997,10 +8032,10 @@ function isAdmin() { return S.user && (S.user.quyen === 'Admin' || S.user.quyen 
 function permOf(id) { if (isAdmin()) return { a: 'edit', x: 1 }; var m = S.data && S.data.perms && S.user ? S.data.perms[S.user.quyen] : null; return m && m[id] ? m[id] : null; }
 function isViewer() { var p = S.screen && permOf(S.screen); if (p) return p.a !== 'edit'; return S.user && ['HRBP', 'TA Manager', 'Line Manager', 'Xem báo cáo'].indexOf(S.user.quyen) >= 0; }
 function canExport() { var p = S.screen && permOf(S.screen); return p ? !!p.x : !isViewer(); }
-var EXPORT_ACTIONS = { 'cand-export': 1, 'onb-export': 1, 'iv-dl': 1, 'iv-zip': 1, 'iv-gate-copy': 1, 'bulk-export': 1, 'af-export': 1, 'af-print': 1, 'af-word': 1, 'pre-print': 1, 'pre-docx': 1, 'hrt-copy': 1, 'hrt-xlsx': 1 };
+var EXPORT_ACTIONS = { 'sl-export': 1, 'cand-export': 1, 'onb-export': 1, 'iv-dl': 1, 'iv-zip': 1, 'iv-gate-copy': 1, 'bulk-export': 1, 'af-export': 1, 'af-print': 1, 'af-word': 1, 'pre-print': 1, 'pre-docx': 1, 'hrt-copy': 1, 'hrt-xlsx': 1 };
 function isLM() { return S.user && S.user.quyen === 'Line Manager'; }
 // LM: không Home, không Interviews/After/Import, không Tools/Settings; chỉ Candidates, Headcount (xem), My Team
-var LM_SCREENS = { candidates: 1, profile: 1, headcount: 1, myteam: 1, password: 1 };
+var LM_SCREENS = { interviews: 1, candidates: 1, profile: 1, headcount: 1, myteam: 1, password: 1 };
 // Q3: bảng phân quyền tick (chỉ Admin): dòng = màn theo menu, cột = 5 vai, mỗi ô None / View / Edit (+ Export ở màn có xuất file)
 function renderPermPanel() {
   if (!isAdmin() || !S.data.perms) return '';
@@ -8164,6 +8199,8 @@ function loadAll() {
     S.data = d; S.user = d.user; S.version = d.version;
     if (S.filters.nhaMay === '' && !S._factoryInit) { S.filters.nhaMay = d.user.nhaMay || ''; S.previewFactory = d.user.nhaMay || ''; S._factoryInit = true; }
     if (!S.mailType) S.mailType = d.lists.mailTypes[0];
+    // LM: Candidates mặc định All, lọc theo ngày onboard, không chọn nhà máy
+    if (isLM() && !S.filters.lm) S.filters = { q: '', nhaMay: d.user.nhaMay || '', xuong: '', buoc: '', ketQua: '', ngayPV: '', preset: '', dateKind: 'ngayOnboard', lm: 1 };
     return d;
   });
 }
@@ -8386,7 +8423,7 @@ function gsRender() {
     var n = ivRounds(c.ma).length, st = c.buoc === 'Dừng';
     var tags = (isHist(c) ? '<span class="tag gray">History</span>' : '') + (n >= 2 ? '<span class="tag amber">Interviewed ' + n + ' Times</span>' : '') + (!st ? '<span class="tag ' + (c.buoc === 'Onboard' ? 'green' : 'blue') + '">' + esc(stepEn(c.buoc)) + '</span>' : '');
     var y = (String(c.ngaySinh || '').match(/(19|20)\d{2}/) || [''])[0];
-    var sub = [gsMarkPhone(c.sdt, dq.length >= 3 ? dq : ''), esc(deptLabel(c.xuong)), esc(srcOf(c)), st ? esc('Stopped: ' + (c.lyDoDung || '-') + (c.ngayDung ? ' ' + c.ngayDung : '')) : (c.ngayPV ? 'Interview ' + esc(String(c.ngayPV).slice(0, 10)) : '')].filter(Boolean).join(' · ');
+    var sub = [gsMarkPhone(c.sdt, dq.length >= 3 ? dq : ''), esc(deptLabel(c.xuong)), isLM() ? '' : esc(srcOf(c)), st ? esc('Stopped: ' + (c.lyDoDung || '-') + (c.ngayDung ? ' ' + c.ngayDung : '')) : (c.ngayPV ? 'Interview ' + esc(String(c.ngayPV).slice(0, 10)) : '')].filter(Boolean).join(' · ');
     return '<button type="button" class="gs-item" role="option" data-action="open-profile" data-ma="' + esc(c.ma) + '"><span class="gs-main"><span><b data-no-i18n>' + esc(c.hoTen) + '</b>' + (y ? ' · ' + y : '') + '</span>' + tags + '</span><span class="gs-sub" data-no-i18n>' + sub + '</span><span class="gs-go">Open</span></button>';
   }).join('');
   if (ss.length) h += sec('Interviews', ss.length) + ss.slice(0, 4).map(function (s) {
@@ -8486,8 +8523,8 @@ var PH_ATT = ['In', 'Late', 'Out', 'Left'];
 function attOf(pv) { return (pv && pv.diemDanh) || 'In'; }
 function phRec(f) {
   var P = phState(), view = isViewer() || (S.user && S.user.quyen === 'Line Manager');
-  var tabs = '<div class="ph-seg" role="tablist">' + [['interviews', 'Interviews'], ['pipeline', 'Pipeline']].map(function (x) { return '<button role="tab" aria-selected="' + (P.sub.rec === x[0]) + '" class="' + (P.sub.rec === x[0] ? 'on' : '') + '" data-action="ph-sub" data-t="rec" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
-  if (P.sub.rec === 'pipeline') {
+  var tabs = isLM() ? '' : '<div class="ph-seg" role="tablist">' + [['interviews', 'Interviews'], ['pipeline', 'Pipeline']].map(function (x) { return '<button role="tab" aria-selected="' + (P.sub.rec === x[0]) + '" class="' + (P.sub.rec === x[0] ? 'on' : '') + '" data-action="ph-sub" data-t="rec" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+  if (P.sub.rec === 'pipeline' && !isLM()) {
     var pool = recOf(f);
     return tabs + '<div class="ph-card">' + AI_COLS.map(function (col) { var n = pool.filter(function (c) { return aiColOf(c) === col.k; }).length; return phRow('ai:' + col.k, col.t, n); }).join('') +
       phRow('ai:onb', 'Onboarded', pool.filter(function (c) { return c.buoc === 'Onboard'; }).length) + '</div>';
@@ -8502,7 +8539,7 @@ function phIv(f, dates, view) {
   var sel = '<select id="iv2Ses" class="ph-ses" aria-label="Session">' + (dates.map(function (d) { return '<option value="' + d + '"' + (d === I.ngay ? ' selected' : '') + '>' + esc(ivSesLabel(d)) + '</option>'; }).join('') || '<option>-</option>') + '</select>';
   var h = '<div class="ph-ivhead"><b class="ph-ivt2">Interview ' + esc(String(I.ngay || '-').slice(0, 5)) + ' · ' + esc(f) + '</b>' + sel + '</div>' +
     '<div class="ph-seg ph-ivseg" role="tablist">' + [['checkin', 'Check-In'], ['passed', 'Passed']].map(function (x) { return '<button role="tab" aria-selected="' + (t === x[0]) + '" class="' + (t === x[0] ? 'on' : '') + '" data-action="ph-ivtab" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
-  var grpHead = function (x, last) { var g = x.pv.walkIn === '1' ? 'Walk-in' : PH_GRP[ivGroup(x.c)]; return g !== last ? '<div class="ph-grp">' + g + '</div>' : ''; };
+  var grpHead = function (x, last) { var g = x.pv.walkIn === '1' ? 'Walk-in' : isLM() ? '' : PH_GRP[ivGroup(x.c)]; return g && g !== last ? '<div class="ph-grp">' + g + '</div>' : ''; };
   if (t === 'passed') {
     var pl = list.filter(ivPassed), ws = uniq([].concat.apply([], pl.map(ivPassWs))), wf = ws.indexOf(I.phWs) >= 0 ? I.phWs : '';
     var shownP = wf ? pl.filter(function (x) { return ivPassWs(x).indexOf(wf) >= 0; }) : pl, lastP = '';
@@ -8586,14 +8623,14 @@ function phSearchRes() {
     var n = ivRounds(c.ma).length, st = c.buoc === 'Dừng';
     var tags = (isHist(c) ? '<span class="tag gray">History</span>' : '') + (n >= 2 ? '<span class="tag amber">Interviewed ' + n + ' Times</span>' : '') + '<span class="tag ' + (st ? 'gray' : c.buoc === 'Onboard' ? 'green' : 'blue') + '">' + esc(st ? 'Stopped' : stepEn(c.buoc)) + '</span>';
     var y = (String(c.ngaySinh || '').match(/(19|20)\d{2}/) || [''])[0];
-    return '<div class="ph-card ph-person ph-hit"><button class="ph-pinfo ph-open" data-action="ph-prof" data-ma="' + esc(c.ma) + '"><b data-no-i18n>' + esc(c.hoTen) + (y ? ' · ' + y : '') + '</b><span data-no-i18n>' + gsMarkPhone(phPhone(c), dq.length >= 3 ? dq : '') + '</span><span class="ph-meta">' + esc(deptLabel(c.xuong)) + ' · ' + esc(srcOf(c)) + (c.ngayPV ? ' · Interview ' + esc(String(c.ngayPV).slice(0, 5)) : '') + '</span><span class="ph-tags">' + tags + '</span></button><div class="ph-pact">' + phTel(c) + '</div></div>';
+    return '<div class="ph-card ph-person ph-hit"><button class="ph-pinfo ph-open" data-action="ph-prof" data-ma="' + esc(c.ma) + '"><b data-no-i18n>' + esc(c.hoTen) + (y ? ' · ' + y : '') + '</b><span data-no-i18n>' + gsMarkPhone(phPhone(c), dq.length >= 3 ? dq : '') + '</span><span class="ph-meta">' + esc(deptLabel(c.xuong)) + (isLM() ? '' : ' · ' + esc(srcOf(c))) + (c.ngayPV ? ' · Interview ' + esc(String(c.ngayPV).slice(0, 5)) : '') + '</span><span class="ph-tags">' + tags + '</span></button><div class="ph-pact">' + phTel(c) + '</div></div>';
   }).join('') + (cs.length > 20 ? '<div class="ph-more">+' + (cs.length - 20) + '</div>' : '');
   if (ss.length) h += sec('Interviews', ss.length) + ss.slice(0, 6).map(function (x) {
     var depts = uniq(x.list.map(function (c) { return deptLabel(c.xuong); }).filter(Boolean)).slice(0, 3).join(', ');
     return '<button class="ph-row" data-action="ph-iv" data-k="iv:' + ymd(x.d) + '|' + x.f + '"><span><b class="ph-ivt">Interview ' + dmyStr(x.d) + ' · ' + x.f + '</b><small>' + plural(x.list.length, 'candidate') + (depts ? ' · ' + esc(depts) : '') + '</small></span><b>' + CHEV_R + '</b></button>';
   }).join('');
   var lm = S.user && S.user.quyen === 'Line Manager';
-  var pages = (lm ? [['onb', 'Onboarding'], ['hc', 'Headcount']] : [['home', 'Home'], ['rec', 'Recruitment'], ['hc', 'Headcount']]).filter(function (x) { return foldVi(x[1]).indexOf(fq) >= 0; })
+  var pages = (lm ? [['onb', 'Onboarding'], ['rec', 'Interviews'], ['hc', 'Headcount']] : [['home', 'Home'], ['rec', 'Recruitment'], ['hc', 'Headcount']]).filter(function (x) { return foldVi(x[1]).indexOf(fq) >= 0; })
     .map(function (x) { return '<button class="ph-row" data-action="ph-tab" data-t="' + x[0] + '"><span>' + x[1] + '</span><b>' + CHEV_R + '</b></button>'; });
   if (foldVi('Desktop Version').indexOf(fq) >= 0) pages.push('<button class="ph-row" data-action="ph-desktop"><span>Desktop Version</span><b>' + CHEV_R + '</b></button>');
   if (pages.length) h += sec('Pages', pages.length) + '<div class="ph-card">' + pages.join('') + '</div>';
@@ -8635,7 +8672,7 @@ function phRounds(c) {
 function phProfile(c) {
   var lm = isLM(), y = (String(c.ngaySinh || '').match(/(19|20)\d{2}/) || [''])[0], n = ivRounds(c.ma).length, st = c.buoc === 'Dừng';
   var tags = (isHist(c) ? '<span class="tag gray">History</span>' : '') + (n >= 2 ? '<span class="tag amber">Interviewed ' + n + ' Times</span>' : '') + '<span class="tag ' + (st ? 'gray' : c.buoc === 'Onboard' ? 'green' : 'blue') + '">' + esc(st ? 'Stopped' : stepEn(c.buoc)) + '</span>';
-  var rows = [['Date of Birth', c.ngaySinh], ['Gender', c.gioiTinh], ['Phone', c.sdt], ['Address', c.noiO], ['Position', c.viTri], ['Department', deptLabel(c.xuong)], ['Source', srcOf(c)], ['Line Manager', c.lm],
+  var rows = [['Date of Birth', c.ngaySinh], ['Gender', c.gioiTinh], ['Phone', c.sdt], ['Address', c.noiO], ['Position', c.viTri], ['Department', deptLabel(c.xuong)], !isLM() && ['Source', srcOf(c)], ['Line Manager', c.lm],
     !isAllDept() && ['Current / Expected Salary', [c.luongHienTai, c.luongKyVong].filter(Boolean).join(' / ')], !isAllDept() && ['Offer', [c.offerGross, c.phuCap].filter(Boolean).join(' · ')],
     ['Health Check', [c.ngayKham, c.noiKham, c.ketQuaKham].filter(Boolean).join(' · ')], ['Onboard Date', c.ngayOnboard], ['Work History', c.lichSuLamViec], ['Notes', c.ghiChu]].filter(function (r) { return r && r[1]; });
   var hist = lm ? '' : '<div class="ph-sec">History</div><div class="ph-card" id="phHist">' + (S.history && S.history.ma === c.ma ? renderHistory(S.history.rows) : '<button class="btn small" data-action="ph-hist" data-ma="' + esc(c.ma) + '">View History</button>') + '</div>';
@@ -8648,25 +8685,21 @@ function phProfile(c) {
 // Điện thoại, tab Onboarding của LM (Kiệt 14/12): cùng số liệu với máy tính (onbData)
 function phOnb() {
   var D = onbData(), st = D.st, all = isAllDept();
-  var tile = function (k, label, n, note) { return '<button class="ph-card ph-tile" data-action="onb-card" data-k="' + k + '"><span>' + esc(label) + '</span><b>' + n + '</b>' + (note ? '<small>' + esc(note) + '</small>' : '') + '</button>'; };
-  var next = D.dates[0] || '', nextList = D.upcoming.filter(function (c) { return c.ngayOnboard === next; });
-  var h = '<div class="ph-tiles">' + tile('next', next ? 'Next Intake · ' + next.slice(0, 5) : 'Next Intake', nextList.length, onbBreakdown(nextList)) +
-    tile('later', 'Later Intakes', D.upcoming.length - nextList.length, D.dates.slice(1).map(function (d) { return d.slice(0, 5); }).join(' · ')) +
-    tile('done', 'Onboarded This Month', D.done.length, '') + tile('cancelled', 'Cancelled', D.cancelled.length, '') + '</div>';
+  var h = '<div class="ph-tiles">' + onbCards(D).map(function (c) { return '<button class="ph-card ph-tile" data-action="onb-card" data-k="' + c[0] + '"><span>' + esc(c[1]) + '</span><b>' + c[2] + '</b>' + (c[3] ? '<small>' + esc(c[3]) + '</small>' : '') + '</button>'; }).join('') + '</div>';
   if (all) {
     var depts = uniq(poolOf(S.user.nhaMay || 'PGHV').map(function (c) { return c.xuong; }).filter(String)).sort();
     h += '<select id="phOnbDept" class="ph-ses" aria-label="Department">' + options(depts.map(function (d) { return { v: d, t: deptLabel(d) }; }), st.dept, 'All Departments') + '</select>';
   }
   if (canExport()) h += '<button class="btn primary" data-action="onb-export" id="btnPhOnbExport">Export</button>';
   var people = function (list) { return list.map(function (c) { return phPerson(c, 'meta'); }).join(''); };
-  if (st.card === 'done' || st.card === 'cancelled') {
-    var l = st.card === 'done' ? D.done : D.cancelled;
-    h += '<div class="ph-grp">' + (st.card === 'done' ? 'Onboarded This Month' : 'Cancelled') + ' · ' + l.length + '</div>' + (people(l) || '<div class="ph-empty">-</div>');
-  }
-  if (!D.dates.length) return h + '<div class="ph-empty">No upcoming onboarding.</div>';
-  D.dates.forEach(function (d, i) {
-    var list = D.upcoming.filter(function (c) { return c.ngayOnboard === d; }), open = d in st.open ? st.open[d] : i === 0;
-    h += '<div class="ph-card"><button class="ph-row" data-action="onb-toggle" data-d="' + esc(d) + '" data-open="' + (open ? '1' : '') + '" aria-expanded="' + open + '"><span><b class="ph-ivt">' + esc(d) + ' · ' + list.length + (list.length === 1 ? ' person' : ' people') + '</b><small>' + esc(onbBreakdown(list)) + '</small></span><b>' + (open ? '▾' : '▸') + '</b></button></div>' + (open ? people(list) : '');
+  if (st.card === 'sl') h += slPanel(D.sl, all, 'data-action="onb-card" data-k=""');
+  if (st.card === 'done') h += '<div class="ph-grp">Onboarded This Month · ' + D.done.length + '</div>' + (people(D.done) || '<div class="ph-empty">-</div>');
+  if (!D.groups.length) return h + '<div class="ph-empty">No upcoming onboarding.</div>';
+  var sec = '';
+  D.groups.forEach(function (g) {
+    var open = onbOpen(D, g);
+    if (g.sec !== sec) { sec = g.sec; h += '<div class="ph-grp">' + sec + '</div>'; }
+    h += '<div class="ph-card"><button class="ph-row" data-action="onb-toggle" data-d="' + esc(g.date) + '" data-open="' + (open ? '1' : '') + '" aria-expanded="' + !!open + '"><span><b class="ph-ivt">' + esc(g.date) + ' · ' + onbCount(g) + '</b>' + (all ? '<small>' + esc(onbBreakdown(g.people)) + '</small>' : '') + '</span><b class="onb-chev">' + CHEV_R + '</b></button></div>' + (open ? people(g.people) : '');
   });
   return h;
 }
@@ -8686,14 +8719,14 @@ function swapParts(html, sels) {
 function renderPhone() {
   var P = phState(), f = phF(), lm = S.user && S.user.quyen === 'Line Manager';
   var pc = P.prof && findCand(P.prof); if (P.prof && !pc) P.prof = null;
-  var title = pc ? '' : P.search ? 'Search' : P.list ? '' : { home: 'Home', rec: 'Recruitment', hc: 'Headcount', onb: 'Onboarding' }[P.tab];
+  var title = pc ? '' : P.search ? 'Search' : P.list ? '' : { home: 'Home', rec: lm ? 'Interviews' : 'Recruitment', hc: 'Headcount', onb: 'Onboarding' }[P.tab];
   var body = pc ? phProfile(pc) : P.search ? phSearch() : P.list ? phListView(f) : P.tab === 'home' ? phHome(f) : P.tab === 'rec' ? phRec(f) : P.tab === 'onb' ? phOnb() : phHc(f);
   var ini = String((S.user && (S.user.ten || S.user.email)) || '-').trim().charAt(0).toUpperCase();
-  var tabs = (lm ? [['onb', 'Onboarding'], ['hc', 'Headcount']] : [['home', 'Home'], ['rec', 'Recruitment'], ['hc', 'Headcount']]).map(function (x) {
+  var tabs = (lm ? [['onb', 'Onboarding'], ['rec', 'Interviews'], ['hc', 'Headcount']] : [['home', 'Home'], ['rec', 'Recruitment'], ['hc', 'Headcount']]).map(function (x) {
     return '<button class="' + (P.tab === x[0] && !P.search && !P.fromSearch ? 'on' : '') + '" data-action="ph-tab" data-t="' + x[0] + '" aria-current="' + (P.tab === x[0]) + '">' + PH_ICON[x[0]] + '<span>' + x[1] + '</span></button>';
   }).join('');
   var menu = P.menu ? '<div class="ph-menu"><button data-action="open-password">Change Password</button><button data-action="ph-desktop">Desktop Version</button><button data-action="logout">Log Out</button></div>' : '';
-  return '<div class="ph-app" data-no-i18n-skip><header class="ph-top"><label class="ph-brand">ATS · <select id="phFactory" aria-label="Factory">' + options(['PGHV', 'PGTR'], f) + '</select></label>' +
+  return '<div class="ph-app" data-no-i18n-skip><header class="ph-top"><label class="ph-brand">ATS · ' + (lm ? esc(f) : '<select id="phFactory" aria-label="Factory">' + options(['PGHV', 'PGTR'], f) + '</select>') + '</label>' +
     '<button class="ph-ic" data-action="ph-search" aria-label="Search">' + PH_ICON.search + '</button><button class="ph-av" data-action="ph-menu" aria-label="Account">' + esc(ini) + '</button></header>' + menu +
     (title ? '<h1 class="ph-title">' + title + '</h1>' : '') + '<div class="ph-body">' + body + '</div><nav class="ph-tabs">' + tabs + '</nav></div>';
 }
@@ -8946,7 +8979,10 @@ function recOnbOf(f) { var m = mocKey(); return m ? poolOf(f).filter(function (c
 function pvRec(f) { var m = mocKey(); return pvPool(f).filter(function (x) { return !m || dKey(x.pv.ngayPV) >= m; }); }
 // v2: lần PV đã dời sang ngày khác (doiDen) không tính vào số liệu
 function pvPool(f) { return pvPoolAll(f).filter(function (x) { return !x.pv.doiDen; }); }
-function pvPoolAll(f) { var ok = {}; poolOf(f).forEach(function (c) { ok[c.ma] = c; }); return (S.data.interviews || []).filter(function (r) { return ok[r.ma]; }).map(function (r) { return { pv: r, c: ok[r.ma] }; }); }
+// LM xem màn Interviews của mọi xưởng bằng bộ dữ liệu riêng (không SĐT, không Nguồn); các màn khác giữ dữ liệu bộ phận mình
+function pvRows() { return (isLM() ? S.data.ivRows : S.data.interviews) || []; }
+function pvCands(f) { if (!isLM()) return poolOf(f); var real = realData(); return (S.data.ivPool || []).filter(function (c) { return c.removed !== 'Removed' && (!real || c.nguon !== 'Giả') && (!f || matchFactory(c, f)); }); }
+function pvPoolAll(f) { var ok = {}; pvCands(f).forEach(function (c) { ok[c.ma] = c; }); return pvRows().filter(function (r) { return ok[r.ma]; }).map(function (r) { return { pv: r, c: ok[r.ma] }; }); }
 function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function dmyStr(d) { return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); }
 function inR(s, a, b) { var d = parseVnDate(s); return !!d && d >= a && d < b; }
@@ -9303,58 +9339,72 @@ function repCanvas(f, a, s) {
   });
   return cv;
 }
-// ---------------- Onboarding (Line Manager, Kiệt 14/12): nhóm theo ngày onboard; All = theo dõi đào tạo ----------------
+// ---------------- Onboarding (Line Manager, Kiệt 14/12, 21/12): Today / Upcoming / Earlier This Month; All = theo dõi đào tạo ----------------
 function isAllDept() { return isLM() && S.user.boPhan === 'All'; }
 function onbData() {
   var st = S.onb = S.onb || { dept: '', open: {}, card: '' };
-  var t = todayKey(), month = Math.floor(t / 100);
-  var pool = poolOf(S.user.nhaMay || 'PGHV').filter(function (c) { return !st.dept || c.xuong === st.dept; });
+  var t = todayKey(), month = Math.floor(t / 100), f = S.user.nhaMay || 'PGHV';
+  var pool = poolOf(f).filter(function (c) { return !st.dept || c.xuong === st.dept; });
   var live = pool.filter(function (c) { return c.buoc !== 'Dừng' && dKey(c.ngayOnboard); });
   var byDate = function (a, b) { return dKey(a.ngayOnboard) - dKey(b.ngayOnboard) || String(a.xuong).localeCompare(String(b.xuong)) || String(a.hoTen).localeCompare(String(b.hoTen), 'vi'); };
+  var today = live.filter(function (c) { return dKey(c.ngayOnboard) === t; }).sort(byDate);
   var upcoming = live.filter(function (c) { return dKey(c.ngayOnboard) > t; }).sort(byDate);
-  var done = live.filter(function (c) { var d = dKey(c.ngayOnboard); return d <= t && Math.floor(d / 100) === month; }).sort(byDate);
-  var cancelled = pool.filter(function (c) { return c.buoc === 'Dừng' && (dKey(c.ngayOnboard) || c.ketQuaPV === 'Đạt'); }).sort(byDate);
+  var earlier = live.filter(function (c) { var d = dKey(c.ngayOnboard); return d < t && Math.floor(d / 100) === month; }).sort(byDate);
   var dates = uniq(upcoming.map(function (c) { return c.ngayOnboard; }));
-  return { st: st, upcoming: upcoming, done: done, cancelled: cancelled, dates: dates };
+  var past = uniq(earlier.map(function (c) { return c.ngayOnboard; })).reverse();
+  var sl = slData(pool, (S.data.leavers || []).filter(function (l) { return (l.nhaMay || 'PGHV') === f && (!st.dept || l.boPhan === st.dept); }));
+  var groups = [];
+  if (today.length) groups.push({ sec: 'Today', tag: 'Today', cls: 'red', date: today[0].ngayOnboard, people: today, open: true });
+  dates.forEach(function (d, i) { groups.push({ sec: 'Upcoming', tag: 'Upcoming', cls: 'amber', date: d, people: upcoming.filter(function (c) { return c.ngayOnboard === d; }), open: !today.length && i === 0 }); });
+  past.forEach(function (d) { groups.push({ sec: 'Earlier This Month', tag: 'Onboarded', cls: 'green', date: d, people: earlier.filter(function (c) { return c.ngayOnboard === d; }), open: false }); });
+  return { st: st, today: today, upcoming: upcoming, done: earlier.concat(today), dates: dates, groups: groups, sl: sl };
 }
 function onbBreakdown(list) {
   var n = {}; list.forEach(function (c) { var d = deptLabel(c.xuong); n[d] = (n[d] || 0) + 1; });
   return Object.keys(n).sort(function (a, b) { return n[b] - n[a]; }).map(function (d) { return d + ' ' + n[d]; }).join(' · ');
 }
+// 4 thẻ đầu trang: [khoá, nhãn, số, chú thích]
+function onbCards(D) {
+  var next = D.dates[0] || '', nextList = D.upcoming.filter(function (c) { return c.ngayOnboard === next; }), now = D.today.length;
+  var days = function (a) { return a.map(function (d) { return d.slice(0, 5); }).join(' · '); };
+  return [now ? ['next', 'Today · ' + D.today[0].ngayOnboard.slice(0, 5), now, onbBreakdown(D.today)] : ['next', next ? 'Next Intake · ' + next.slice(0, 5) : 'Next Intake', nextList.length, onbBreakdown(nextList)],
+    now ? ['later', 'Upcoming', D.upcoming.length, days(D.dates)] : ['later', 'Later Intakes', D.upcoming.length - nextList.length, days(D.dates.slice(1))],
+    ['done', 'Onboarded This Month', D.done.length, ''], ['sl', 'Stopped / Leavers', D.sl.total, '']];
+}
+function onbOpen(D, g) { return g.date in D.st.open ? D.st.open[g.date] : g.open; }
+function onbCount(g) { return g.people.length + (g.people.length === 1 ? ' person' : ' people'); }
 function renderOnboarding() {
   var D = onbData(), st = D.st, all = isAllDept();
-  var cols = ['name', 'dept', 'step', 'onb'];
-  var next = D.dates[0] || '', nextList = D.upcoming.filter(function (c) { return c.ngayOnboard === next; }), later = D.upcoming.filter(function (c) { return c.ngayOnboard !== next; });
-  var card = function (k, label, val, note) {
-    return '<button class="stat' + (st.card === k ? ' is-open' : '') + '" data-action="onb-card" data-k="' + k + '" aria-pressed="' + (st.card === k) + '"><span class="stat-label">' + esc(label) + '</span><span class="stat-value">' + esc(String(val)) + '</span><span class="stat-note">' + esc(note || '') + '</span></button>';
-  };
+  var cols = all ? ['name', 'dept', 'step'] : ['name', 'step'];
   var h = head('Onboarding · ' + (all ? 'All Departments' : deptLabel(S.user.boPhan)), '', canExport() ? '<button class="btn primary" data-action="onb-export" id="btnOnbExport">Export</button>' : '');
-  h += '<div class="stats ov-stats">' + card('next', next ? 'Next Intake · ' + next.slice(0, 5) : 'Next Intake', nextList.length, onbBreakdown(nextList)) +
-    card('later', 'Later Intakes', later.length, D.dates.slice(1).map(function (d) { return d.slice(0, 5); }).join(' · ')) +
-    card('done', 'Onboarded This Month', D.done.length, '') + card('cancelled', 'Cancelled', D.cancelled.length, 'before onboarding') + '</div>';
+  h += '<div class="stats ov-stats">' + onbCards(D).map(function (c) {
+    return '<button class="stat' + (st.card === c[0] ? ' is-open' : '') + '" data-action="onb-card" data-k="' + c[0] + '" aria-pressed="' + (st.card === c[0]) + '"><span class="stat-label">' + esc(c[1]) + '</span><span class="stat-value">' + esc(String(c[2])) + '</span><span class="stat-note">' + esc(c[3]) + '</span></button>';
+  }).join('') + '</div>';
   if (all) {
     var chip = function (v, t) { return '<button class="btn small' + (st.dept === v ? ' dark' : '') + '" data-action="onb-dept" data-v="' + esc(v) + '" aria-pressed="' + (st.dept === v) + '">' + esc(t) + '</button>'; };
     var depts = uniq(poolOf(S.user.nhaMay || 'PGHV').map(function (c) { return c.xuong; }).filter(String)).sort();
     h += '<div class="inline" style="margin:0 0 12px;flex-wrap:wrap;gap:8px">' + chip('', 'All') + depts.map(function (d) { return chip(d, deptLabel(d)); }).join('') + '</div>';
   }
-  if (st.card === 'done' || st.card === 'cancelled') {
-    var list = st.card === 'done' ? D.done : D.cancelled;
-    h += '<div class="panel ov-list" id="onbList"><div class="panel-head"><h2 style="margin:0">' + (st.card === 'done' ? 'Onboarded This Month' : 'Cancelled') + ' (' + list.length + ')</h2><button class="btn small" data-action="onb-card" data-k="">Close</button></div>' + candTable(list, cols) + '</div>';
-  }
-  if (!D.dates.length) return h + '<div class="empty">No upcoming onboarding.</div>';
-  D.dates.forEach(function (d, i) {
-    var people = D.upcoming.filter(function (c) { return c.ngayOnboard === d; });
-    var open = d in st.open ? st.open[d] : i === 0;
-    h += '<div class="panel"><div class="panel-head"><button class="linkbtn" data-action="onb-toggle" data-d="' + esc(d) + '" data-open="' + (open ? '1' : '') + '" aria-expanded="' + open + '"><b>' + (open ? '▾ ' : '▸ ') + esc(d) + ' · ' + people.length + (people.length === 1 ? ' person' : ' people') + '</b></button><span class="spacer"></span><span class="mini">' + esc(onbBreakdown(people)) + '</span></div>' + (open ? candTable(people, cols) : '') + '</div>';
+  if (st.card === 'sl') h += slPanel(D.sl, all, 'data-action="onb-card" data-k=""');
+  if (st.card === 'done') h += '<div class="panel ov-list" id="onbList"><div class="panel-head"><h2 style="margin:0">Onboarded This Month (' + D.done.length + ')</h2><button class="btn small" data-action="onb-card" data-k="">Close</button></div>' + candTable(D.done, cols.concat('onb')) + '</div>';
+  if (!D.groups.length) return h + '<div class="empty">No upcoming onboarding.</div>';
+  var sec = '';
+  D.groups.forEach(function (g) {
+    var open = onbOpen(D, g);
+    if (g.sec !== sec) { sec = g.sec; h += '<h2 class="onb-sec">' + sec + '</h2>'; }
+    h += '<div class="panel onb-group' + (g.sec === 'Today' ? ' is-today' : '') + '"><button class="onb-day" data-action="onb-toggle" data-d="' + esc(g.date) + '" data-open="' + (open ? '1' : '') + '" aria-expanded="' + !!open + '">' +
+      '<b>' + esc(g.date) + '</b><span class="tag ' + g.cls + '">' + g.tag + '</span><span class="onb-day-n">' + (all ? esc(onbBreakdown(g.people)) + ' · ' : '') + onbCount(g) + '</span>' +
+      '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>' + (open ? candTable(g.people, cols) : '') + '</div>';
   });
   return h;
 }
 // Export: đúng những người đang xem (upcoming + onboarded tháng này + cancelled, theo bộ lọc xưởng); All không có cột lương
 function candExportRows(list) {
   var salary = !isAllDept();
-  var head = ['ID', 'Full Name', 'Date Of Birth', 'Gender', 'Phone', 'Address', 'Source', 'Department', 'Position', 'Step', 'Result', 'Interview', 'Onboard'].concat(salary ? ['Current Salary', 'Expected Salary', 'Offer', 'Allowance'] : []);
+  var lm = isLM();
+  var head = ['ID', 'Full Name', 'Date Of Birth', 'Gender', 'Phone', 'Address'].concat(lm ? [] : ['Source'], ['Department', 'Position', 'Step', 'Result', 'Interview', 'Onboard']).concat(salary ? ['Current Salary', 'Expected Salary', 'Offer', 'Allowance'] : []);
   return [head].concat(list.map(function (c) {
-    return [c.ma, c.hoTen, c.ngaySinh || namSinh(c), c.gioiTinh, c.sdt, c.noiO, c.nguonNIC, deptLabel(c.xuong), c.viTri, c.buoc === 'Dừng' ? 'Cancelled' : stepEn(c.buoc), resEn(c.ketQuaPV), c.ngayPV, c.ngayOnboard].concat(salary ? [c.luongHienTai, c.luongKyVong, c.offerGross, c.phuCap] : []);
+    return [c.ma, c.hoTen, c.ngaySinh || namSinh(c), c.gioiTinh, c.sdt, c.noiO].concat(lm ? [] : [c.nguonNIC], [deptLabel(c.xuong), c.viTri, c.buoc === 'Dừng' ? 'Cancelled' : stepEn(c.buoc), resEn(c.ketQuaPV), c.ngayPV, c.ngayOnboard]).concat(salary ? [c.luongHienTai, c.luongKyVong, c.offerGross, c.phuCap] : []);
   }));
 }
 function saveXlsx(rows, sheet, file) { var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), sheet); XLSX.writeFile(wb, file + '-' + ymd(new Date()) + '.xlsx'); }
@@ -9417,7 +9467,7 @@ var IV_INFO = [['hoTen', 'Full Name'], ['ngaySinh', 'Date Of Birth'], ['gioiTinh
 function ivState() { if (!S.iv) S.iv = { ngay: '', f: (S.user && S.user.nhaMay === 'PGTR') ? 'PGTR' : 'PGHV', cur: '', open: '', d: {}, prev: '', edits: {}, sync: false, tab: '', hide: false, undo: {}, walk: null, resch: '', scroll: {}, curBy: {}, pending: false, phTab: 'checkin', phWs: '' }; return S.iv; }
 function ivGroup(c) { return (srcOf(c) === 'HE' ? 0 : 2) + (String(c.gioiTinh || '').trim() === 'Nữ' ? 0 : 1); }
 // v2: walk-in luôn cuối list (giữ số người trước), theo thứ tự thêm
-function ivSort(arr) { return arr.slice().sort(function (a, b) { var wa = a.pv && a.pv.walkIn === '1' ? 1 : 0, wb = b.pv && b.pv.walkIn === '1' ? 1 : 0; return wa - wb || (wa ? String(a.pv.id).localeCompare(String(b.pv.id)) : ivGroup(a.c) - ivGroup(b.c) || String(a.c.ma).localeCompare(String(b.c.ma))); }); }
+function ivSort(arr) { return arr.slice().sort(function (a, b) { var wa = a.pv && a.pv.walkIn === '1' ? 1 : 0, wb = b.pv && b.pv.walkIn === '1' ? 1 : 0; return wa - wb || (wa ? String(a.pv.id).localeCompare(String(b.pv.id)) : isLM() ? a.c.thuTu - b.c.thuTu : ivGroup(a.c) - ivGroup(b.c) || String(a.c.ma).localeCompare(String(b.c.ma))); }); }
 function ivDay(s) { var d = parseVnDate(s); return d ? dmyStr(d) : ''; }
 function ivDates(f) {
   var m = {}; pvPoolAll(f).forEach(function (x) { var k = ivDay(x.pv.ngayPV); if (k) m[k] = 1; });
@@ -9433,7 +9483,7 @@ function ivDefaultDate(dates) {
 // ivListAll: cả dòng đã dời (mờ tại chỗ); ivList: người còn trong buổi (đếm, file, Next)
 function ivListAll() { var I = ivState(); return ivSort(pvPoolAll(I.f).filter(function (x) { return ivDay(x.pv.ngayPV) === I.ngay; })); }
 function ivList() { return ivListAll().filter(function (x) { return !x.pv.doiDen; }); }
-function ivRounds(ma) { return (S.data.interviews || []).filter(function (r) { return r.ma === ma; }).sort(function (a, b) { return (+a.lan || 0) - (+b.lan || 0); }); }
+function ivRounds(ma) { return pvRows().filter(function (r) { return r.ma === ma; }).sort(function (a, b) { return (+a.lan || 0) - (+b.lan || 0); }); }
 function ivDraft(ma) { var I = ivState(); return I.d[ma] || (I.d[ma] = { pv: {}, cand: {} }); }
 function ivVal(x, part, k) { var dr = ivState().d[x.c.ma]; if (dr && dr[part] && k in dr[part]) return dr[part][k]; return part === 'pv' ? (x.pv[k] || '') : (x.c[k] || ''); }
 function ivDirty(ma) { var dr = ivState().d[ma]; return !!dr && (Object.keys(dr.pv).length + Object.keys(dr.cand).length) > 0; }
@@ -9486,7 +9536,7 @@ function renderInterviews() {
   var h = '<div class="iv2' + (I.tab === 'sel' && !I.hide ? ' with-prof' : '') + '" id="iv2">' +
     '<div class="iv2-head"><h1>Interview · ' + esc(I.f) + '</h1>' +
     '<select id="iv2Ses" class="iv2-ses" aria-label="Session">' + sesOpts + '</select>' +
-    '<select id="ivFactory" class="iv2-ses" aria-label="Factory">' + options(['PGHV', 'PGTR'], I.f) + '</select>' +
+    (isLM() ? '' : '<select id="ivFactory" class="iv2-ses" aria-label="Factory">' + options(['PGHV', 'PGTR'], I.f) + '</select>') +
     '<div class="iv2-tabs" role="tablist">' + tab('checkin', 'Check-In · ' + nIn + '/' + list.length) + tab('sel', 'Interview &amp; Selection · ' + nPass + ' Passed') + '</div>' +
     '<span class="iv2-sync' + (IV2Q.length ? ' on' : '') + '" id="iv2Dot" title="Offline"></span>' +
     '<div class="iv2-acts">' + right + '</div></div>';
@@ -9513,7 +9563,7 @@ function ivWsCols(list) {
   if (ws.length && extra.length === ws.length) return extra;
   return IV_WS_BASE.concat(extra);
 }
-function ivMissing(c) { var m = []; if (!String(c.ngaySinh || '').trim()) m.push('Date Of Birth'); if (!String(c.gioiTinh || '').trim()) m.push('Gender'); if (!String(c.sdt || '').trim()) m.push('Phone'); return m; }
+function ivMissing(c) { var m = []; if (!String(c.ngaySinh || '').trim()) m.push('Date Of Birth'); if (!String(c.gioiTinh || '').trim()) m.push('Gender'); if (!isLM() && !String(c.sdt || '').trim()) m.push('Phone'); return m; }
 function ivTags(x, short) {
   var t = '', c = x.c, pv = x.pv, n = ivRounds(c.ma).filter(function (r) { return !r.doiDen && dKey(r.ngayPV) < dKey(pv.ngayPV); }).length;
   if (pv.walkIn === '1') t += '<span class="tag blue">Walk-in</span>';
@@ -9564,13 +9614,13 @@ function ivCheckin(all, list, view) {
     if (!moved) no++;
     if (f && (moved || a !== f)) return '';
     var ma = x.c.ma, id = x.pv.id;
-    if (moved) return '<tr class="iv2-moved" data-id="' + esc(id) + '"><td>–</td><td><b data-no-i18n>' + esc(x.c.hoTen) + '</b></td><td colspan="4" class="muted">Moved To ' + esc(String(x.pv.doiDen).slice(0, 5)) + '</td><td>' + (view ? '' : '<button class="btn small" data-action="iv2-undo" data-id="' + esc(id) + '">Undo</button>') + '</td></tr>';
+    if (moved) return '<tr class="iv2-moved" data-id="' + esc(id) + '"><td>–</td><td><b data-no-i18n>' + esc(x.c.hoTen) + '</b></td><td colspan="' + (isLM() ? 2 : 4) + '" class="muted">Moved To ' + esc(String(x.pv.doiDen).slice(0, 5)) + '</td><td>' + (view ? '' : '<button class="btn small" data-action="iv2-undo" data-id="' + esc(id) + '">Undo</button>') + '</td></tr>';
     var box = I.resch === id && !view ? '<input class="iv2-date" id="iv2Date" inputmode="numeric" autocomplete="off" placeholder="dd/mm" aria-label="Move To Date" data-id="' + esc(id) + '" data-ma="' + esc(ma) + '">' : '';
     var btn = view ? '<span class="iv2-att att-' + ivAttCls(a) + '">' + a + '</span>' : '<button class="iv2-att att-' + ivAttCls(a) + '" data-action="iv2-att" data-ma="' + esc(ma) + '" data-id="' + esc(id) + '" aria-label="Check-In: ' + a + '">' + a + '</button>';
     var undo = I.undo[id] && !view ? '<button class="btn small" data-action="iv2-undo" data-id="' + esc(id) + '">Undo</button>' : '';
-    return '<tr class="iv2-row' + (I.cur === ma ? ' on' : '') + '" data-ma="' + esc(ma) + '"><td>' + no + '</td><td><b data-no-i18n>' + esc(x.c.hoTen) + '</b> ' + ivTags(x) + '</td><td>' + esc(x.c.ngaySinh || '') + '</td><td>' + ivSex(x.c) + '</td><td>' + srcOf(x.c) + '</td><td data-no-i18n>' + esc(x.c.sdt || '') + '</td><td class="iv2-attc">' + box + btn + undo + '</td></tr>';
+    return '<tr class="iv2-row' + (I.cur === ma ? ' on' : '') + '" data-ma="' + esc(ma) + '"><td>' + no + '</td><td><b data-no-i18n>' + esc(x.c.hoTen) + '</b> ' + ivTags(x) + '</td><td>' + esc(x.c.ngaySinh || '') + '</td><td>' + ivSex(x.c) + '</td>' + (isLM() ? '' : '<td>' + srcOf(x.c) + '</td><td data-no-i18n>' + esc(x.c.sdt || '') + '</td>') + '<td class="iv2-attc">' + box + btn + undo + '</td></tr>';
   }).join('');
-  return '<div class="panel iv2-panel"><div class="iv2-bar">' + chips + '</div><div class="iv2-scroll" id="iv2Scroll"><table class="iv2-t iv2-ci"><thead><tr><th>#</th><th>Full Name</th><th>Date Of Birth</th><th>Sex</th><th>Source</th><th>Phone</th><th>Check-In</th></tr></thead><tbody>' +
+  return '<div class="panel iv2-panel"><div class="iv2-bar">' + chips + '</div><div class="iv2-scroll" id="iv2Scroll"><table class="iv2-t iv2-ci"><thead><tr><th>#</th><th>Full Name</th><th>Date Of Birth</th><th>Sex</th>' + (isLM() ? '' : '<th>Source</th><th>Phone</th>') + '<th>Check-In</th></tr></thead><tbody>' +
     (rows || '<tr><td colspan="7" class="empty">-</td></tr>') + '</tbody></table></div>' + (view ? '' : ivWalkRow()) + '</div>';
 }
 function ivSelection(list, view) {
@@ -9586,7 +9636,7 @@ function ivSelection(list, view) {
       return '<td class="iv2-wsc">' + (view ? '<span class="iv2-pick p-' + (v || 'e') + '">' + sym + '</span>' : '<button class="iv2-pick p-' + (v || 'e') + '" data-action="iv2-pick" data-ma="' + esc(ma) + '" data-w="' + esc(w) + '" aria-label="' + esc(deptLabel(w)) + ': ' + (v === 'Y' ? 'Passed' : v === 'N' ? 'Not Selected' : 'Empty') + '">' + sym + '</button>') + '</td>';
     }).join('');
     var fin = I.hide ? '<td>' + (view ? esc(x.pv.final || '') : '<select class="iv2-final" data-ma="' + esc(ma) + '" aria-label="Final">' + options(['Consider', 'Fail', 'Declined'], x.pv.final || '', '') + '</select>') + '</td>' : '';
-    return '<tr class="iv2-row' + (I.cur === ma ? ' on' : '') + '" data-ma="' + esc(ma) + '"><td>' + (i + 1) + '</td><td><button class="iv2-name" data-action="iv2-pickrow" data-ma="' + esc(ma) + '"><b data-no-i18n>' + esc(x.c.hoTen) + '</b></button><small>' + esc([ivYear(x.c), ivSex(x.c), x.pv.walkIn === '1' ? 'Walk-in' : srcOf(x.c)].filter(String).join(' · ')) + '</small>' + (ivTags(x, 1) ? '<span class="iv2-tags">' + ivTags(x, 1) + '</span>' : '') + '</td>' +
+    return '<tr class="iv2-row' + (I.cur === ma ? ' on' : '') + '" data-ma="' + esc(ma) + '"><td>' + (i + 1) + '</td><td><button class="iv2-name" data-action="iv2-pickrow" data-ma="' + esc(ma) + '"><b data-no-i18n>' + esc(x.c.hoTen) + '</b></button><small>' + esc([ivYear(x.c), ivSex(x.c), x.pv.walkIn === '1' ? 'Walk-in' : isLM() ? '' : srcOf(x.c)].filter(String).join(' · ')) + '</small>' + (ivTags(x, 1) ? '<span class="iv2-tags">' + ivTags(x, 1) + '</span>' : '') + '</td>' +
       '<td>' + esc(x.c.bangCap || '—') + '</td><td>' + expC + '</td><td><span class="iv2-clip">' + esc(x.pv.ghiChu || '') + '</span></td>' + cells + fin + '</tr>';
   }).join('');
   var tbl = '<div class="panel iv2-panel"><div class="iv2-scroll" id="iv2Scroll"><table class="iv2-t iv2-sel"><thead>' + head + '</thead><tbody>' + (rows || '<tr><td colspan="9" class="empty">-</td></tr>') + '</tbody></table></div>' + (view ? '' : ivWalkRow()) + '</div>';
@@ -9604,7 +9654,7 @@ function ivProfile(list, view) {
   var idx = list.indexOf(x);
   return '<div class="panel iv2-prof" id="iv2Prof"><div class="iv2-prof-body" id="iv2ProfBody">' +
     '<div class="iv2-ph"><h2 data-no-i18n>' + esc(c.hoTen) + '</h2>' + (pd ? '<span class="tag blue">Interviewed ' + ('0' + (pd.getMonth() + 1)).slice(-2) + '/' + pd.getFullYear() + '</span>' : '') + ivTags(x, 1).replace(/<span class="tag gray">Round \d+<\/span>/, '') + '</div>' +
-    '<div class="iv2-quick">' + inp('ngaySinh', 'Born') + inp('chieuCaoGoc', 'Height / Weight') + inp('sdt', 'Phone') + inp('noiO', 'Address') + inp('luongHienTai', 'Current Salary') + inp('luongKyVong', 'Expected') + '</div>' +
+    '<div class="iv2-quick">' + inp('ngaySinh', 'Born') + inp('chieuCaoGoc', 'Height / Weight') + (isLM() ? '' : inp('sdt', 'Phone')) + inp('noiO', 'Address') + (isAllDept() ? '' : inp('luongHienTai', 'Current Salary') + inp('luongKyVong', 'Expected')) + '</div>' +
     '<h3>Education</h3><div class="iv2-quick two">' + inp('bangCap', 'Degree') + inp('chuyenNganh', 'Major - School') + '</div>' +
     '<h3>Work History' + (ex.years ? ' · ' + ex.years + ' Yrs' : '') + '</h3>' + tl +
     '<textarea class="iv2-exp" rows="3" data-iv2-c="lichSuLamViec" data-ma="' + esc(ma) + '" aria-label="Work History"' + dis + '>' + esc(c.lichSuLamViec || '') + '</textarea>' +
@@ -9692,6 +9742,7 @@ function ivPollNow() {
   ivFlushQ().then(function () { return qcall('ivPoll', { since: IV_POLL.at }); }).then(function (r) {
     IV_POLL.busy = false; if (!r) return;
     var before = ivSig();
+    if (r.lm) { S.data.ivPool = r.ivPool; S.data.ivRows = r.ivRows; }
     S.data.interviews = r.interviews;
     (r.candidates || []).forEach(function (c) { replaceCand(c); });
     if (r.mas) { var ok = {}; r.mas.forEach(function (m) { ok[m] = 1; }); S.data.candidates = cands().filter(function (c) { return ok[c.ma]; }); }
@@ -10134,18 +10185,63 @@ function aiCard(c) {
     '<div class="ai-card-mid"><span class="ai-chip">' + esc(m[0]) + '</span><span class="ai-days' + (over ? ' over' : '') + '">' + aiDaysTxt(c) + (over ? ' · Over SLA' : '') + '</span></div>' +
     (m[1] && !view ? '<button class="btn small" data-action="ai-act" data-ma="' + esc(c.ma) + '">' + esc(m[1]) + '</button>' : '') + '</div>';
 }
+// ---------------- Stopped / Leavers (Kiệt 21/12): xem theo tháng, 2 tab; không tính Interview no-show (xem ở Interviews) ----------------
+var SL_REASON = { 'Không đạt PV': 'Failed interview', 'Từ chối offer': 'Offer declined', 'Không đạt KSK': 'Failed health check', 'Hủy onboard': 'Onboarding cancelled', 'Nghỉ trước hạn': 'Left before term', 'Khác': 'Other' };
+function slState() { return S.sl || (S.sl = { month: 0, tab: 'stopped', asc: false }); }
+function slKey(s) { var d = parseVnDate(String(s || '').split(' ')[0]); return d ? d.getFullYear() * 100 + d.getMonth() + 1 : 0; }
+function slData(pool, log) {
+  var st = slState(), now = todayStart(), cur = now.getFullYear() * 100 + now.getMonth() + 1, month = st.month || cur;
+  var stopped = pool.filter(function (c) { return c.buoc === 'Dừng' && c.lyDoDung !== 'Không đến PV' && slKey(c.ngayDung); });
+  var left = log.filter(function (l) { return l.truong === 'current' && /Resignation/.test(l.thuTuc || '') && (+l.cu || 0) > (+l.moi || 0) && slKey(l.luc); });
+  var months = {}; months[cur] = 1; stopped.forEach(function (c) { months[slKey(c.ngayDung)] = 1; }); left.forEach(function (l) { months[slKey(l.luc)] = 1; });
+  var by = function (get) { return function (a, b) { var x = dKey(get(a)), y = dKey(get(b)); return st.asc ? x - y : y - x; }; };
+  var day = function (l) { return String(l.luc || '').split(' ')[0]; };
+  stopped = stopped.filter(function (c) { return slKey(c.ngayDung) === month; }).sort(by(function (c) { return c.ngayDung; }));
+  left = left.filter(function (l) { return slKey(l.luc) === month; }).sort(by(day));
+  var people = left.reduce(function (n, l) { return n + (+l.cu || 0) - (+l.moi || 0); }, 0);
+  return { month: month, months: Object.keys(months).map(Number).sort(function (a, b) { return b - a; }), stopped: stopped, left: left, people: people, total: stopped.length + people };
+}
+// withDept: có cột Department (LM một xưởng thì bỏ); closeAttr: nút đóng của màn đang mở
+function slPanel(D, withDept, closeAttr) {
+  var st = slState(), lm = isLM(), leave = st.tab === 'leavers';
+  var cols = ['Full Name'].concat(withDept ? ['Department'] : [], ['Step', 'Reason', 'Date', 'Onboard Date']);
+  var widths = withDept ? [18, 13, 12, 33, 12, 12] : [21, 13, 42, 12, 12];
+  var rows = leave ? D.left.map(function (l) {
+    var n = (+l.cu || 0) - (+l.moi || 0), why = 'Resignation · ' + n + (n === 1 ? ' person' : ' people') + (!lm && l.lyDo ? ' · ' + l.lyDo : '');
+    return { ma: '', name: '-', dept: l.boPhan ? deptLabel(l.boPhan) : '-', step: 'Onboarded', reason: why, date: String(l.luc || '').split(' ')[0], onb: '-' };
+  }) : D.stopped.map(function (c) {
+    return { ma: c.ma, name: c.hoTen, dept: c.xuong ? deptLabel(c.xuong) : '-', step: c.buocTruocDung ? stepEn(c.buocTruocDung) : '-', reason: SL_REASON[c.lyDoDung] || c.lyDoDung || '-', date: c.ngayDung, onb: c.ngayOnboard || '-' };
+  });
+  S.slExport = { tab: st.tab, month: D.month, rows: [cols].concat(rows.map(function (r) { return [r.name].concat(withDept ? [r.dept] : [], [r.step, r.reason, r.date, r.onb]); })) };
+  var opts = D.months.map(function (m) { return '<option value="' + m + '"' + (m === D.month ? ' selected' : '') + '>' + new Date(Math.floor(m / 100), m % 100 - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) + '</option>'; }).join('');
+  var tab = function (k, t) { return '<button class="btn small' + (st.tab === k ? ' dark' : '') + '" role="tab" aria-selected="' + (st.tab === k) + '" data-action="sl-tab" data-t="' + k + '">' + t + '</button>'; };
+  var th = cols.map(function (h) { return h === 'Date' ? '<th aria-sort="' + (st.asc ? 'ascending' : 'descending') + '"><button class="btn small sl-sort" data-action="sl-sort" id="btnSlSort" title="' + (st.asc ? 'Oldest first' : 'Newest first') + '">Date</button></th>' : '<th>' + h + '</th>'; }).join('');
+  var cards = !isPhone() ? '' : '<div class="sl-cards"><button class="btn small sl-sort" data-action="sl-sort" id="btnSlSort">Date: ' + (st.asc ? 'Oldest first' : 'Newest first') + '</button>' + rows.map(function (r) {
+    return '<div class="sl-card"><div class="sl-row">' + (r.ma ? '<button class="linkbtn" data-action="ph-prof" data-ma="' + esc(r.ma) + '"><b data-no-i18n>' + esc(r.name) + '</b></button>' : '<b>' + esc(withDept ? r.dept : 'Leaver') + '</b>') + '<span>' + esc(r.date) + '</span></div>' +
+      '<span>' + esc(r.reason) + '</span><span class="muted">' + esc([withDept && r.ma ? r.dept : '', r.step === '-' ? '' : r.step, r.onb === '-' ? '' : 'Onboard ' + r.onb].filter(Boolean).join(' · ')) + '</span></div>';
+  }).join('') + '</div>';
+  var body = rows.map(function (r) {
+    var name = r.ma ? '<a href="#" data-action="open-profile" data-ma="' + esc(r.ma) + '"><b data-no-i18n>' + esc(r.name) + '</b></a>' : '-';
+    return '<tr><td data-label="Full Name">' + name + '</td>' + (withDept ? '<td data-label="Department">' + esc(r.dept) + '</td>' : '') +
+      '<td data-label="Step">' + (r.step === '-' ? '-' : '<span class="tag outline">' + esc(r.step) + '</span>') + '</td><td data-label="Reason">' + esc(r.reason) + '</td><td data-label="Date">' + esc(r.date) + '</td><td data-label="Onboard Date">' + esc(r.onb) + '</td></tr>';
+  }).join('');
+  return '<div class="panel ov-list sl-panel" id="slPanel"><div class="panel-head"><h2>Stopped / Leavers</h2><span class="spacer"></span><select id="slMonth" aria-label="Month">' + opts + '</select>' +
+    (canExport() ? '<button class="btn small" data-action="sl-export" id="btnSlExport">Export</button>' : '') + '<button class="btn small" ' + closeAttr + '>Close</button></div>' +
+    '<div class="sl-tabs" role="tablist">' + tab('stopped', 'Stopped ' + D.stopped.length) + tab('leavers', 'Leavers ' + D.people) + '</div>' +
+    (rows.length ? isPhone() ? cards : '<div class="table-wrap"><table class="sl-table"><colgroup>' + widths.map(function (w) { return '<col style="width:' + w + '%">'; }).join('') + '</colgroup><thead><tr>' + th + '</tr></thead><tbody>' + body + '</tbody></table></div>' : '<div class="empty">-</div>') + '</div>';
+}
+
 function renderAfter() {
   var A2 = aiState(), pool = aiPool(), view = isViewer();
-  // Soát 07/12: PV trước mốc 27/11 nhưng DỪNG sau mốc (ngày dừng >= mốc) vẫn là việc tuyển hiện tại, đếm vào Declined / Cancelled (cùng ý Q7 cho onboard)
-  var mk = mocKey();
-  var stopped = poolOf(A2.f).filter(function (c) { return c.buoc === 'Dừng' && (c.lyDoDung === 'Từ chối offer' || c.lyDoDung === 'Hủy onboard') && (!mk || !isHist(c) || dKey(c.ngayDung) >= mk); });
-  var tools = '<input id="aiQ" type="search" placeholder="Search name" value="' + esc(A2.q) + '" style="width:170px">' +
-    '<select id="aiDept" style="width:auto" aria-label="Department">' + options(positionWorkshops(), A2.dept, 'Department') + '</select>' +
-    '<select id="aiSrc" style="width:auto" aria-label="Source">' + options(['NIC', 'HE'], A2.src, 'Source') + '</select>' +
-    '<select id="aiFactory" style="width:auto" aria-label="Factory">' + options(['PGHV', 'PGTR'], A2.f) + '</select>' +
-    '<button class="btn' + (A2.stopped ? ' dark' : '') + '" data-action="ai-stopped" aria-pressed="' + A2.stopped + '">Declined / Cancelled ' + stopped.length + '</button>';
+  var aq = foldVi(A2.q), mine = function (c) { return (!A2.dept || c.xuong === A2.dept) && (!A2.src || srcOf(c) === A2.src) && (!aq || foldVi(c.hoTen).indexOf(aq) >= 0); };
+  var sl = slData(poolOf(A2.f).filter(mine), (S.data.hcLog || []).filter(function (l) { return (l.nhaMay || 'PGHV') === A2.f && (!A2.dept || l.boPhan === A2.dept); }));
+  var tools = '<div class="ai-tools"><input id="aiQ" type="search" placeholder="Search name" value="' + esc(A2.q) + '">' +
+    '<select id="aiDept" aria-label="Department">' + options(positionWorkshops(), A2.dept, 'Department') + '</select>' +
+    '<select id="aiSrc" aria-label="Source">' + options(['NIC', 'HE'], A2.src, 'Source') + '</select>' +
+    '<select id="aiFactory" aria-label="Factory">' + options(['PGHV', 'PGTR'], A2.f) + '</select>' +
+    '<button class="btn' + (A2.stopped ? ' dark' : '') + '" data-action="ai-stopped" id="btnSl" aria-pressed="' + A2.stopped + '">Stopped / Leavers ' + sl.total + '</button></div>';
   var h = head('Pipeline', '', tools);
-  if (A2.stopped) h += '<div class="panel ov-list"><div class="panel-head"><h2 style="margin:0">Declined / Cancelled (' + stopped.length + ')</h2><button class="btn small" data-action="ai-stopped">Close</button></div>' + candTable(stopped, ['name', 'dept', 'step', 'onb']) + '</div>';
+  if (A2.stopped) h += slPanel(sl, true, 'data-action="ai-stopped"');
   var onb = pool.filter(function (c) { return aiColOf(c) === 'onb'; }).sort(function (a, b) { return dKey(b.ngayOnboard) - dKey(a.ngayOnboard); });
   h += '<div class="ai-board' + (A2.onb ? ' onb-open' : '') + '">' + AI_COLS.map(function (col, i) {
     var list = pool.filter(function (c) { return aiColOf(c) === col.k; }).sort(function (a, b) { return (isOverSla(b) - isOverSla(a)) || daysInStep(b) - daysInStep(a); });
@@ -10782,8 +10878,11 @@ function filteredCands() {
 function maNum(c) { return +(String(c.ma || '').replace(/\D/g, '')) || 0; }
 function candNewestFirst(a, b) { return (dKey(b.ngayNhap) || 0) - (dKey(a.ngayNhap) || 0) || maNum(b) - maNum(a); }
 var KIND_LBL = { ngayNhap: 'Imported', ngayPV: 'Interview', ngayOnboard: 'Onboard' };
+var LM_STEPS = ['HRBP duyệt offer', 'Gửi offer', 'Khám sức khỏe', 'Hồ sơ bản cứng', 'Onboard', 'Dừng'];
 function renderCandidates() {
-  var f = S.filters, L = S.data.lists, ro = isViewer(), kind = f.dateKind || 'ngayPV';
+  var f = S.filters, L = S.data.lists, ro = isViewer(), lm = isLM();
+  if (lm) f.dateKind = 'ngayOnboard';
+  var kind = f.dateKind || 'ngayPV';
   var seg = function (items, cur, act) { return '<div class="seg">' + items.map(function (x) { return '<button class="' + (cur === x[0] ? 'on' : '') + '" data-action="' + act + '" data-v="' + x[0] + '" aria-pressed="' + (cur === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>'; };
   var rg = candRange();
   var h = head('Candidates', '', isLM() ? (canExport() ? '<button class="btn primary" data-action="cand-export" id="btnCandExport">Export</button>' : '') : ro ? '' : '<button class="btn" data-action="add-candidate-open" id="btnAddCandidate">Add Candidate</button><button class="btn primary" data-action="nav" data-screen="import">Import</button>') +
@@ -10793,13 +10892,13 @@ function renderCandidates() {
       '<button class="btn primary" data-action="add-candidate">Add</button><button class="btn" data-action="add-candidate-open">Close</button></div></div>' +
     '<div class="panel cand-filters"><div class="cf-row">' +
       '<input class="search" id="fQ" data-filter="q" type="search" aria-label="Search" placeholder="Search name, phone or ID" value="' + esc(f.q) + '">' +
-      '<select id="fXuong" data-filter="xuong" aria-label="Department">' + options(workshops().map(function (w) { return { v: w, t: deptLabel(w) }; }), f.xuong, 'Department') + '</select>' +
-      '<select id="fBuoc" data-filter="buoc" aria-label="Step">' + options(L.steps.map(function (s) { return { v: s, t: stepEn(s) }; }), f.buoc, 'Step') + '</select>' +
-      '<select id="fSrc" data-filter="src" aria-label="Source">' + options(['NIC', 'HE'], f.src || '', 'Source') + '</select>' +
-      '<select id="fNhaMay" data-filter="nhaMay" aria-label="Factory">' + options(['PGHV', 'PGTR'], f.nhaMay, 'All Factories') + '</select></div>' +
-    '<div class="cf-row">' + seg([['ngayNhap', 'Imported'], ['ngayPV', 'Interview'], ['ngayOnboard', 'Onboard']], kind, 'cf-kind') +
+      (lm && !isAllDept() ? '' : '<select id="fXuong" data-filter="xuong" aria-label="Department">' + options(workshops().map(function (w) { return { v: w, t: deptLabel(w) }; }), f.xuong, 'Department') + '</select>') +
+      '<select id="fBuoc" data-filter="buoc" aria-label="Step">' + options((lm ? LM_STEPS : L.steps).map(function (s) { return { v: s, t: stepEn(s) }; }), f.buoc, 'Step') + '</select>' +
+      (lm ? '' : '<select id="fSrc" data-filter="src" aria-label="Source">' + options(['NIC', 'HE'], f.src || '', 'Source') + '</select>' +
+      '<select id="fNhaMay" data-filter="nhaMay" aria-label="Factory">' + options(['PGHV', 'PGTR'], f.nhaMay, 'All Factories') + '</select>') + '</div>' +
+    '<div class="cf-row">' + (lm ? '' : seg([['ngayNhap', 'Imported'], ['ngayPV', 'Interview'], ['ngayOnboard', 'Onboard']], kind, 'cf-kind')) +
       seg([['today', 'Today'], ['week', 'This Week'], ['month', 'This Month'], ['', 'All']], f.from ? 'x' : (f.preset || ''), 'cf-preset') +
-      (mocKey() ? '<button class="btn' + (f.history ? ' dark' : '') + '" data-action="cf-history" id="btnHistory" aria-pressed="' + !!f.history + '">History</button>' : '') +
+      (mocKey() && !lm ? '<button class="btn' + (f.history ? ' dark' : '') + '" data-action="cf-history" id="btnHistory" aria-pressed="' + !!f.history + '">History</button>' : '') +
       '<span class="cf-dates-wrap"><button class="btn' + (f.from ? ' dark' : '') + '" data-action="cf-cal" id="btnSelectDates">' + '<svg class="cal-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>' + (f.from ? keyStr(f.from) + ' → ' + keyStr(f.to) : 'Select Dates') + '</button>' + (S.calOpen ? renderCal() : '') + '</span></div>' +
     '<div class="cf-row" id="candChips"></div></div>' +
     '<div class="panel"><div class="table-wrap" id="candTableWrap"></div></div><div class="bulk-bar hidden" id="bulkBar"></div>';
@@ -10849,13 +10948,13 @@ function candEditor(c) {
     return '<label class="ce-f' + (t === 'wide' ? ' wide' : '') + '"><span>' + x[1] + '</span>' + input + '</label>';
   };
   var n = Object.keys(dd).filter(function (k) { return String(dd[k]) !== String(c[k] || ''); }).length;
-  return '<div class="cand-edit"><div class="ce-grid">' + CAND_EDIT.map(inp).join('') +
+  return '<div class="cand-edit"><div class="ce-grid">' + CAND_EDIT.filter(function (x) { return !(isLM() && x[0] === 'nguonNIC'); }).map(inp).join('') +
     '<label class="ce-f"><span>Interview Rounds</span><div class="ro-val">' + (pvs.length ? pvs.length + ' (' + pvs.map(function (r) { return String(r.ngayPV).slice(0, 5) + (r.ketQua ? ' ' + r.ketQua : r.diemDanh ? ' ' + r.diemDanh : ''); }).join(' · ') + ')' : '—') + '</div></label></div>' +
     '<div class="ce-foot"><span class="mini" id="ceStamp-' + esc(c.ma) + '">' + (n ? n + ' changes · Draft saved ' + hhmm(d && d.at) : '') + '</span><span class="actions"><button class="btn" data-action="open-profile" data-ma="' + esc(c.ma) + '">Open Profile</button>' +
     (ro ? '' : '<button class="btn" data-action="ce-cancel" data-ma="' + esc(c.ma) + '">Cancel</button><button class="btn primary" data-action="ce-save" data-ma="' + esc(c.ma) + '">Save</button>') + '</span></div></div>';
 }
 function updateCandidateTable() {
-  var list = filteredCands(), ro = isViewer();
+  var list = filteredCands(), ro = isViewer(), lm = isLM(), noDept = lm && !isAllDept();
   var total = cands().filter(function (c) { return matchFactory(c, S.filters.nhaMay); }).length;
   var chips = $('candChips'); if (chips) chips.innerHTML = candChips() + '<span class="right"><b>' + list.length + '</b> of ' + total + '</span>';
   var selCount = Object.keys(S.sel).length, bar = $('bulkBar');
@@ -10872,16 +10971,16 @@ function updateCandidateTable() {
   var allSel = list.every(function (c) { return S.sel[c.ma]; });
   S.candOpen = S.candOpen || {};
   var h = '<table class="cand-table"><thead><tr>' + (ro ? '' : '<th><input type="checkbox" data-action="select-all" id="selAll"' + (allSel ? ' checked' : '') + ' aria-label="Select all"></th>') +
-    '<th></th><th>Full Name</th><th>Date Of Birth</th><th>Phone</th><th>Source</th><th>Department</th><th>Step</th><th>Result</th><th>Interview</th><th>Onboard</th></tr></thead><tbody>';
+    '<th></th><th>Full Name</th><th>Date Of Birth</th><th>Phone</th>' + (lm ? '' : '<th>Source</th>') + (noDept ? '' : '<th>Department</th>') + '<th>Step</th><th>Result</th>' + (lm ? '' : '<th>Interview</th>') + '<th>Onboard</th></tr></thead><tbody>';
   list.slice(0, 500).forEach(function (c) {
     var open = !!S.candOpen[c.ma], dr = !!draftGet('cand:' + c.ma);
     h += '<tr class="' + (S.sel[c.ma] ? 'is-selected ' : '') + (open ? 'is-open' : '') + '">' + (ro ? '' : '<td><input type="checkbox" data-action="select-one" data-ma="' + esc(c.ma) + '"' + (S.sel[c.ma] ? ' checked' : '') + ' aria-label="Select ' + esc(c.hoTen) + '"></td>') +
       '<td><button class="nav-chev-sm" data-action="cand-toggle" data-ma="' + esc(c.ma) + '" aria-expanded="' + open + '" aria-label="Details"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(' + (open ? 180 : 0) + 'deg)"><path d="m6 9 6 6 6-6"/></svg></button></td>' +
       '<td data-label="Full Name"><a href="#" data-action="open-profile" data-ma="' + esc(c.ma) + '"><b>' + esc(c.hoTen || '-') + '</b></a>' + (isHist(c) ? ' <span class="tag gray">History</span>' : '') + (c.removed === 'Removed' ? ' <span class="tag gray">Removed</span>' : '') + (dr ? ' <span class="tag amber">Draft</span>' : '') + '</td>' +
-      '<td data-label="Date Of Birth">' + esc(namSinh(c)) + '</td><td data-label="Phone">' + esc(c.sdt || '') + '</td><td data-label="Source">' + esc(c.nguonNIC ? srcOf(c) : '—') + '</td>' +
-      '<td data-label="Department">' + esc(c.xuong ? deptLabel(c.xuong) : '—') + '</td><td data-label="Step"><span class="tag outline">' + esc(stepEn(c.buoc)) + '</span></td>' +
-      '<td data-label="Result">' + esc(resEn(c.ketQuaPV)) + '</td><td data-label="Interview">' + esc(String(c.ngayPV || '—').slice(0, 5)) + '</td><td data-label="Onboard">' + esc(String(c.ngayOnboard || '—').slice(0, 5)) + '</td></tr>';
-    if (open) h += '<tr class="cand-sub"><td colspan="' + (ro ? 10 : 11) + '">' + candEditor(c) + '</td></tr>';
+      '<td data-label="Date Of Birth">' + esc(namSinh(c)) + '</td><td data-label="Phone">' + esc(c.sdt || '') + '</td>' + (lm ? '' : '<td data-label="Source">' + esc(c.nguonNIC ? srcOf(c) : '—') + '</td>') +
+      (noDept ? '' : '<td data-label="Department">' + esc(c.xuong ? deptLabel(c.xuong) : '—') + '</td>') + '<td data-label="Step"><span class="tag outline">' + esc(stepEn(c.buoc)) + '</span></td>' +
+      '<td data-label="Result">' + esc(resEn(c.ketQuaPV)) + '</td>' + (lm ? '' : '<td data-label="Interview">' + esc(String(c.ngayPV || '—').slice(0, 5)) + '</td>') + '<td data-label="Onboard">' + esc(String(c.ngayOnboard || '—').slice(0, 5)) + '</td></tr>';
+    if (open) h += '<tr class="cand-sub"><td colspan="' + (lm ? (noDept ? 7 : 8) : ro ? 10 : 11) + '">' + candEditor(c) + '</td></tr>';
   });
   $('candTableWrap').innerHTML = h + '</tbody></table>' + (list.length > 500 ? '<div class="mini">500 / ' + list.length + '</div>' : '');
 }
@@ -10958,7 +11057,7 @@ function renderProfile() {
     '<datalist id="dlContacts">' + S.data.contacts.map(function (p) { return '<option value="' + esc(p.ten) + '">'; }).join('') + '</datalist>';
   var sr = S.screenResult && S.screenResult.ma === c.ma ? renderScreenDetail(S.screenResult.r) : '';
   var hist = S.history && S.history.ma === c.ma ? renderHistory(S.history.rows) : '<button class="btn small" data-action="load-history">Xem lịch sử</button>';
-  return head(c.hoTen || '(chưa có tên)', c.ma + ' · ' + (c.viTri || 'Chưa có vị trí') + (c.xuong ? ' · ' + c.xuong : '') + (c.nguon ? ' · Nguồn: ' + c.nguon : ''),
+  return head(c.hoTen || '(chưa có tên)', c.ma + ' · ' + (c.viTri || 'Chưa có vị trí') + (c.xuong ? ' · ' + c.xuong : '') + (c.nguon && !isLM() ? ' · Nguồn: ' + c.nguon : ''),
       '<button class="btn" data-action="nav" data-screen="candidates">Quay lại danh sách</button>' +
       (!isViewer() && c.ketQuaKham === 'Đạt' ? '<button class="btn" data-action="preonb-one" data-ma="' + esc(c.ma) + '">Soạn mail Pre-onboarding</button>' : '') +
       (isViewer() ? '' : '<button class="btn primary" data-action="save-profile" id="btnSaveProfile">Lưu hồ sơ</button>'), true) +
@@ -11450,7 +11549,7 @@ function renderPre() {
 function preLoadSession(ngay) {
   var P = S.pre, printed = prePrinted(), f = ivState().f;
   P.ngay = ngay; P.rows = P.rows.filter(function (r) { return r.src === 'file'; }); var keepSel = {}; P.rows.forEach(function (r) { if (P.sel && P.sel[r.key]) keepSel[r.key] = true; }); P.sel = keepSel; P.cur = 0;
-  pvPool(f).filter(function (x) { return ivDay(x.pv.ngayPV) === ngay; }).sort(function (a, b) { return ivGroup(a.c) - ivGroup(b.c); }).forEach(function (x) {
+  ivSort(pvPool(f).filter(function (x) { return ivDay(x.pv.ngayPV) === ngay; })).forEach(function (x) {
     if (P.rows.some(function (r) { return r.cand && r.cand.ma === x.c.ma; })) return;
     var r = preRowFrom(x.c, { src: 'list', key: 'l' + x.c.ma, pvDate: ngay });
     if (P.posAll && !r.viTri) r.viTri = P.posAll;
@@ -12476,7 +12575,7 @@ var A = {
     storeToken(''); S.data = null; S.user = null; S.drafts = null; S._factoryInit = false;
     S.filters = { q: '', nhaMay: '', xuong: '', buoc: '', ketQua: '', ngayPV: '', preset: 'month' };
     S.sel = {}; S.mailSel = {}; S.mailCards = []; S.mailQ = ''; S.preview = null; S.previewSel = {};
-    S.edit = {}; S.site = ''; S.screenResult = null; S.history = null; S.ph = null; S.onb = null; S.ovDay = null; if ($('gsQ')) $('gsQ').value = ''; if ($('gsPop')) $('gsPop').innerHTML = ''; S.logRows = null; S.formsMa = ''; S.formsResult = null; S.profileMa = ''; S.screen = 'home'; S.home = null;
+    S.edit = {}; S.site = ''; S.screenResult = null; S.history = null; S.ph = null; S.onb = null; S.sl = null; S.slExport = null; S.iv = null; S.ai = null; S.ovDay = null; if ($('gsQ')) $('gsQ').value = ''; if ($('gsPop')) $('gsPop').innerHTML = ''; S.logRows = null; S.formsMa = ''; S.formsResult = null; S.profileMa = ''; S.screen = 'home'; S.home = null;
     if (t) { var keep = S.token; S.token = t; rawCall('logout', null).catch(function () { }); S.token = keep; }
     renderLogin('Đã đăng xuất.');
   },
@@ -12802,8 +12901,11 @@ var A = {
   'ce-cancel': function (el) { var ma = el.getAttribute('data-ma'); draftClear('cand:' + ma); S.candOpen[ma] = false; updateCandidateTable(); },
   'ce-save': function (el) { candSave(el.getAttribute('data-ma')).catch(fail); },
   'cand-export': function () { saveXlsx(candExportRows(filteredCands()), 'Candidates', 'candidates'); },
-  'onb-export': function () { var D = onbData(); saveXlsx(candExportRows(D.upcoming.concat(D.done, D.cancelled)), 'Onboarding', 'onboarding'); },
-  'onb-card': function (el) { var k = el.getAttribute('data-k'), D = onbData(), st = D.st; st.card = st.card === k ? '' : k; if (k === 'next' && D.dates[0]) st.open[D.dates[0]] = true; if (k === 'later') D.dates.slice(1).forEach(function (d) { st.open[d] = true; }); render(); },
+  'onb-export': function () { var D = onbData(); saveXlsx(candExportRows(D.upcoming.concat(D.done, D.sl.stopped)), 'Onboarding', 'onboarding'); },
+  'sl-export': function () { var x = S.slExport; if (x) saveXlsx(x.rows, x.tab === 'leavers' ? 'Leavers' : 'Stopped', (x.tab === 'leavers' ? 'leavers-' : 'stopped-') + x.month); },
+  'sl-tab': function (el) { slState().tab = el.getAttribute('data-t'); render(); },
+  'sl-sort': function () { slState().asc = !slState().asc; render(); var b = $('btnSlSort'); if (b) b.focus(); },
+  'onb-card': function (el) { var k = el.getAttribute('data-k'), D = onbData(), st = D.st; st.card = st.card === k ? '' : k; if (k === 'next') { var g = D.today.length ? D.today[0].ngayOnboard : D.dates[0]; if (g) st.open[g] = true; } if (k === 'later') (D.today.length ? D.dates : D.dates.slice(1)).forEach(function (d) { st.open[d] = true; }); render(); },
   'onb-dept': function (el) { onbData().st.dept = el.getAttribute('data-v'); render(); },
   'onb-toggle': function (el) { onbData().st.open[el.getAttribute('data-d')] = !el.getAttribute('data-open'); render(); },
   'bulk-export': function () {
@@ -13186,7 +13288,7 @@ document.addEventListener('input', function (e) {
     if (it.textContent === hrtVal(hc, hk)) delete ed[hk]; else ed[hk] = it.textContent;
     it.parentNode.classList.toggle('is-changed', hk in ed); it.parentNode.classList.toggle('miss', !HRT_OPTIONAL[hk] && !it.textContent.trim());
   }
-  if (it && it.id === 'aiQ') { aiState().q = it.value; onSearchInput(e, 'ai', function () { swapParts(renderAfter(), ['.ai-board']); }); }
+  if (it && it.id === 'aiQ') { aiState().q = it.value; onSearchInput(e, 'ai', function () { swapParts(renderAfter(), ['.ai-board', '#slPanel', '#btnSl']); }); }
   if (it && it.getAttribute && (it.hasAttribute('data-iv-p') || it.hasAttribute('data-iv-c')) && S.screen === 'interviews') {
     var ima = it.getAttribute('data-ma'), dr = ivDraft(ima);
     if (it.hasAttribute('data-iv-p')) dr.pv[it.getAttribute('data-iv-p')] = it.value; else dr.cand[it.getAttribute('data-iv-c')] = it.value;
@@ -13256,8 +13358,9 @@ document.addEventListener('change', function (e) {
   if (t.id === 'afFactory') { afState().f = t.value; afState().ma = ''; render(); }
   if (t.id === 'fmFile') { afFmAddFiles(t.files); }
   if (t.id === 'afLmScored') { var lma = afState().ma; call('savePhieu', { ma: lma, loai: 'lm', data: { scored: t.checked } }).then(function (rows) { S.data.phieu = rows; render(); }).catch(fail); }
-  if (t.id === 'aiDept') { aiState().dept = t.value; swapParts(renderAfter(), ['.ai-board']); }
-  if (t.id === 'aiSrc') { aiState().src = t.value; swapParts(renderAfter(), ['.ai-board']); }
+  if (t.id === 'slMonth') { slState().month = +t.value; render(); }
+  if (t.id === 'aiDept') { aiState().dept = t.value; swapParts(renderAfter(), ['.ai-board', '#slPanel', '#btnSl']); }
+  if (t.id === 'aiSrc') { aiState().src = t.value; swapParts(renderAfter(), ['.ai-board', '#slPanel', '#btnSl']); }
   if (t.id === 'aiFactory') { aiState().f = t.value; render(); }
   if (t.id === 'ivDate') { ivState().ngay = t.value; ivState().cur = ''; ivState().open = ''; render(); }
   if (t.id === 'ivFactory') { ivState().f = t.value; ivState().ngay = ''; ivState().cur = ''; render(); }
