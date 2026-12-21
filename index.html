@@ -9357,7 +9357,7 @@ function onbData() {
   if (today.length) groups.push({ sec: 'Today', tag: 'Today', cls: 'red', date: today[0].ngayOnboard, people: today, open: true });
   dates.forEach(function (d, i) { groups.push({ sec: 'Upcoming', tag: 'Upcoming', cls: 'amber', date: d, people: upcoming.filter(function (c) { return c.ngayOnboard === d; }), open: !today.length && i === 0 }); });
   past.forEach(function (d) { groups.push({ sec: 'Earlier This Month', tag: 'Onboarded', cls: 'green', date: d, people: earlier.filter(function (c) { return c.ngayOnboard === d; }), open: false }); });
-  return { st: st, today: today, upcoming: upcoming, done: earlier.concat(today), dates: dates, groups: groups, sl: sl };
+  return { st: st, today: today, upcoming: upcoming, done: earlier.concat(today), cancelled: pool.filter(function (c) { return c.buoc === 'Dừng' && (dKey(c.ngayOnboard) || c.ketQuaPV === 'Đạt'); }).sort(byDate), dates: dates, groups: groups, sl: sl };
 }
 function onbBreakdown(list) {
   var n = {}; list.forEach(function (c) { var d = deptLabel(c.xuong); n[d] = (n[d] || 0) + 1; });
@@ -12901,7 +12901,7 @@ var A = {
   'ce-cancel': function (el) { var ma = el.getAttribute('data-ma'); draftClear('cand:' + ma); S.candOpen[ma] = false; updateCandidateTable(); },
   'ce-save': function (el) { candSave(el.getAttribute('data-ma')).catch(fail); },
   'cand-export': function () { saveXlsx(candExportRows(filteredCands()), 'Candidates', 'candidates'); },
-  'onb-export': function () { var D = onbData(); saveXlsx(candExportRows(D.upcoming.concat(D.done, D.sl.stopped)), 'Onboarding', 'onboarding'); },
+  'onb-export': function () { var D = onbData(); saveXlsx(candExportRows(D.upcoming.concat(D.done, D.cancelled)), 'Onboarding', 'onboarding'); },
   'sl-export': function () { var x = S.slExport; if (x) saveXlsx(x.rows, x.tab === 'leavers' ? 'Leavers' : 'Stopped', (x.tab === 'leavers' ? 'leavers-' : 'stopped-') + x.month); },
   'sl-tab': function (el) { slState().tab = el.getAttribute('data-t'); render(); },
   'sl-sort': function () { slState().asc = !slState().asc; render(); var b = $('btnSlSort'); if (b) b.focus(); },
