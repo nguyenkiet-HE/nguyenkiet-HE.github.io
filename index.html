@@ -7220,6 +7220,8 @@ body.iv-rail .content { max-width: none; padding: 14px 20px 0; }
 h2.onb-sec { font-size: 15px; margin: 24px 0 8px; }
 .onb-group { margin-bottom: 8px; }
 .onb-group.is-today { border: 1px solid var(--red-1); }
+/* Onboarding: cột 3 là Gender, không in đậm như cột tên */
+.onb-group table td:nth-child(3), #onbList table td:nth-child(3) { min-width: 0; font-weight: 400; }
 .onb-day { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 18px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .onb-day:hover { background: var(--gray-1); }
 .onb-day b { font-size: 17px; min-width: 108px; font-variant-numeric: tabular-nums; }
@@ -8483,7 +8485,7 @@ var CHEV_L = '<svg class="chev" viewBox="0 0 24 24" width="20" height="20" aria-
 var CHEV_R = '<svg class="chev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function phPerson(c, right) {
   return '<div class="ph-card ph-person"><button class="ph-pinfo ph-open" data-action="ph-prof" data-ma="' + esc(c.ma) + '"><b data-no-i18n>' + esc(c.hoTen) + '</b><span>' + esc(c.ngaySinh || c.namSinh || '') + '</span><span>' + esc(phPhone(c)) + '</span>' +
-    (right === 'meta' ? '<span class="ph-meta">' + esc(deptLabel(c.xuong)) + ' · ' + esc(stepEn(c.buoc)) + '</span>' : '') + '</button><div class="ph-pact">' + phTel(c) + (right && right !== 'meta' ? right : '') + '</div></div>';
+    (right === 'meta' && isAllDept() ? '<span>' + esc([c.gioiTinh, c.bangCap, c.chuyenNganh].filter(Boolean).join(' · ')) + '</span>' : '') + (right === 'meta' ? '<span class="ph-meta">' + esc(deptLabel(c.xuong)) + ' · ' + esc(stepEn(c.buoc)) + '</span>' : '') + '</button><div class="ph-pact">' + phTel(c) + (right && right !== 'meta' ? right : '') + '</div></div>';
 }
 function phRow(k, label, n) { return '<button class="ph-row" data-action="ph-list" data-k="' + k + '"><span>' + label + '</span><b>' + n + CHEV_R + '</b></button>'; }
 function phTile(k, label, n, note, up) { return '<button class="ph-card ph-tile" data-action="ph-list" data-k="' + k + '"><span>' + label + '</span><b>' + n + '</b>' + (note !== '' ? '<small class="' + (up == null ? '' : up >= 0 ? 'up' : 'down') + '">' + note + '</small>' : '') + '</button>'; }
@@ -9036,10 +9038,11 @@ function spark(vals) {
 function candTable(list, cols) {
   if (!list.length) return '<div class="empty">-</div>';
   cols = cols || ['name', 'dept', 'pv', 'step'];
-  var H = { name: 'Full Name', dept: 'Department', pv: 'Interview Date', step: 'Step', pos: 'Position', onb: 'Onboard Date', src: 'Source' };
+  var H = { name: 'Full Name', dept: 'Department', pv: 'Interview Date', step: 'Step', pos: 'Position', onb: 'Onboard Date', src: 'Source', sex: 'Gender', dob: 'Date Of Birth', edu: 'Qualification', major: 'Major' };
   var V = { name: function (c) { return '<a href="#" data-action="open-profile" data-ma="' + esc(c.ma) + '"><b>' + esc(c.hoTen) + '</b></a>'; }, dept: function (c) { return esc(deptLabel(c.xuong)); },
     pv: function (c) { return esc(String(c.ngayPV || '').split(' ')[0]); }, step: function (c) { return '<span class="tag outline">' + esc(stepEn(c.buoc)) + '</span>'; }, pos: function (c) { return esc(c.viTri || ''); },
-    onb: function (c) { return esc(c.ngayOnboard || ''); }, src: function (c) { return esc(srcOf(c)); } };
+    onb: function (c) { return esc(c.ngayOnboard || ''); }, src: function (c) { return esc(srcOf(c)); },
+    sex: function (c) { return esc(c.gioiTinh || ''); }, dob: function (c) { return esc(c.ngaySinh || namSinh(c)); }, edu: function (c) { return esc(c.bangCap || ''); }, major: function (c) { return esc(c.chuyenNganh || ''); } };
   return '<div class="table-wrap"><table><thead><tr>' + cols.map(function (k) { return '<th>' + H[k] + '</th>'; }).join('') + '</tr></thead><tbody>' +
     list.map(function (c) { return '<tr>' + cols.map(function (k) { return '<td data-label="' + H[k] + '">' + V[k](c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
 }
@@ -9375,7 +9378,7 @@ function onbOpen(D, g) { return g.date in D.st.open ? D.st.open[g.date] : g.open
 function onbCount(g) { return g.people.length + (g.people.length === 1 ? ' person' : ' people'); }
 function renderOnboarding() {
   var D = onbData(), st = D.st, all = isAllDept();
-  var cols = all ? ['name', 'dept', 'step'] : ['name', 'step'];
+  var cols = all ? ['name', 'dept', 'sex', 'dob', 'edu', 'major', 'step'] : ['name', 'step']; // All: thêm trường đào tạo cần theo dõi (21/12)
   var h = head('Onboarding · ' + (all ? 'All Departments' : deptLabel(S.user.boPhan)), '', canExport() ? '<button class="btn primary" data-action="onb-export" id="btnOnbExport">Export</button>' : '');
   h += '<div class="stats ov-stats">' + onbCards(D).map(function (c) {
     return '<button class="stat' + (st.card === c[0] ? ' is-open' : '') + '" data-action="onb-card" data-k="' + c[0] + '" aria-pressed="' + (st.card === c[0]) + '"><span class="stat-label">' + esc(c[1]) + '</span><span class="stat-value">' + esc(String(c[2])) + '</span><span class="stat-note">' + esc(c[3]) + '</span></button>';
@@ -9400,11 +9403,11 @@ function renderOnboarding() {
 }
 // Export: đúng những người đang xem (upcoming + onboarded tháng này + cancelled, theo bộ lọc xưởng); All không có cột lương
 function candExportRows(list) {
-  var salary = !isAllDept();
+  var salary = !isAllDept(), edu = isAllDept();
   var lm = isLM();
-  var head = ['ID', 'Full Name', 'Date Of Birth', 'Gender', 'Phone', 'Address'].concat(lm ? [] : ['Source'], ['Department', 'Position', 'Step', 'Result', 'Interview', 'Onboard']).concat(salary ? ['Current Salary', 'Expected Salary', 'Offer', 'Allowance'] : []);
+  var head = ['ID', 'Full Name', 'Date Of Birth', 'Gender', 'Phone', 'Address'].concat(lm ? [] : ['Source'], ['Department', 'Position', 'Step', 'Result', 'Interview', 'Onboard']).concat(edu ? ['Qualification', 'Major'] : [], salary ? ['Current Salary', 'Expected Salary', 'Offer', 'Allowance'] : []);
   return [head].concat(list.map(function (c) {
-    return [c.ma, c.hoTen, c.ngaySinh || namSinh(c), c.gioiTinh, c.sdt, c.noiO].concat(lm ? [] : [c.nguonNIC], [deptLabel(c.xuong), c.viTri, c.buoc === 'Dừng' ? 'Cancelled' : stepEn(c.buoc), resEn(c.ketQuaPV), c.ngayPV, c.ngayOnboard]).concat(salary ? [c.luongHienTai, c.luongKyVong, c.offerGross, c.phuCap] : []);
+    return [c.ma, c.hoTen, c.ngaySinh || namSinh(c), c.gioiTinh, c.sdt, c.noiO].concat(lm ? [] : [c.nguonNIC], [deptLabel(c.xuong), c.viTri, c.buoc === 'Dừng' ? 'Cancelled' : stepEn(c.buoc), resEn(c.ketQuaPV), c.ngayPV, c.ngayOnboard]).concat(edu ? [c.bangCap, c.chuyenNganh] : [], salary ? [c.luongHienTai, c.luongKyVong, c.offerGross, c.phuCap] : []);
   }));
 }
 function saveXlsx(rows, sheet, file) { var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), sheet); XLSX.writeFile(wb, file + '-' + ymd(new Date()) + '.xlsx'); }
