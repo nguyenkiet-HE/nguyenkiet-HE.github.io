@@ -7175,18 +7175,41 @@ body.iv-rail .content { max-width: none; padding: 14px 20px 0; }
 .iv2-prof-foot { flex: none; display: flex; justify-content: flex-end; padding: 10px 18px; border-top: 1px solid #F0F0F2; }
 .iv2-ph { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 .iv2-ph h2 { margin: 0; font-size: 20px; }
-.iv2-prof h3 { margin: 16px 0 6px; padding-top: 12px; border-top: 1px solid #F0F0F2; font-size: 13px; font-weight: 700; color: #D0021B; text-transform: uppercase; letter-spacing: .02em; }
-.iv2-quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 12px; }
-.iv2-quick.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.iv2-f label { display: block; font-size: 12px; color: #777; margin-bottom: 1px; }
-.iv2-f input { width: 100%; border: 1px solid transparent; border-radius: 4px; padding: 3px 4px; margin-left: -5px; font: inherit; font-weight: 600; background: transparent; min-height: 0; }
-.iv2-f input:hover { border-color: #E4E4E7; }
-.iv2-f input:focus { border-color: #FA000F; background: #fff; outline: none; }
-.iv2-tl { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; font-size: 14px; }
-.iv2-tl small { color: #777; white-space: nowrap; }
-.iv2-exp { width: 100%; margin-top: 6px; font-size: 13px; color: #444; }
-#iv2Note { width: 100%; }
-@media (max-width: 1180px) { .iv2-grid { grid-template-columns: minmax(0, 1fr) 320px; } .iv2-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.iv2-sts { flex: none; display: flex; border-bottom: 1px solid #E4E4E7; background: #FAFAFB; }
+.iv2-st { flex: 1; border: 0; border-bottom: 2px solid transparent; background: none; padding: 9px 12px; font: inherit; font-size: 14px; color: #555; cursor: pointer; }
+.iv2-st.on { border-bottom-color: #FA000F; background: #fff; color: #111; font-weight: 700; }
+.iv2-st:focus-visible, .iv2-pi:focus-visible, .iv2-tls:focus-visible { outline: 2px solid #FA000F; outline-offset: -2px; }
+.iv2-ptop { flex: none; padding: 12px 18px 14px; border-bottom: 1px solid #E4E4E7; }
+.iv2-lb { display: block; margin: 0 0 6px; font-size: 13px; font-weight: 700; color: #D0021B; }
+#iv2Note { width: 100%; height: 150px; min-height: 90px; max-height: 40vh; padding: 9px 12px; border: 1px solid #C9C9CF; font-size: 15px; line-height: 1.5; resize: vertical; }
+.iv2-kvs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; font-size: 14px; }
+.iv2-kv { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.iv2-kv.wide { grid-column: 1 / -1; }
+.iv2-kv > span { color: #777; font-size: 13px; line-height: 1.25; }
+.iv2-kv input, .iv2-kv textarea { display: block; width: 100%; min-height: 0; margin: 0; padding: 2px 4px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #1B2024; font: inherit; font-weight: 600; line-height: 1.4; }
+.iv2-kv textarea { field-sizing: content; resize: none; overflow: hidden; }
+.iv2-kv input:hover, .iv2-kv textarea:hover { border-color: #E4E4E7; }
+.iv2-kv input:focus, .iv2-kv textarea:focus { border-color: #FA000F; background: #fff; outline: none; }
+.iv2-sal { display: flex; align-items: center; gap: 2px; }
+.iv2-sal i { font-style: normal; color: #777; }
+.iv2-sal input { field-sizing: content; width: auto; min-width: 28px; max-width: 48%; }
+.iv2-wh { margin-top: 12px; padding-top: 12px; border-top: 1px solid #F0F0F2; }
+.iv2-tls { display: block; width: calc(100% + 12px); margin: 0 -6px; padding: 2px 6px; border: 1px solid transparent; border-radius: 6px; background: none; font: inherit; color: inherit; text-align: left; }
+button.iv2-tls { cursor: text; }
+button.iv2-tls:hover { border-color: #E4E4E7; }
+.iv2-tl { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 4px 0; font-size: 14px; }
+.iv2-tl small { color: #777; font-size: 13px; white-space: nowrap; }
+.iv2-tl b { font-weight: 600; }
+.iv2-tl i { display: block; font-style: normal; color: #444; }
+.iv2-exp { width: 100%; font-size: 14px; line-height: 1.45; field-sizing: content; min-height: 84px; }
+.iv2-pg + .iv2-pg { margin-top: 16px; }
+.iv2-pg h3 { display: flex; justify-content: space-between; margin: 0 0 4px; padding-bottom: 6px; border-bottom: 1px solid #E4E4E7; font-size: 15px; font-weight: 700; color: #D0021B; }
+.iv2-pi { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; width: 100%; padding: 7px 4px; border: 0; border-bottom: 1px solid #F0F0F2; background: none; font: inherit; font-size: 14.5px; color: #222; text-align: left; cursor: pointer; }
+.iv2-pi:hover { background: #FAFAFB; }
+.iv2-pi span, .iv2-pi small { color: #777; }
+.iv2-pi b { font-weight: 600; }
+.iv2-notec { white-space: pre-line; -webkit-line-clamp: 4; }
+@media (max-width: 1180px) { .iv2-grid { grid-template-columns: minmax(0, 1fr) 320px; } .iv2-kvs { grid-template-columns: minmax(0, 1fr); } }
 /* điện thoại */
 .ph-ivhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 2px 8px; }
 .ph-ivt2 { color: #D0021B; font-size: 17px; line-height: 1.25; }
@@ -7753,7 +7776,7 @@ var S = {
   screen: 'home', profileMa: '',
   filters: { q: '', nhaMay: '', xuong: '', buoc: '', ketQua: '', ngayPV: '', preset: 'month' },
   sel: {}, mailSel: {}, mailType: '', mailQ: '', mailCards: [], preEnd: '',
-  importTab: 'file', preview: null, previewSel: {}, previewFactory: '', pvOpen: {}, pvDirty: {}, pre: { src: 'file', rows: [], open: {}, listNgay: '', listXuong: '', listSel: {}, work: 'Nhà máy thiết bị điện cao thế', posAll: 'Công nhân sản xuất', rel: true, duplex: true, addNew: true, ngay: '', sel: {}, loaded: false }, fileChoice: { xuong: '', viTri: '' },
+  importTab: 'file', preview: null, previewSel: {}, previewFactory: '', pvOpen: {}, pvDirty: {}, pre: { src: 'file', rows: [], open: {}, listNgay: '', listXuong: '', listSel: {}, work: 'Nhà máy thiết bị điện cao thế', posAll: 'Công nhân sản xuất', rel: true, duplex: true, spare: true, addNew: true, ngay: '', sel: {}, loaded: false }, fileChoice: { xuong: '', viTri: '' },
   catalogTab: 'criteria', edit: {}, screenResult: null, history: null, logRows: null,
   formsMa: '', formsResult: null, confirmKey: '', resetFor: '',
   dirty: {}, leaveArmed: '', mailAllSteps: false, mailStale: false, site: ''
@@ -9466,7 +9489,7 @@ var IV_RES = ['Pass', 'Consider', 'Fail'];
 var IV_INFO = [['hoTen', 'Full Name'], ['ngaySinh', 'Date Of Birth'], ['gioiTinh', 'Gender'], ['sdt', 'Phone'], ['nguonNIC', 'Source'], ['chieuCaoGoc', 'Height, Weight'],
   ['bangCap', 'Education'], ['chuyenNganh', 'Major - School'], ['noiO', 'Address', 1], ['viTri', 'Position', 1], ['lichSuLamViec', 'Experience', 2],
   ['luongHienTai', 'Current Salary'], ['luongKyVong', 'Expected Salary'], ['daTungPV', 'Worked At HE Before']];
-function ivState() { if (!S.iv) S.iv = { ngay: '', f: (S.user && S.user.nhaMay === 'PGTR') ? 'PGTR' : 'PGHV', cur: '', open: '', d: {}, prev: '', edits: {}, sync: false, tab: '', hide: false, undo: {}, walk: null, resch: '', scroll: {}, curBy: {}, pending: false, phTab: 'checkin', phWs: '' }; return S.iv; }
+function ivState() { if (!S.iv) S.iv = { ngay: '', f: (S.user && S.user.nhaMay === 'PGTR') ? 'PGTR' : 'PGHV', cur: '', open: '', d: {}, prev: '', edits: {}, sync: false, tab: '', hide: false, undo: {}, walk: null, resch: '', scroll: {}, curBy: {}, pending: false, phTab: 'checkin', phWs: '', side: 'prof', expEdit: '' }; return S.iv; }
 function ivGroup(c) { return (srcOf(c) === 'HE' ? 0 : 2) + (String(c.gioiTinh || '').trim() === 'Nữ' ? 0 : 1); }
 // v2: walk-in luôn cuối list (giữ số người trước), theo thứ tự thêm
 function ivSort(arr) { return arr.slice().sort(function (a, b) { var wa = a.pv && a.pv.walkIn === '1' ? 1 : 0, wb = b.pv && b.pv.walkIn === '1' ? 1 : 0; return wa - wb || (wa ? String(a.pv.id).localeCompare(String(b.pv.id)) : isLM() ? a.c.thuTu - b.c.thuTu : ivGroup(a.c) - ivGroup(b.c) || String(a.c.ma).localeCompare(String(b.c.ma))); }); }
@@ -9485,6 +9508,8 @@ function ivDefaultDate(dates) {
 // ivListAll: cả dòng đã dời (mờ tại chỗ); ivList: người còn trong buổi (đếm, file, Next)
 function ivListAll() { var I = ivState(); return ivSort(pvPoolAll(I.f).filter(function (x) { return ivDay(x.pv.ngayPV) === I.ngay; })); }
 function ivList() { return ivListAll().filter(function (x) { return !x.pv.doiDen; }); }
+// Tab Interview & Selection: bỏ người không đến (Out); ai lỡ đã có ✓ thì vẫn hiện để không khuất kết quả
+function ivSelList() { return ivList().filter(function (x) { return attOf(x.pv) !== 'Out' || ivPassed(x); }); }
 function ivRounds(ma) { return pvRows().filter(function (r) { return r.ma === ma; }).sort(function (a, b) { return (+a.lan || 0) - (+b.lan || 0); }); }
 function ivDraft(ma) { var I = ivState(); return I.d[ma] || (I.d[ma] = { pv: {}, cand: {} }); }
 function ivVal(x, part, k) { var dr = ivState().d[x.c.ma]; if (dr && dr[part] && k in dr[part]) return dr[part][k]; return part === 'pv' ? (x.pv[k] || '') : (x.c[k] || ''); }
@@ -9543,7 +9568,7 @@ function renderInterviews() {
     '<span class="iv2-sync' + (IV2Q.length ? ' on' : '') + '" id="iv2Dot" title="Offline"></span>' +
     '<div class="iv2-acts">' + right + '</div></div>';
   if (!I.ngay) return h + '<div class="empty">-</div></div>';
-  h += I.tab === 'checkin' ? ivCheckin(all, list, view) : ivSelection(list, view);
+  h += I.tab === 'checkin' ? ivCheckin(all, list, view) : ivSelection(ivSelList(), view);
   return h + '</div>';
 }
 // ---- v2 helpers ----
@@ -9626,11 +9651,12 @@ function ivCheckin(all, list, view) {
     (rows || '<tr><td colspan="7" class="empty">-</td></tr>') + '</tbody></table></div>' + (view ? '' : ivWalkRow()) + '</div>';
 }
 function ivSelection(list, view) {
-  var I = ivState(), ws = ivWsCols(list);
+  var I = ivState(), ws = ivWsCols(list), no = {};
+  ivList().forEach(function (x, i) { no[x.c.ma] = i + 1; }); // STT theo danh sách gốc (tính cả Out) để khớp Check-In và bản in
   if (!I.cur || !list.some(function (x) { return x.c.ma === I.cur; })) I.cur = list.length ? list[0].c.ma : '';
   var cnt = {}; ws.forEach(function (w) { cnt[w] = list.filter(function (x) { return ivPicks(x)[w] === 'Y'; }).length; });
   var head = '<tr><th>#</th><th>Candidate</th><th>Education</th><th>Experience</th><th>Notes</th>' + ws.map(function (w) { return '<th class="iv2-wsh" title="' + esc(deptLabel(w)) + '">' + esc(IV_WS_SHORT[w] || deptLabel(w)) + ' ' + cnt[w] + '</th>'; }).join('') + (I.hide ? '<th>Final</th>' : '') + '</tr>';
-  var rows = list.map(function (x, i) {
+  var rows = list.map(function (x) {
     var ma = x.c.ma, pk = ivPicks(x), ex = ivExp(x.c.lichSuLamViec), top = ex.items[0];
     var expC = top ? '<span class="iv2-clip">' + esc(top.place) + (top.role ? ' · ' + esc(top.role) : '') + '</span><small>' + ex.years + ' yrs</small>' : ex.raw ? '<span class="iv2-clip">' + esc(ex.raw) + '</span>' : '—';
     var cells = ws.map(function (w) {
@@ -9638,29 +9664,51 @@ function ivSelection(list, view) {
       return '<td class="iv2-wsc">' + (view ? '<span class="iv2-pick p-' + (v || 'e') + '">' + sym + '</span>' : '<button class="iv2-pick p-' + (v || 'e') + '" data-action="iv2-pick" data-ma="' + esc(ma) + '" data-w="' + esc(w) + '" aria-label="' + esc(deptLabel(w)) + ': ' + (v === 'Y' ? 'Passed' : v === 'N' ? 'Not Selected' : 'Empty') + '">' + sym + '</button>') + '</td>';
     }).join('');
     var fin = I.hide ? '<td>' + (view ? esc(x.pv.final || '') : '<select class="iv2-final" data-ma="' + esc(ma) + '" aria-label="Final">' + options(['Consider', 'Fail', 'Declined'], x.pv.final || '', '') + '</select>') + '</td>' : '';
-    return '<tr class="iv2-row' + (I.cur === ma ? ' on' : '') + '" data-ma="' + esc(ma) + '"><td>' + (i + 1) + '</td><td><button class="iv2-name" data-action="iv2-pickrow" data-ma="' + esc(ma) + '"><b data-no-i18n>' + esc(x.c.hoTen) + '</b></button><small>' + esc([ivYear(x.c), ivSex(x.c), x.pv.walkIn === '1' ? 'Walk-in' : isLM() ? '' : srcOf(x.c)].filter(String).join(' · ')) + '</small>' + (ivTags(x, 1) ? '<span class="iv2-tags">' + ivTags(x, 1) + '</span>' : '') + '</td>' +
-      '<td>' + esc(x.c.bangCap || '—') + '</td><td>' + expC + '</td><td><span class="iv2-clip">' + esc(x.pv.ghiChu || '') + '</span></td>' + cells + fin + '</tr>';
+    return '<tr class="iv2-row' + (I.cur === ma ? ' on' : '') + '" data-ma="' + esc(ma) + '"><td>' + no[ma] + '</td><td><button class="iv2-name" data-action="iv2-pickrow" data-ma="' + esc(ma) + '"><b data-no-i18n>' + esc(x.c.hoTen) + '</b></button><small>' + esc([ivYear(x.c), ivSex(x.c), x.pv.walkIn === '1' ? 'Walk-in' : isLM() ? '' : srcOf(x.c)].filter(String).join(' · ')) + '</small>' + (ivTags(x, 1) ? '<span class="iv2-tags">' + ivTags(x, 1) + '</span>' : '') + '</td>' +
+      '<td>' + esc(x.c.bangCap || '—') + '</td><td>' + expC + '</td><td><span class="iv2-clip iv2-notec">' + esc(x.pv.ghiChu || '') + '</span></td>' + cells + fin + '</tr>';
   }).join('');
   var tbl = '<div class="panel iv2-panel"><div class="iv2-scroll" id="iv2Scroll"><table class="iv2-t iv2-sel"><thead>' + head + '</thead><tbody>' + (rows || '<tr><td colspan="9" class="empty">-</td></tr>') + '</tbody></table></div>' + (view ? '' : ivWalkRow()) + '</div>';
-  return '<div class="iv2-grid">' + tbl + (I.hide ? '' : ivProfile(list, view)) + '</div>';
+  return '<div class="iv2-grid">' + tbl + (I.hide ? '' : I.side === 'pick' ? ivPicked(list, ws, no) : ivProfile(list, view)) + '</div>';
 }
+function ivSideTabs(n) {
+  var I = ivState(), t = function (k, l) { var on = (I.side === 'pick' ? 'pick' : 'prof') === k; return '<button class="iv2-st' + (on ? ' on' : '') + '" role="tab" aria-selected="' + on + '" data-action="iv2-side" data-k="' + k + '" id="iv2Side-' + k + '">' + l + '</button>'; };
+  return '<div class="iv2-sts" role="tablist">' + t('prof', 'Profile') + t('pick', 'Selected · ' + n) + '</div>';
+}
+// Xem nhanh sau khi chọn (Kiệt 23/12): từng bộ phận bao nhiêu người, STT + tên; bấm tên mở hồ sơ
+function ivPicked(list, ws, no) {
+  var ps = list.filter(ivPassed), none = ps.filter(function (x) { return !ivPassWs(x).length; });
+  var grp = function (lbl, arr) {
+    return '<section class="iv2-pg"><h3><span>' + esc(lbl) + '</span><b>' + arr.length + '</b></h3>' + arr.map(function (x) {
+      return '<button class="iv2-pi" data-action="iv2-pickrow" data-ma="' + esc(x.c.ma) + '"><span>' + no[x.c.ma] + '</span><b data-no-i18n>' + esc(x.c.hoTen) + '</b><small>' + esc([ivYear(x.c), ivSex(x.c), isLM() ? '' : srcOf(x.c)].filter(String).join(' · ')) + '</small></button>';
+    }).join('') + '</section>';
+  };
+  return '<div class="panel iv2-prof" id="iv2Prof">' + ivSideTabs(ps.length) + '<div class="iv2-prof-body" id="iv2Picked">' +
+    ws.map(function (w) { return grp(deptLabel(w), ps.filter(function (x) { return ivPassWs(x).indexOf(w) >= 0; })); }).join('') + (none.length ? grp('No Department', none) : '') + '</div></div>';
+}
+// Hồ sơ (Kiệt duyệt ảnh phác 23/12): Notes đứng yên trên đầu, dưới là bảng nhãn / giá trị, Work History bấm vào để sửa
 function ivProfile(list, view) {
-  var I = ivState(), x = list.filter(function (y) { return y.c.ma === I.cur; })[0];
-  if (!x) return '<div class="panel iv2-prof"><div class="empty">-</div></div>';
+  var I = ivState(), x = list.filter(function (y) { return y.c.ma === I.cur; })[0], nPass = list.filter(ivPassed).length;
+  if (!x) return '<div class="panel iv2-prof">' + ivSideTabs(nPass) + '<div class="empty">-</div></div>';
   var c = x.c, ma = c.ma, dis = view ? ' disabled' : '';
-  var inp = function (k, lbl) { return '<div class="iv2-f"><label for="iv2c-' + k + '">' + lbl + '</label><input id="iv2c-' + k + '" data-iv2-c="' + k + '" data-ma="' + esc(ma) + '" value="' + esc(c[k] || '') + '"' + dis + ' autocomplete="off"></div>'; };
+  var at = function (k, lbl) { return ' id="iv2c-' + k + '" data-iv2-c="' + k + '" data-ma="' + esc(ma) + '" aria-label="' + lbl + '"' + dis; };
+  var inp = function (k, lbl) { return '<input' + at(k, lbl) + ' value="' + esc(c[k] || '') + '" autocomplete="off">'; };
+  var area = function (k, lbl) { return '<textarea rows="1"' + at(k, lbl) + '>' + esc(c[k] || '') + '</textarea>'; };
+  var row = function (lbl, v, wide) { return '<div class="iv2-kv' + (wide ? ' wide' : '') + '"><span>' + lbl + '</span><div>' + v + '</div></div>'; };
   var prev = ivRounds(ma).filter(function (r) { return !r.doiDen && dKey(r.ngayPV) < dKey(x.pv.ngayPV); }).pop();
   var pd = prev && parseVnDate(prev.ngayPV);
-  var ex = ivExp(c.lichSuLamViec);
-  var tl = ex.items.map(function (it) { return '<div class="iv2-tl"><span><b>' + esc(it.place) + '</b>' + (it.role ? ' · ' + esc(it.role) : '') + '</span><small>' + it.a + ' – ' + (it.now ? 'Now' : it.b) + ' · ' + (it.b - it.a) + 'y</small></div>'; }).join('');
+  var ex = ivExp(c.lichSuLamViec), edit = !ex.items.length || I.expEdit === ma;
+  var tl = ex.items.map(function (it) { return '<span class="iv2-tl"><small>' + it.a + ' – ' + (it.now ? 'Now' : it.b) + '</small><span><b>' + esc(it.place) + '</b>' + (it.role ? '<i>' + esc(it.role) + '</i>' : '') + '</span><small>' + (it.b - it.a) + 'y</small></span>'; }).join('');
   var idx = list.indexOf(x);
-  return '<div class="panel iv2-prof" id="iv2Prof"><div class="iv2-prof-body" id="iv2ProfBody">' +
-    '<div class="iv2-ph"><h2 data-no-i18n>' + esc(c.hoTen) + '</h2>' + (pd ? '<span class="tag blue">Interviewed ' + ('0' + (pd.getMonth() + 1)).slice(-2) + '/' + pd.getFullYear() + '</span>' : '') + ivTags(x, 1).replace(/<span class="tag gray">Round \d+<\/span>/, '') + '</div>' +
-    '<div class="iv2-quick">' + inp('ngaySinh', 'Born') + inp('chieuCaoGoc', 'Height / Weight') + (isLM() ? '' : inp('sdt', 'Phone')) + inp('noiO', 'Address') + (isAllDept() ? '' : inp('luongHienTai', 'Current Salary') + inp('luongKyVong', 'Expected')) + '</div>' +
-    '<h3>Education</h3><div class="iv2-quick two">' + inp('bangCap', 'Degree') + inp('chuyenNganh', 'Major - School') + '</div>' +
-    '<h3>Work History' + (ex.years ? ' · ' + ex.years + ' Yrs' : '') + '</h3>' + tl +
-    '<textarea class="iv2-exp" rows="3" data-iv2-c="lichSuLamViec" data-ma="' + esc(ma) + '" aria-label="Work History"' + dis + '>' + esc(c.lichSuLamViec || '') + '</textarea>' +
-    '<h3><label for="iv2Note">Notes</label></h3><textarea id="iv2Note" rows="6" data-iv2-p="ghiChu" data-ma="' + esc(ma) + '"' + dis + '>' + esc(x.pv.ghiChu || '') + '</textarea>' +
+  return '<div class="panel iv2-prof" id="iv2Prof">' + ivSideTabs(nPass) +
+    '<div class="iv2-ptop"><div class="iv2-ph"><h2 data-no-i18n>' + esc(c.hoTen) + '</h2>' + (pd ? '<span class="tag blue">Interviewed ' + ('0' + (pd.getMonth() + 1)).slice(-2) + '/' + pd.getFullYear() + '</span>' : '') + ivTags(x, 1).replace(/<span class="tag gray">Round \d+<\/span>/, '') + '</div>' +
+    '<label class="iv2-lb" for="iv2Note">Notes</label><textarea id="iv2Note" data-iv2-p="ghiChu" data-ma="' + esc(ma) + '"' + dis + '>' + esc(x.pv.ghiChu || '') + '</textarea></div>' +
+    '<div class="iv2-prof-body" id="iv2ProfBody"><div class="iv2-kvs">' +
+    row('Born', inp('ngaySinh', 'Born')) + (isLM() ? '' : row('Phone', inp('sdt', 'Phone'))) + row('Height / Weight', inp('chieuCaoGoc', 'Height / Weight')) +
+    (isAllDept() ? '' : row('Salary', '<span class="iv2-sal">' + inp('luongHienTai', 'Current Salary') + '<i>→</i>' + inp('luongKyVong', 'Expected Salary') + '</span>')) +
+    row('Address', area('noiO', 'Address'), 1) + row('Education', inp('bangCap', 'Degree') + area('chuyenNganh', 'Major - School'), 1) + '</div>' +
+    '<div class="iv2-lb iv2-wh">Work History' + (ex.years ? ' · ' + ex.years + ' Yrs' : '') + '</div>' +
+    (edit ? '<textarea class="iv2-exp" id="iv2Exp" rows="3" data-iv2-c="lichSuLamViec" data-ma="' + esc(ma) + '" aria-label="Work History"' + dis + '>' + esc(c.lichSuLamViec || '') + '</textarea>'
+      : view ? '<div class="iv2-tls" data-no-i18n>' + tl + '</div>' : '<button class="iv2-tls" data-action="iv2-exp" data-ma="' + esc(ma) + '" aria-label="Edit Work History" data-no-i18n>' + tl + '</button>') +
     '</div><div class="iv2-prof-foot"><button class="btn primary" data-action="iv2-next" id="btnIv2Next"' + (idx < list.length - 1 ? '' : ' disabled') + '>Next</button></div></div>';
 }
 function ivWalkRow() {
@@ -9926,7 +9974,7 @@ function ivPassXlsx() {
 }
 function ivInfoBlob() {
   if (!window.JSZip || typeof DOCX_TPL_B64 === 'undefined') return Promise.reject(new Error('Word library not loaded. Check the network and try again.'));
-  var P = S.pre; return buildDocx(ivRows('pv').map(function (x) { return sheetFields(preRowFrom(x.c), P.work); }), { rel: P.rel, blank: P.rel && P.duplex });
+  var P = S.pre; return buildDocx(ivRows('pv').map(function (x) { return sheetFields(preRowFrom(x.c), P.work); }).concat(preSpare()), { rel: P.rel, blank: P.rel && P.duplex });
 }
 // Kiệt 07/12 01h03: thứ tự theo flow thật Interview List → Security Gate List → Info Sheets → Passed List
 function ivFiles(list) {
@@ -11349,6 +11397,10 @@ function sheetFields(r, work) {
   return f;
 }
 
+// 3 bộ tờ khai trống ở cuối cho người đến thêm (Kiệt 23/12): chỉ giữ nơi làm việc, còn lại để trống
+var PRE_SPARE = 3;
+function preSpare() { var a = []; if (S.pre.spare) for (var i = 0; i < PRE_SPARE; i++) a.push(sheetFields({ ex: [] }, S.pre.work)); return a; }
+
 // ---- Bản in HTML: giống khuôn Word (mẫu gốc + dòng chấm; ô đã điền bỏ chấm) ----
 function sheetPage(f) {
   var e = esc, v = function (k) { return String(f[k] == null ? '' : f[k]).trim(); };
@@ -11534,7 +11586,7 @@ function downloadDocx(rows, mode) {
   var P = S.pre, stamp = new Date().toISOString().slice(0, 10);
   var fl = rows.map(function (r) { return sheetFields(r, P.work); });
   if (mode !== 'rieng') {
-    return buildDocx(fl, { rel: P.rel, blank: P.rel && P.duplex }).then(function (blob) { saveBlob(blob, 'To khai ung vien - ' + fl.length + ' nguoi - ' + stamp + '.docx'); toast('Đã tạo file Word cho ' + fl.length + ' ứng viên.'); });
+    return buildDocx(fl.concat(preSpare()), { rel: P.rel, blank: P.rel && P.duplex }).then(function (blob) { saveBlob(blob, 'To khai ung vien - ' + fl.length + ' nguoi - ' + stamp + '.docx'); toast('Đã tạo file Word cho ' + fl.length + ' ứng viên.'); });
   }
   var zip = new JSZip(), seen = {};
   return fl.reduce(function (pr, f, i) {
@@ -11552,7 +11604,7 @@ function printSheets(rows) {
   var st = $('printCss'); if (!st) { st = document.createElement('style'); st.id = 'printCss'; document.head.appendChild(st); }
   st.textContent = SHEET_CSS + REL_CSS;
   var root = document.createElement('div'); root.id = 'printRoot'; root.setAttribute('data-no-i18n', '');
-  root.innerHTML = rows.map(function (r) { var f = sheetFields(r, P.work); return sheetPage(f) + (P.rel ? relPage(f) + (P.duplex ? '<div class="sheet blank"></div>' : '') : ''); }).join('');
+  root.innerHTML = rows.map(function (r) { return sheetFields(r, P.work); }).concat(preSpare()).map(function (f) { return sheetPage(f) + (P.rel ? relPage(f) + (P.duplex ? '<div class="sheet blank"></div>' : '') : ''); }).join('');
   document.body.appendChild(root);
   document.body.classList.add('printing-sheets');
   window.onafterprint = function () { document.body.classList.remove('printing-sheets'); var r = $('printRoot'); if (r) r.remove(); window.onafterprint = null; };
@@ -11613,7 +11665,7 @@ function renderPre() {
       inp('viTri', 'Vị trí ứng tuyển (in trên tờ khai)', true, 'dlPrePos') + inp('noiO', 'Địa chỉ chỗ ở hiện tại', true) + inp('bangCap', 'Trình độ học vấn') + inp('truong', 'Trường') + inp('nganh', 'Ngành') + '</div>' + ex + '<span class="pre-tag-store" hidden>' + tagOf(r) + '</span></div>';
   });
   mid += '</div>';
-  var pages = Math.max(P.rows.filter(function (r) { return P.sel[r.key]; }).length, 0) * (2 + (P.rel ? 1 + (P.duplex ? 1 : 0) : 0));
+  var nSel = P.rows.filter(function (r) { return P.sel[r.key]; }).length, pages = (nSel ? nSel + (P.spare ? PRE_SPARE : 0) : 0) * (2 + (P.rel ? 1 + (P.duplex ? 1 : 0) : 0));
   var tg = function (id, on, lbl) { return '<label class="pre-tg"><span>' + lbl + '</span><input type="checkbox" role="switch" id="' + id + '"' + (on ? ' checked' : '') + '></label>'; };
   var selRows = P.rows.filter(function (r) { return P.sel[r.key]; }), allTodo = grp.todo.length && selRows.length === grp.todo.length && grp.todo.every(function (i) { return P.sel[P.rows[i].key]; });
   var right = '<div class="pre-col pre-side">' +
@@ -11623,7 +11675,7 @@ function renderPre() {
     '<button class="btn" data-action="pre-print" id="btnPrintSheets"' + dis + '>Print All ' + n + '</button>' +
     '<button class="btn" data-action="pre-docx" data-mode="lo" id="btnDocxAll"' + dis + '>Download Word</button>' +
     '<button class="btn" data-action="pre-docx" data-mode="rieng" id="btnDocxEach"' + dis + '>Word Per Person (.zip)</button></div></div>' +
-    '<div class="panel"><div class="panel-body">' + tg('preRel', P.rel, 'Declaration Form') + tg('preDuplex', P.duplex, 'Blank Page') + tg('preAddNew', P.addNew, 'Add New To List') + '</div></div></div>';
+    '<div class="panel"><div class="panel-body">' + tg('preRel', P.rel, 'Declaration Form') + tg('preDuplex', P.duplex, 'Blank Page') + tg('preSpare', P.spare, PRE_SPARE + ' Blank Forms') + tg('preAddNew', P.addNew, 'Add New To List') + '</div></div></div>';
   h += '<div class="pre3">' + left + mid + right + '</div>';
   if (!document.getElementById('prePaperCss')) { var pcs = document.createElement('style'); pcs.id = 'prePaperCss'; pcs.textContent = (SHEET_CSS + REL_CSS).split('#printRoot').join('#prePaper'); document.head.appendChild(pcs); }
   return h;
@@ -11638,6 +11690,7 @@ function preLoadSession(ngay) {
     if (P.posAll && !r.viTri) r.viTri = P.posAll;
     P.rows.push(r); if (!printed[x.c.ma]) P.sel[r.key] = true;
   });
+  P.spare = !P.rows.some(function (r) { return r.cand && printed[r.cand.ma]; });
 }
 // Ai đã in tờ khai (lưu trên máy này): { mã: dd/mm/yyyy }
 function prePrinted() { try { return JSON.parse(localStorage.getItem('hrm_preprinted') || '{}') || {}; } catch (e) { return {}; } }
@@ -12786,7 +12839,7 @@ var A = {
   },
   'pre-cur': function (el) { S.pre.cur = +el.getAttribute('data-i'); render(); },
   'pre-page': function (el) { S.pre.page = +el.getAttribute('data-p'); render(); },
-  'pre-print': function (el) { preRun(function (rows) { printSheets(rows); preMarkPrinted(rows); rows.forEach(function (r) { delete S.pre.sel[r.key]; }); render(); }, el.getAttribute('data-only')); },
+  'pre-print': function (el) { preRun(function (rows) { printSheets(rows); S.pre.spare = false; preMarkPrinted(rows); rows.forEach(function (r) { delete S.pre.sel[r.key]; }); render(); }, el.getAttribute('data-only')); },
   'pre-sel-grp': function (el) { var P = S.pre, g = el.getAttribute('data-g'), pr = prePrinted(); P.sel = {}; P.rows.forEach(function (r) { var k = r.src === 'file' ? 'file' : (r.cand && pr[r.cand.ma] ? 'done' : 'todo'); if (k === g) P.sel[r.key] = true; }); render(); },
   'pre-docx': function (el) { var mode = el.getAttribute('data-mode'); preRun(function (rows) { return downloadDocx(rows, mode); }); },
   'preonb-all': function () {
@@ -13297,8 +13350,10 @@ function ivRowOf(ma) { return ivList().filter(function (y) { return y.c.ma === m
 function ivFieldSave(t) {
   var ma = t.getAttribute('data-ma'), x = ivRowOf(ma); if (!x) return;
   if (t.hasAttribute('data-iv2-p')) { var k = t.getAttribute('data-iv2-p'); if ((x.pv[k] || '') === t.value) return; ivPvSet(x, k, t.value); return; }
-  var kc = t.getAttribute('data-iv2-c'); if ((x.c[kc] || '') === t.value) return;
-  var ch = {}; ch[kc] = t.value; x.c[kc] = t.value;
+  var kc = t.getAttribute('data-iv2-c'), v = kc === 'lichSuLamViec' ? t.value : t.value.replace(/\s*\n\s*/g, ' ').trim();
+  if (kc === 'lichSuLamViec') ivState().expEdit = '';
+  if ((x.c[kc] || '') === v) return;
+  var ch = {}; ch[kc] = v; x.c[kc] = v;
   ivCall('saveCandidate', { ma: ma, changes: ch }).then(function (r) { if (r) (r.warnings || []).forEach(toast); ivSoftRender(); }).catch(fail);
 }
 function ivReschedule(id, ma, val) {
@@ -13335,11 +13390,13 @@ A['iv2-pick'] = function (el) {
   ivState().cur = x.c.ma;
   ivPvSet(x, 'chonXuong', ivPickStr(o)); render();
 };
-A['iv2-pickrow'] = function (el) { var I = ivState(); I.cur = el.getAttribute('data-ma'); I.pscroll = 0; if (I.hide) I.hide = false; render(); };
+A['iv2-side'] = function (el) { ivState().side = el.getAttribute('data-k'); render(); };
+A['iv2-exp'] = function (el) { ivState().expEdit = el.getAttribute('data-ma'); render(); var t = $('iv2Exp'); if (t) t.focus(); };
+A['iv2-pickrow'] = function (el) { var I = ivState(); I.side = 'prof'; I.cur = el.getAttribute('data-ma'); I.pscroll = 0; if (I.hide) I.hide = false; render(); };
 A['iv2-next'] = function () {
-  var I = ivState(), list = ivList(), i = list.map(function (x) { return x.c.ma; }).indexOf(I.cur);
+  var I = ivState(), list = ivSelList(), i = list.map(function (x) { return x.c.ma; }).indexOf(I.cur);
   var a = document.activeElement; if (a && a.blur) a.blur();
-  if (i < list.length - 1) { I.cur = list[i + 1].c.ma; I.pscroll = 0; render(); var row = document.querySelector('.iv2-row.on'); if (row) row.scrollIntoView({ block: 'nearest' }); var sc = $('iv2Scroll'); if (sc) I.scroll[I.tab] = sc.scrollTop; }
+  if (i < list.length - 1) { I.cur = list[i + 1].c.ma; I.expEdit = ''; I.pscroll = 0; render(); var row = document.querySelector('.iv2-row.on'); if (row) row.scrollIntoView({ block: 'nearest' }); var sc = $('iv2Scroll'); if (sc) I.scroll[I.tab] = sc.scrollTop; }
 };
 A['iv2-hide'] = function () { var I = ivState(); I.hide = !I.hide; render(); };
 A['iv2-walk-pick'] = function (el) {
@@ -13353,8 +13410,8 @@ document.addEventListener('click', function (e) {
   if (S.screen !== 'interviews' || isPhone()) return;
   var tr = e.target.closest && e.target.closest('tr.iv2-row');
   if (!tr || e.target.closest('button, input, select, a, textarea')) return;
-  var I = ivState(); if (I.cur === tr.getAttribute('data-ma')) return;
-  I.cur = tr.getAttribute('data-ma'); I.pscroll = 0; render();
+  var I = ivState(); if (I.cur === tr.getAttribute('data-ma') && I.side !== 'pick') return;
+  I.cur = tr.getAttribute('data-ma'); I.side = 'prof'; I.pscroll = 0; render();
 });
 document.addEventListener('input', function (e) {
   var t = e.target; if (!t || (t.id !== 'iv2Walk' && t.id !== 'phWalk')) return;
@@ -13471,6 +13528,7 @@ document.addEventListener('input', function (e) {
   if (t.id === 'preFile' && t.files && t.files.length) preRead();
   if (t.id === 'preRel') S.pre.rel = t.checked;
   if (t.id === 'preDuplex') S.pre.duplex = t.checked;
+  if (t.id === 'preSpare') { S.pre.spare = t.checked; render(); }
   if (t.id === 'preAddNew') S.pre.addNew = t.checked;
   if (t.id === 'fileXuong') { S.fileChoice.xuong = t.value; S.fileChoice.viTri = ''; var fp = $('filePos'); if (fp) fp.innerHTML = filePosOptions(); }
   if (t.id === 'filePos') S.fileChoice.viTri = t.value;
