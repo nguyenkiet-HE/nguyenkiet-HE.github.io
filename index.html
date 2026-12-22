@@ -7145,14 +7145,15 @@ body.iv-rail .content { max-width: none; padding: 14px 20px 0; }
 /* style bảng chung ép cột 4 không xuống dòng: mở lại cho cột Experience / Notes */
 .iv2-t.iv2-sel td:nth-child(4), .iv2-t.iv2-sel td:nth-child(5) { white-space: normal; min-width: 140px; max-width: 340px; overflow-wrap: anywhere; }
 .iv2-attc { white-space: nowrap; display: flex; align-items: center; gap: 6px; }
-.iv2-att { min-width: 72px; height: 32px; border-radius: 6px; border: 1px solid #1B2024; background: #1B2024; color: #fff; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.iv2-att { flex: none; width: 72px; padding: 0; height: 32px; border-radius: 6px; border: 1px solid #1B2024; background: #1B2024; color: #fff; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
 .iv2-att.att-late { background: #FFF4CC; border-color: #F2D272; color: #7A5A00; }
 .iv2-att.att-out { background: #fff; border-color: #DADADF; color: #8A8A90; }
 .iv2-att.att-left { background: #F1F1F3; border-color: #DADADF; color: #555; }
 .iv2-date { width: 84px; height: 32px; border: 2px solid #FA000F; border-radius: 6px; padding: 0 8px; font: inherit; }
 .iv2-date.bad { background: #FFF1F2; }
-.iv2-wsh { text-align: center !important; }
-.iv2-wsc { text-align: center; width: 70px; }
+/* 3 cột xưởng luôn rộng bằng nhau; cột Check-In chừa sẵn chỗ cho ô ngày + Undo để nút không nhảy */
+.iv2-t th.iv2-wsh, .iv2-t td.iv2-wsc { text-align: center; box-sizing: border-box; width: 84px; min-width: 84px; max-width: 84px; padding-left: 4px; padding-right: 4px; }
+.iv2-t th.iv2-atth { box-sizing: border-box; width: 264px; min-width: 264px; }
 .iv2-pick { width: 52px; height: 32px; border-radius: 16px; border: 1px dashed #D6D6DB; background: #fff; color: #B0B0B5; font-size: 16px; cursor: pointer; }
 .iv2-pick.p-Y { border: 1px solid #A7DDB7; background: #E7F6EC; color: #1E7F3E; font-weight: 700; }
 .iv2-pick.p-N { border: 1px solid #F3B6BC; background: #FFECEE; color: #D0021B; font-weight: 700; }
@@ -7804,7 +7805,7 @@ var LOGO_SVG = '<svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true" 
 
 // T12: tên loại mail trên giao diện + ngôn ngữ mail (KSK, cổng an ninh giữ tiếng Việt)
 var MT_EN = { 'Thư mời phỏng vấn': 'Interview Invitation', 'Nhờ HRBP xác nhận offer': 'Offer Confirmation', 'Đăng ký khám sức khỏe': 'Health Check', 'Đăng ký cổng an ninh': 'Security Gate', 'Gửi danh sách NIC': 'Onboard List To NIC', 'Pre-onboarding': 'Pre-onboarding' };
-var MT_VI = { 'Đăng ký khám sức khỏe': 1, 'Đăng ký cổng an ninh': 1 };
+var MT_VI = { 'Đăng ký khám sức khỏe': 1, 'Đăng ký cổng an ninh': 1, 'Gửi danh sách NIC': 1 };
 var MAIL_COL_EN = {
   stt: 'No.', hoTen: 'Full Name', namSinh: 'Date Of Birth', ngaySinh: 'Date Of Birth', sdt: 'Phone', viTri: 'Position', ngayPV: 'Interview Date', lm: 'Line Manager',
   ketQuaPV: 'Result', luongKyVong: 'Expected Salary (M)', luongHienTai: 'Current Salary (M)', offerGross: 'Offer (M)', phuCap: 'Allowances', gioiTinh: 'Gender',
@@ -7814,7 +7815,7 @@ var MAIL_COL_EN = {
 function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
 // MD1: mail tiếng Anh không lẫn tiếng Việt: Dear <tên gọi không dấu>, vị trí tiếng Anh, số ít/nhiều
 function mailEnVars(vars, arr, named) {
-  vars.tenTo = named.length ? named.map(function (x) { return asciiName(x.tenGoi); }).join(', ') : 'All';
+  vars.tenTo = named.length ? named.map(function (x) { return asciiName((x.xungHo ? x.xungHo + ' ' : '') + x.tenGoi); }).join(', ') : 'all';
   vars.xungTo = 'you';
   vars.viTri = uniq(arr.map(afPos)).join(', ');
   return vars;
@@ -7822,7 +7823,7 @@ function mailEnVars(vars, arr, named) {
 function enFix(s) { return String(s || '').replace(/\b1 candidates\b/g, '1 candidate'); }
 function mailColLabel(k, en) { return (en ? MAIL_COL_EN[k] : MAIL_COL_LABELS[k]) || label(k); }
 // trường chèn: tên tiếng Anh trên giao diện -> khoá biến
-var MT_FIELDS = [['Department', 'xuong'], ['Count', 'soLuong'], ['Position', 'viTri'], ['Interview Date', 'ngayPV'], ['Health Check Date', 'ngayKham'], ['Onboard Date', 'ngayOnboard'], ['Recipient', 'tenTo']];
+var MT_FIELDS = [['Department', 'xuong'], ['Count', 'soLuong'], ['Position', 'viTri'], ['Interview Date', 'ngayPV'], ['Health Check Date', 'ngayKham'], ['Onboard Date', 'ngayOnboard'], ['Recipient', 'tenTo'], ['Attended', 'soDen'], ['Interviewed', 'soPV'], ['Invited', 'soMoi'], ['Passed', 'ketQuaDau'], ['Clinic', 'noiKham']];
 var MAIL_COL_LABELS = {
   stt: 'STT', hoTen: 'Họ và tên', namSinh: 'Năm sinh', sdt: 'SĐT', viTri: 'Vị trí', ngayPV: 'Ngày giờ PV', lm: 'Quản lý trực tiếp',
   ketQuaPV: 'Kết quả PV', luongKyVong: 'Lương kỳ vọng (triệu)', luongHienTai: 'Lương hiện tại (triệu)', offerGross: 'Đề xuất gross (triệu)',
@@ -7880,7 +7881,6 @@ var MAIL_STEPS = {
   'Pre-onboarding': ['Khám sức khỏe', 'Hồ sơ bản cứng']
 };
 // Cost center theo xưởng nằm trong sheet CAU_HINH (khoá COST_CENTER_THEO_XUONG), không để trong mã công khai
-function ccByXuong(x) { return ((S.data && S.data.lists && S.data.lists.costCenters) || {})[x] || ''; }
 // Position theo skill ho-so-ung-vien-trung-tuyen: tên tiếng Anh ngắn theo mẫu (Assessment, NHOF, HR Ticket)
 var TITLE_EN_BY_XUONG = { 'Spacer': 'Spacer Operator', 'Interrupter': 'Interrupter Operator', 'Pole': 'Pole Assembler', 'Kho': 'Warehouse Operator', 'Chất lượng': 'Quality Technician' };
 function asciiName(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').trim(); }
@@ -7890,15 +7890,15 @@ function westernNames(full) {
   return { given: p[p.length - 1], family: p.slice(0, -1).join(' ') };
 }
 function fmtDateVn(d) { return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); }
-function titleEn(c) { return afPos(c); }
+// Business Title trên HR ticket: Interrupter ghi Manufacturing Operator (mail 07/12 và 22/12/2026)
+function hrtTitle(c) { return c.xuong === 'Interrupter' ? 'Manufacturing Operator' : afPos(c); }
 // Mẫu mail "[HR] Pre-onboarding" của chị Bình: mỗi cột là một ứng viên, mỗi dòng là một thông tin cố định
 function applyPreEnd() {
   S.mailCards.forEach(function (card, i) {
     if (!card.matrix) return;
-    card.matrix.rows.forEach(function (r) { if (r[0].indexOf('Contract End Date') === 0) for (var j = 1; j < r.length; j++) r[j] = S.preEnd || ''; });
+    card.matrix.rows.forEach(function (r, i) { if (card.matrix.keys[i] === 'end') for (var j = 1; j < r.length; j++) r[j] = S.preEnd || card.matrix.autoEnd[j - 1]; });
     var pv = $('mailPreview' + i); if (pv) pv.innerHTML = mailHtml(card);
   });
-  var h = $('preEndHint'); if (h) h.textContent = S.preEnd ? '' : 'Chưa điền: dòng Contract End Date trong mail sẽ để trống.';
 }
 function preOnbMatrix(arr, site) {
   var warn = [];
@@ -7907,8 +7907,8 @@ function preOnbMatrix(arr, site) {
   var cell = function (c, k) {
     var nm = westernNames(c.hoTen), st = parseVnDate(c.ngayOnboard);
     switch (k) {
-      case 'name': return c.hoTen;
-      case 'jr': return c.jr || 'Filled by LM';
+      case 'name': return hrtFullVi(c.hoTen);
+      case 'jr': return c.jr || 'NA';
       case 'empType': return 'Contingent';
       case 'cwType': return 'Contractor';
       case 'addClass': return 'Direct';
@@ -7918,12 +7918,12 @@ function preOnbMatrix(arr, site) {
       case 'buName': return '(HE)HGG_HE_Universal Size Organization';
       case 'buSize': return '8';
       case 'hgg': return 'NA';
-      case 'title': return titleEn(c);
-      case 'cc': return c.costCenter || ccByXuong(c.xuong) || 'Filled by LM';
+      case 'title': return hrtTitle(c);
+      case 'cc': return 'Filled by LM';
       case 'loc': return 'Bac Ninh';
       case 'start': return st ? fmtDateVn(st) : '';
-      case 'end': return S.preEnd || '';
-      case 'lm': return hrtPerson(c.lm);
+      case 'end': return S.preEnd || hrtEndDate(c.ngayOnboard);
+      case 'lm': return hrtPerson(afLm(c));
       case 'hrbp': return hrName;
       case 'hired': return 'New hired';
       case 'pay': return 'OT is applicable';
@@ -7946,12 +7946,11 @@ function preOnbMatrix(arr, site) {
   });
   var notOk = arr.filter(function (c) { return c.ketQuaKham !== 'Đạt'; });
   if (notOk.length) warn.push(notOk.length + ' ứng viên chưa có kết quả khám "Đạt": ' + notOk.map(function (c) { return c.hoTen; }).join(', ') + '.');
-  var cc = arr.filter(function (c) { return !c.costCenter && !ccByXuong(c.xuong); }).length;
-  if (cc) warn.push('Cost Center ghi "Filled by LM" ở ' + cc + ' người (chưa có trong hồ sơ).');
   return {
     head: ['Onboard Data for:'].concat(arr.map(function (c) { return cell(c, 'name'); })),
     rows: defs.map(function (d) { return [d[0]].concat(arr.map(function (c) { return cell(c, d[1]); })); }),
-    warn: warn, titles: uniq(arr.map(titleEn))
+    keys: defs.map(function (d) { return d[1]; }), autoEnd: arr.map(function (c) { return hrtEndDate(c.ngayOnboard); }),
+    warn: warn, titles: uniq(arr.map(hrtTitle))
   };
 }
 function dirtyCount() { return Object.keys(S.dirty || {}).length; }
@@ -8566,7 +8565,7 @@ function phIv(f, dates, view) {
     var pill = '<button class="ph-pill ' + a.toLowerCase() + '"' + (view ? ' disabled' : ' data-action="ph-att" data-ma="' + esc(x.c.ma) + '"') + ' aria-label="Attendance: ' + a + '">' + a + '</button>';
     var undo = I.undo[id] && !view ? '<button class="ph-undo" data-action="iv2-undo" data-id="' + esc(id) + '">Undo</button>' : '';
     var tg = ivTags(x, 1);
-    return gh + '<div class="ph-card ph-person"><div class="ph-pinfo"><b data-no-i18n>' + no + '. ' + esc(x.c.hoTen) + '</b><span>' + esc(x.c.ngaySinh || '') + '</span>' + (tg ? '<span class="ph-tags">' + tg + '</span>' : '') + '</div><div class="ph-pact">' + phTel(x.c) + box + pill + undo + '</div></div>';
+    return gh + '<div class="ph-card ph-person"><div class="ph-pinfo"><b data-no-i18n>' + no + '. ' + esc(x.c.hoTen) + '</b><span>' + esc(x.c.ngaySinh || '') + '</span>' + (tg ? '<span class="ph-tags">' + tg + '</span>' : '') + '</div><div class="ph-pact">' + box + undo + phTel(x.c) + pill + '</div></div>';
   }).join('') || '<div class="empty">-</div>';
   if (!view && I.ngay) h += '<div class="ph-card ph-walk">' + ivWalkRow() + '</div>';
   return h;
@@ -9621,9 +9620,9 @@ function ivCheckin(all, list, view) {
     var box = I.resch === id && !view ? '<input class="iv2-date" id="iv2Date" inputmode="numeric" autocomplete="off" placeholder="dd/mm" aria-label="Move To Date" data-id="' + esc(id) + '" data-ma="' + esc(ma) + '">' : '';
     var btn = view ? '<span class="iv2-att att-' + ivAttCls(a) + '">' + a + '</span>' : '<button class="iv2-att att-' + ivAttCls(a) + '" data-action="iv2-att" data-ma="' + esc(ma) + '" data-id="' + esc(id) + '" aria-label="Check-In: ' + a + '">' + a + '</button>';
     var undo = I.undo[id] && !view ? '<button class="btn small" data-action="iv2-undo" data-id="' + esc(id) + '">Undo</button>' : '';
-    return '<tr class="iv2-row' + (I.cur === ma ? ' on' : '') + '" data-ma="' + esc(ma) + '"><td>' + no + '</td><td><b data-no-i18n>' + esc(x.c.hoTen) + '</b> ' + ivTags(x) + '</td><td>' + esc(x.c.ngaySinh || '') + '</td><td>' + ivSex(x.c) + '</td>' + (isLM() ? '' : '<td>' + srcOf(x.c) + '</td><td data-no-i18n>' + esc(x.c.sdt || '') + '</td>') + '<td class="iv2-attc">' + box + btn + undo + '</td></tr>';
+    return '<tr class="iv2-row' + (I.cur === ma ? ' on' : '') + '" data-ma="' + esc(ma) + '"><td>' + no + '</td><td><b data-no-i18n>' + esc(x.c.hoTen) + '</b> ' + ivTags(x) + '</td><td>' + esc(x.c.ngaySinh || '') + '</td><td>' + ivSex(x.c) + '</td>' + (isLM() ? '' : '<td>' + srcOf(x.c) + '</td><td data-no-i18n>' + esc(x.c.sdt || '') + '</td>') + '<td class="iv2-attc">' + btn + box + undo + '</td></tr>';
   }).join('');
-  return '<div class="panel iv2-panel"><div class="iv2-bar">' + chips + '</div><div class="iv2-scroll" id="iv2Scroll"><table class="iv2-t iv2-ci"><thead><tr><th>#</th><th>Full Name</th><th>Date Of Birth</th><th>Sex</th>' + (isLM() ? '' : '<th>Source</th><th>Phone</th>') + '<th>Check-In</th></tr></thead><tbody>' +
+  return '<div class="panel iv2-panel"><div class="iv2-bar">' + chips + '</div><div class="iv2-scroll" id="iv2Scroll"><table class="iv2-t iv2-ci"><thead><tr><th>#</th><th>Full Name</th><th>Date Of Birth</th><th>Sex</th>' + (isLM() ? '' : '<th>Source</th><th>Phone</th>') + '<th class="iv2-atth">Check-In</th></tr></thead><tbody>' +
     (rows || '<tr><td colspan="7" class="empty">-</td></tr>') + '</tbody></table></div>' + (view ? '' : ivWalkRow()) + '</div>';
 }
 function ivSelection(list, view) {
@@ -9765,35 +9764,45 @@ var IV_XCOLS = [['hoTen', 'Họ và tên', 24], ['ngaySinh', 'Ngày sinh', 12], 
   ['chuyenNganh', 'Chuyên ngành - Trường', 26], ['lichSuLamViec', 'Kinh nghiệm', 54], ['chieuCaoGoc', 'Chiều cao, cân nặng', 14], ['viTri', 'Vị trí ứng tuyển', 26],
   ['luongHienTai', 'Lương hiện tại', 12], ['luongKyVong', 'Lương mong muốn', 12], ['daTungPV', 'Đã từng làm việc tại HE chưa?', 14], ['danhGia', 'Đánh giá', 40], ['ghiChu', 'Ghi chú', 70]];
 // Tạm (chưa có mẫu gốc): danh sách đăng ký cổng an ninh = người Pass của buổi
-// Q2 (Kiệt 06/12 14h27): khớp mail đăng ký cổng an ninh: mọi ứng viên PV ngày đó, STT | Họ và tên | Năm sinh | Giới tính
-var IV_GATE = [['hoTen', 'Họ và tên', 28], ['namSinhY', 'Năm sinh', 10], ['gioiTinh', 'Giới tính', 10]];
+// Q2 (Kiệt 06/12 14h27): khớp mail đăng ký cổng an ninh: mọi ứng viên PV ngày đó, STT | Họ và tên | Ngày sinh | Giới tính
+var IV_GATE = [['hoTen', 'Họ và tên', 28], ['ngaySinh', 'Ngày sinh', 12], ['gioiTinh', 'Giới tính', 10]];
+// Passed List gửi HRBP: thêm 2 cột offer ngay trước Đánh giá (skill buoc-2-gui-ket-qua-trung-tuyen)
+var IV_PASS = [['xuongHoa', 'Selected by', 18]].concat(IV_XCOLS.slice(0, 13), [['offerSalary', 'Offer Salary', 16], ['offerAllow', 'Offer Allowances', 26]], IV_XCOLS.slice(13));
 var IV_FILES = { pv: 'Interview List', gate: 'Security Gate List', info: 'Info Sheets', pass: 'Passed List' };
-function ivCols(kind) { return kind === 'gate' ? IV_GATE : kind === 'pass' ? [['xuongHoa', 'Selected by', 14]].concat(IV_XCOLS) : IV_XCOLS; }
+function ivCols(kind) { return kind === 'gate' ? IV_GATE : kind === 'pass' ? IV_PASS : IV_XCOLS; }
 function ivRows(kind) {
   var list = ivList();
   // v2: Passed = có ít nhất 1 xưởng ✓; thứ tự HE nữ → HE nam → NIC nữ → NIC nam, walk-in cuối
-  if (kind === 'pass') list = list.filter(ivPassed);
+  if (kind === 'pass') { list = list.filter(ivPassed); var ord = uniq(list.map(ivDeptKey)).sort(); list = list.map(function (x, i) { return [x, i]; }).sort(function (a, b) { return ord.indexOf(ivDeptKey(a[0])) - ord.indexOf(ivDeptKey(b[0])) || a[1] - b[1]; }).map(function (a) { return a[0]; }); }
   return list;
 }
-function ivCellRaw(x, k) {
+function ivDeptKey(x) { var p = ivPassWs(x); return p.length ? p.map(deptLabel).join(', ') : deptLabel(x.pv.xuong || x.c.xuong); }
+var IV_PLANT = { PGHV: 'B. Nhà máy điện cao thế - PGHV', PGTR: 'A. Nhà máy biến áp - PGTR' };
+function ivCellRaw(x, k, kind) {
   var dept = x.pv.xuong || x.c.xuong || '';
   if (k === 'ngaySinh') return namSinh(x.c);
-  if (k === 'namSinhY') { var yy = String(x.c.ngaySinh || x.c.namSinh || '').match(/(19|20)\d{2}/); return yy ? yy[0] : ''; }
-  if (k === 'xuongHoa') { var pw = ivPassWs(x); return (pw.length ? pw.map(deptLabel).join(', ') : String(deptLabel(dept))).toUpperCase(); }
+  if (k === 'viTri') return IV_PLANT[ivState().f] || x.c.viTri || '';
+  if (k === 'offerSalary') return '';
+  if (k === 'offerAllow') return '- Quality All.: 2mil\n- Transport All.: 500k';
+  if (k === 'danhGia' && kind === 'pass') return 'Passed';
+  if (k === 'danhGia' && kind === 'all') return ivPassed(x) ? 'Pass - ' + ivDeptKey(x) : x.pv.diemDanh === 'Out' ? 'Out' : x.pv.diemDanh === 'In' || x.pv.ketQua ? 'Fail' : '';
+  // Danh sách trước buổi PV: Đánh giá và Ghi chú để trống
+  if (kind === 'pv' && (k === 'danhGia' || k === 'ghiChu') && !x.pv.diemDanh && !x.pv.ketQua && !ivPassed(x)) return '';
+  if (k === 'xuongHoa') return ivDeptKey(x).toUpperCase();
   // v2: Đánh giá = "Passed - <xưởng>[, <xưởng>]" (tên xưởng đầy đủ); ô Đánh giá đã gõ tay thì giữ
   if (k === 'danhGia') { var ys = ivPassWs(x); return x.pv.danhGia || (ys.length ? 'Passed - ' + ys.map(deptLabel).join(', ') : dept ? (dept === 'Kho' ? 'Nhân viên kho' : 'Công nhân xưởng ' + deptLabel(dept)) : ''); }
   if (k === 'ghiChu') return x.pv.ghiChu || '';
   if (k === 'nguonNIC') return srcOf(x.c);
   return String(x.c[k] || '').replace(/\r/g, '');
 }
-function ivCell(kind, x, k) { var e = ((ivState().edits[kind] || {})[x.c.ma] || {}); return k in e ? e[k] : ivCellRaw(x, k); }
+function ivCell(kind, x, k) { var e = ((ivState().edits[kind] || {})[x.c.ma] || {}); return k in e ? e[k] : ivCellRaw(x, k, kind); }
 function ivFileName(kind, ext) {
   var I = ivState(), d = I.ngay.replace(/\//g, '.');
-  return { pv: 'HE - PV CN ' + d + ' ' + I.f, pass: 'HE - Ung vien trung tuyen PV CN ' + d + ' ' + I.f, gate: 'Dang ky cong an ninh ' + d + ' ' + I.f, info: 'To khai ung vien ' + d + ' ' + I.f }[kind] + '.' + ext;
+  return { pv: 'HE - PV CN ' + d + ' ' + I.f, pass: 'HE - Passed Candidates - Interview ' + d + ' ' + I.f, gate: 'Dang ky cong an ninh ' + d + ' ' + I.f, info: 'To khai ung vien ' + d + ' ' + I.f }[kind] + '.' + ext;
 }
 function ivWorkbook(kind) {
   var I = ivState(), rows = ivRows(kind), cols = ivCols(kind);
-  var title = { pv: 'DANH SÁCH ỨNG VIÊN PHỎNG VẤN NGÀY ', pass: 'DANH SÁCH ỨNG VIÊN TRÚNG TUYỂN PHỎNG VẤN NGÀY ', gate: 'DANH SÁCH ĐĂNG KÝ CỔNG AN NINH NGÀY ' }[kind] + I.ngay + ' - ' + I.f;
+  var title = { pv: 'DANH SÁCH ỨNG VIÊN PHỎNG VẤN NGÀY ', pass: 'PASSED CANDIDATES - INTERVIEW ', gate: 'DANH SÁCH ĐĂNG KÝ CỔNG AN NINH NGÀY ' }[kind] + I.ngay + ' - ' + I.f;
   var aoa = [[title], ['STT'].concat(cols.map(function (c) { return c[1]; }))];
   rows.forEach(function (x, i) { aoa.push([i + 1].concat(cols.map(function (c) { return ivCell(kind, x, c[0]); }))); });
   if (kind === 'pv') for (var j = 0; j < 4; j++) aoa.push(['']);
@@ -9832,27 +9841,18 @@ function xlSetColW(x, n, w) {
   });
 }
 function ivXlsxTpl(kind) {
+  if (kind === 'pass') return ivPassXlsx();
   var I = ivState(), list = ivRows(kind), cols = ivCols(kind);
-  return JSZip.loadAsync(kind === 'pv' ? PV_XLSX_TPL_B64 : PASS_XLSX_TPL_B64, { base64: true }).then(function (z) {
+  return JSZip.loadAsync(PV_XLSX_TPL_B64, { base64: true }).then(function (z) {
     return Promise.all([z.file('xl/worksheets/sheet1.xml').async('string'), z.file('xl/workbook.xml').async('string')]).then(function (a) {
       var x = a[0], wbx = a[1], rows = {};
       x.replace(/<row r="(\d+)"[\s\S]*?<\/row>/g, function (m, r) { rows[r] = m; return m; });
-      var title = (kind === 'pv' ? 'DANH SÁCH ỨNG VIÊN PHỎNG VẤN NGÀY ' : 'DANH SÁCH ỨNG VIÊN TRÚNG TUYỂN PHỎNG VẤN NGÀY ') + I.ngay + ' - ' + I.f;
+      var title = 'DANH SÁCH ỨNG VIÊN PHỎNG VẤN NGÀY ' + I.ngay + ' - ' + I.f;
       var r1 = rows['1'].replace(/<c r="A1"( s="\d+")?[^>]*?(\/>|>[\s\S]*?<\/c>)/, function (m, st) { return '<c r="A1"' + (st || '') + ' t="inlineStr"><is><t xml:space="preserve">' + afXmlEsc(title) + '</t></is></c>'; });
       var body = [r1, rows['2']], rn = 3, merges = ['A1:P1'];
       var vals = function (x2, i) { var v = { A: i + 1 }; cols.forEach(function (c, j) { v[xlCol(j + 1)] = ivCell(kind, x2, c[0]); }); return v; };
-      if (kind === 'pv') list.forEach(function (x2, i) { body.push(xlRow(rows['3'], rn++, vals(x2, i))); });
-      else {
-        // Trúng tuyển: gộp ô Selected by theo bộ phận, dòng đầu nhóm theo màu bộ phận của file mẫu (Pole xanh dương, Interrupter xanh lá, Spacer cam)
-        var first = { Pole: rows['3'], Interrupter: rows['5'], Spacer: rows['8'] }, cont = rows['4'], i2 = 0;
-        var groups = []; list.forEach(function (x2) { var d = deptLabel(x2.pv.xuong || x2.c.xuong); var g = groups[groups.length - 1]; if (!g || g.d !== d) groups.push(g = { d: d, l: [] }); g.l.push(x2); });
-        groups.forEach(function (g) {
-          var st = rn;
-          g.l.forEach(function (x2, k) { var v = vals(x2, i2++); if (k) v.B = ''; body.push(xlRow(k === 0 ? (first[g.d] || cont) : cont, rn++, v)); });
-          if (g.l.length > 1) merges.push('B' + st + ':B' + (rn - 1));
-        });
-      }
-      for (var e = 0; e < 4; e++) body.push(xlRow(kind === 'pv' ? rows['3'] : rows['4'], rn++, {}));
+      list.forEach(function (x2, i) { body.push(xlRow(rows['3'], rn++, vals(x2, i))); });
+      for (var e = 0; e < 4; e++) body.push(xlRow(rows['3'], rn++, {}));
       var last = rn - 1, lastCol = xlCol(cols.length);
       cols.forEach(function (c, j) { if (IV_XL_MINW[c[0]]) x = xlSetColW(x, j + 2, IV_XL_MINW[c[0]]); });
       x = x.replace(/<sheetData>[\s\S]*<\/sheetData>/, function () { return '<sheetData>' + body.join('') + '</sheetData>'; })
@@ -9860,6 +9860,66 @@ function ivXlsxTpl(kind) {
         .replace(/<mergeCells[\s\S]*?<\/mergeCells>/, function () { return '<mergeCells count="' + merges.length + '">' + merges.map(function (m) { return '<mergeCell ref="' + m + '"/>'; }).join('') + '</mergeCells>'; });
       wbx = wbx.replace(/('1st Sheet'!\$A\$1:\$[A-Z]+\$)\d+/, function (m, p) { return p + last; });
       z.file('xl/worksheets/sheet1.xml', x); z.file('xl/workbook.xml', wbx);
+      return z.generateAsync({ type: 'blob', mimeType: XLSX_MIME });
+    });
+  });
+}
+// File gửi HRBP xác nhận offer: 2 sheet Passed + All Candidates, dùng khung/màu của file mẫu trúng tuyển
+var IV_PASS_STYLE = { stt: 6, hoTen: 4, ngaySinh: 9, gioiTinh: 9, sdt: 15, noiO: 9, bangCap: 5, chuyenNganh: 6, lichSuLamViec: 7, chieuCaoGoc: 8, viTri: 10, luongHienTai: 8, luongKyVong: 6, daTungPV: 6, offerSalary: 6, offerAllow: 7, danhGia: 6, ghiChu: 7 };
+var IV_PASS_W = { hoTen: 27, ngaySinh: 15, gioiTinh: 13, sdt: 15, noiO: 20, bangCap: 16.75, chuyenNganh: 23.4, lichSuLamViec: 54.4, chieuCaoGoc: 14, viTri: 21.5, luongHienTai: 13, luongKyVong: 13, daTungPV: 18, offerSalary: 16, offerAllow: 26, danhGia: 20, ghiChu: 69.6, xuongHoa: 18 };
+function ivPassXlsx() {
+  var I = ivState();
+  return JSZip.loadAsync(PASS_XLSX_TPL_B64, { base64: true }).then(function (z) {
+    var names = ['xl/worksheets/sheet1.xml', 'xl/workbook.xml', 'xl/styles.xml', 'xl/_rels/workbook.xml.rels', '[Content_Types].xml'];
+    return Promise.all(names.map(function (n) { return z.file(n).async('string'); })).then(function (f) {
+      var x0 = f[0], st = f[2];
+      // Thêm nền vàng (Pass) và đỏ nhạt (Out) vào bảng kiểu ô của mẫu
+      var nFill = +st.match(/<fills count="(\d+)"/)[1];
+      st = st.replace(/<fills count="\d+"/, '<fills count="' + (nFill + 2) + '"').replace('</fills>', ['FFFFFF00', 'FFFFC7CE'].map(function (c) { return '<fill><patternFill patternType="solid"><fgColor rgb="' + c + '"/></patternFill></fill>'; }).join('') + '</fills>');
+      var xfs = st.match(/<cellXfs[\s\S]*?<\/cellXfs>/)[0].match(/<xf [^>]*?(?:\/>|>[\s\S]*?<\/xf>)/g), made = {};
+      var fillOf = function (base, fill) {
+        var k = base + ':' + fill;
+        if (!(k in made)) { made[k] = xfs.length; xfs.push(xfs[base].replace(/fillId="\d+"/, 'fillId="' + (nFill + fill) + '"').replace(/ applyFill="1"/, '').replace('<xf ', '<xf applyFill="1" ')); }
+        return made[k];
+      };
+      var cell = function (c, r, v, s) { var a = '<c r="' + xlCol(c) + r + '" s="' + s + '"'; return v === '' || v == null ? a + '/>' : typeof v === 'number' ? a + '><v>' + v + '</v></c>' : a + ' t="inlineStr"><is><t xml:space="preserve">' + afXmlEsc(String(v)) + '</t></is></c>'; };
+      var titleS = +((x0.match(/<c r="A1" s="(\d+)"/) || [])[1] || 0);
+      var sheet = function (kind, list, title, isMain) {
+        var cols = kind === 'pass' ? IV_PASS : IV_XCOLS, lastCol = xlCol(cols.length), merges = ['A1:' + lastCol + '1'];
+        var body = '<row r="1" ht="30" customHeight="1">' + cell(0, 1, title, titleS) + '</row><row r="2" ht="71" customHeight="1">' + cell(0, 2, 'STT', 1) +
+          cols.map(function (c, j) { return cell(j + 1, 2, c[1], /^(danhGia|ghiChu)$/.test(c[0]) ? 3 : /^offer/.test(c[0]) ? 2 : 1); }).join('') + '</row>';
+        var from = 0;
+        list.forEach(function (x, i) {
+          var r = i + 3, isOut = kind === 'all' && !ivPassed(x) && x.pv.diemDanh === 'Out', isTop = i === from || ivDeptKey(x) !== ivDeptKey(list[from]);
+          if (isTop) from = i;
+          // Chiều cao theo ô nhiều chữ nhất (Arial 14), để Excel không cắt chữ
+          var lines = Math.max.apply(null, cols.map(function (c) { var w = Math.max(4, IV_PASS_W[c[0]] / 1.35); return c[0] === 'xuongHoa' ? 1 : String(ivCell(kind, x, c[0])).split('\n').reduce(function (n, l) { return n + Math.max(1, Math.ceil(l.length / w)); }, 0); }));
+          body += '<row r="' + r + '" ht="' + Math.min(400, lines * 18.5 + 8) + '" customHeight="1">' + cell(0, r, i + 1, isOut ? fillOf(6, 1) : 6) + cols.map(function (c, j) {
+            var v = ivCell(kind, x, c[0]);
+            if (c[0] === 'xuongHoa') return cell(j + 1, r, isTop ? v : '', { Pole: 12, Interrupter: 16, Spacer: 18 }[ivDeptKey(x).split(', ')[0]] || 10);
+            var s = IV_PASS_STYLE[c[0]];
+            return cell(j + 1, r, v, isOut ? fillOf(s, 1) : kind === 'all' && c[0] === 'danhGia' && ivPassed(x) ? fillOf(s, 0) : s);
+          }).join('') + '</row>';
+          if (kind === 'pass' && (i === list.length - 1 || ivDeptKey(list[i + 1]) !== ivDeptKey(x)) && i > from) merges.push('B' + (from + 3) + ':B' + r);
+        });
+        var x1 = x0.replace(/<sheetData>[\s\S]*<\/sheetData>/, function () { return '<sheetData>' + body + '</sheetData>'; })
+          .replace(/<cols>[\s\S]*?<\/cols>/, '<cols><col min="1" max="1" width="6.4" customWidth="1"/>' + cols.map(function (c, j) { return '<col min="' + (j + 2) + '" max="' + (j + 2) + '" width="' + IV_PASS_W[c[0]] + '" customWidth="1"/>'; }).join('') + '</cols>')
+          .replace(/<dimension ref="[^"]*"\/>/, '<dimension ref="A1:' + lastCol + (list.length + 2) + '"/>')
+          .replace(/<autoFilter[^>]*\/>/, '').replace(/<conditionalFormatting[\s\S]*?<\/conditionalFormatting>/g, '')
+          .replace(/ topLeftCell="D1"/, '').replace(/<selection [^>]*\/>/, '<selection pane="bottomLeft" activeCell="A3" sqref="A3"/>')
+          .replace(/<mergeCells[\s\S]*?<\/mergeCells>/, '<mergeCells count="' + merges.length + '">' + merges.map(function (m) { return '<mergeCell ref="' + m + '"/>'; }).join('') + '</mergeCells>');
+        return isMain ? x1 : x1.replace(' tabSelected="1"', '').replace(/ xr:uid="[^"]*"/, '').replace(' codeName="Sheet2"', '');
+      };
+      var day = I.ngay + ' - ' + I.f, pass = ivRows('pass'), all = ivList();
+      z.file(names[0], sheet('pass', pass, 'PASSED CANDIDATES - INTERVIEW ' + day, true));
+      z.file('xl/worksheets/sheet2.xml', sheet('all', all, 'ALL CANDIDATES - INTERVIEW ' + day, false));
+      z.file(names[2], st.replace(/<cellXfs[\s\S]*?<\/cellXfs>/, function () { return '<cellXfs count="' + xfs.length + '">' + xfs.join('') + '</cellXfs>'; }));
+      z.file(names[3], f[3].replace('</Relationships>', '<Relationship Id="rId9" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/></Relationships>'));
+      z.file(names[4], f[4].replace('</Types>', '<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'));
+      var dn = function (i, nm, last) { return '<definedName name="_xlnm.Print_Area" localSheetId="' + i + '">\'' + nm + '\'!' + last + '</definedName>'; };
+      var pt = function (i, nm) { return '<definedName name="_xlnm.Print_Titles" localSheetId="' + i + '">\'' + nm + '\'!$2:$2</definedName>'; };
+      z.file(names[1], f[1].replace(/<sheets>[\s\S]*?<\/sheets>/, '<sheets><sheet name="Passed" sheetId="1" r:id="rId1"/><sheet name="All Candidates" sheetId="2" r:id="rId9"/></sheets>')
+        .replace(/<definedNames>[\s\S]*?<\/definedNames>/, function () { return '<definedNames>' + dn(0, 'Passed', '$A$1:\u0024' + xlCol(IV_PASS.length) + '\u0024' + (pass.length + 2)) + dn(1, 'All Candidates', '$A$1:\u0024' + xlCol(IV_XCOLS.length) + '\u0024' + (all.length + 2)) + pt(0, 'Passed') + pt(1, 'All Candidates') + '</definedNames>'; }));
       return z.generateAsync({ type: 'blob', mimeType: XLSX_MIME });
     });
   });
@@ -9910,7 +9970,7 @@ function ivPreview(kind) {
     '<div class="iv-changes" id="ivChanges" data-no-i18n></div></div>';
   showDialog(m);
   var showChanges = function () {
-    var out = []; Object.keys(I.edits[kind]).forEach(function (ma) { var x = rows.filter(function (y) { return y.c.ma === ma; })[0]; if (!x) return; Object.keys(I.edits[kind][ma]).forEach(function (k) { var c = cols.filter(function (z) { return z[0] === k; })[0]; out.push('<div>' + esc(x.c.hoTen) + ' · ' + esc(c ? c[1] : k) + ': ' + esc(ivCellRaw(x, k) || '(empty)') + ' → ' + esc(I.edits[kind][ma][k] || '(empty)') + '</div>'); }); });
+    var out = []; Object.keys(I.edits[kind]).forEach(function (ma) { var x = rows.filter(function (y) { return y.c.ma === ma; })[0]; if (!x) return; Object.keys(I.edits[kind][ma]).forEach(function (k) { var c = cols.filter(function (z) { return z[0] === k; })[0]; out.push('<div>' + esc(x.c.hoTen) + ' · ' + esc(c ? c[1] : k) + ': ' + esc(ivCellRaw(x, k, kind) || '(empty)') + ' → ' + esc(I.edits[kind][ma][k] || '(empty)') + '</div>'); }); });
     $('ivChanges').innerHTML = out.join('');
   };
   showChanges();
@@ -9918,7 +9978,7 @@ function ivPreview(kind) {
     var t = e.target; if (!t.hasAttribute || !t.hasAttribute('data-ivx')) return;
     var ma = t.getAttribute('data-ivx'), k = t.getAttribute('data-k'), x = rows.filter(function (y) { return y.c.ma === ma; })[0], v = t.textContent;
     var ed = I.edits[kind][ma] = I.edits[kind][ma] || {};
-    if (v === ivCellRaw(x, k)) delete ed[k]; else ed[k] = v;
+    if (v === ivCellRaw(x, k, kind)) delete ed[k]; else ed[k] = v;
     t.parentNode.classList.toggle('is-changed', k in ed); showChanges();
   });
   $('ivSync').onchange = function () { I.sync = this.checked; };
@@ -10389,7 +10449,7 @@ function afNoDiacritic(s) { return foldVi(s).toUpperCase().replace(/\s+/g, ' ');
 function afPos(c) { return TITLE_EN_BY_XUONG[c.xuong] || (/^[\x20-\x7e]{1,30}$/.test(c.viTri || '') ? c.viTri : '') || (deptLabel(c.xuong) !== '-' ? deptLabel(c.xuong) + ' Operator' : c.viTri || ''); }
 // LM viết tắt kiểu mẫu NHOF: Hoàng Văn Xiêm -> Xiem HV
 function afLmShort(s) { var p = asciiName(s).split(/\s+/).filter(String); if (p.length < 2 || /^[A-Z]{1,4}$/.test(p[p.length - 1])) return p.join(' '); return p[p.length - 1] + ' ' + p.slice(0, -1).map(function (w) { return w.charAt(0).toUpperCase(); }).join(''); }
-function afLm(c) { return c.lm || ((S.data.contacts || []).filter(function (x) { return String(x.vaiTro || '').toLowerCase() === 'line manager' && (x.xuong === c.xuong || x.boPhan === c.xuong); })[0] || {}).ten || ''; }
+function afLm(c) { return c.lm || ((S.data.contacts || []).filter(function (x) { return /^(lm|line manager|trưởng bộ phận kho)$/i.test(String(x.vaiTro || '').trim()) && c.xuong && x.xuong === c.xuong; })[0] || {}).ten || ''; }
 // Offer: nhận "8.5", "8,5", "8.5M", "8,5 triệu", "8.500.000", "8500000" -> số triệu; ngoài 1-500 triệu = không hợp lệ (NaN)
 function afOfferNum(v) {
   var s = String(v == null ? '' : v).toLowerCase().replace(/vnđ|vnd|triệu|tr|đ|m|\s/g, ''), n;
@@ -10810,9 +10870,9 @@ function hrtVal(c, k) {
   var wn = westernNames(c.hoTen), given = hrtCapWord(wn.given), family = wn.family.split(/\s+/).filter(String).map(hrtCapWord).join(' ');
   var hr = (S.data.contacts || []).filter(function (x) { return String(x.vaiTro || '').toLowerCase() === 'hrbp' && (!x.nhaMay || x.nhaMay === (c.nhaMay || 'PGHV')); })[0];
   var t = hrtTypeOf(c.ma), cw = t === 'Contingent', nu = String(c.gioiTinh || '').trim() === 'Nữ', st = parseVnDate(c.ngayOnboard);
-  var V = { full: hrtFullVi(c.hoTen), jr: c.jr || 'Filled by LM', type: cw ? 'Contingent' : 'Regular', cwType: 'Contractor', direct: cw ? 'Direct' : 'Indirect', given: given, family: family,
+  var V = { full: hrtFullVi(c.hoTen), jr: c.jr || 'NA', type: cw ? 'Contingent' : 'Regular', cwType: 'Contractor', direct: cw ? 'Direct' : 'Indirect', given: given, family: family,
     profile: hrtCode(c, 'profile') || (cw ? 'Filled by LM' : ''), bu: hrtCode(c, 'bu') || '(HE)HGG_HE_Universal Size Organization', buSize: hrtCode(c, 'buSize') || '8', hgg: hrtCode(c, 'hgg') || (cw ? 'NA' : ''),
-    title: afPos(c), cc: cw ? hrtCc(c) : (c.costCenter ? hrtCc(c) : ''), loc: 'Bac Ninh', start: st ? dmyStr(st) : '', end: cw ? hrtEndDate(c.ngayOnboard) : '', lm: hrtPerson(afLm(c)), hrbp: hr ? hrtPerson(hr.ten) : '',
+    title: hrtTitle(c), cc: cw ? hrtCc(c) : (c.costCenter ? hrtCc(c) : ''), loc: 'Bac Ninh', start: st ? dmyStr(st) : '', end: cw ? hrtEndDate(c.ngayOnboard) : '', lm: hrtPerson(afLm(c)), hrbp: hr ? hrtPerson(hr.ten) : '',
     bank: hrtCode(c, 'bank') || (cw ? 'Trang Nguyen Quynh to provide' : 'Trang Nguyen Quynh'), rehire: t === 'Transferred' ? 'Job Transferred' : 'New hired', ptype: 'VN10',
     pay: t === 'Regular' ? 'OT is not applicable' : 'OT is applicable', gender: nu ? 'VN Female' : 'VN Male', phone: c.sdt || '', dob: c.ngaySinh || '', empId: '',
     salary: afOffer(c) ? afOffer(c).replace(',', '.') + ' VND' : '', allow: afAllow(c) };
@@ -11981,7 +12041,7 @@ function renderMail() {
       '<select id="mailFactory" aria-label="Factory" style="width:auto">' + options(['PGHV', 'PGTR'], S.filters.nhaMay, 'All') + '</select></div>' +
       '<div class="inline mini" style="margin-bottom:6px"><span id="mailStepHint">' + esc(mailStepHintText()) + '</span>' +
       '<label class="select-all"><input type="checkbox" id="mailAllSteps"' + (S.mailAllSteps ? ' checked' : '') + '> Hiện cả ứng viên ở bước khác</label></div>' +
-      (S.mailType === 'Pre-onboarding' ? '<div class="field" style="margin:10px 0 4px;max-width:420px"><label for="preEnd">Ngày kết thúc hợp đồng (dd/mm/yyyy), áp dụng cho tất cả ứng viên trong mail</label><input id="preEnd" inputmode="numeric" placeholder="vd 31/12/2027" value="' + esc(S.preEnd || '') + '"><div class="mini" id="preEndHint">' + (S.preEnd ? '' : 'Chưa điền: dòng Contract End Date trong mail sẽ để trống.') + '</div></div>' : '') +
+      (S.mailType === 'Pre-onboarding' ? '<div class="field" style="margin:10px 0 4px;max-width:420px"><label for="preEnd">Ngày kết thúc hợp đồng (dd/mm/yyyy), áp dụng cho tất cả ứng viên trong mail</label><input id="preEnd" inputmode="numeric" placeholder="Tự tính theo ngày onboard" value="' + esc(S.preEnd || '') + '"></div>' : '') +
       '<div id="mailList"></div>' +
       '<div class="actions" style="margin-top:12px"><button class="btn primary" data-action="build-mail" id="btnBuildMail">Tạo mail</button>' +
       (S.mailType === 'Pre-onboarding' ? '<button class="btn" data-action="preonb-all" id="btnPreonbAll">Tạo mail ngay cho tất cả ứng viên khám đạt</button>' : '') +
@@ -12039,7 +12099,7 @@ function findContacts(token, groupCands, site) {
       out.push(hit || { ten: name, email: '', daXacNhan: 'Không' });
     });
     uniq(groupCands.filter(function (c) { return !c.lm; }).map(function (c) { return c.xuong; })).forEach(function (x) {
-      var hits = cs.filter(function (k) { return norm(k.vaiTro) === 'lm' && k.xuong === x; });
+      var hits = cs.filter(function (k) { return /^(lm|trưởng bộ phận kho)$/i.test(String(k.vaiTro || '').trim()) && k.xuong === x; });
       if (hits.length) out = out.concat(hits); else out.push({ ten: 'Quản lý xưởng ' + (x || 'chưa gán'), email: '', daXacNhan: 'Không', missing: true });
     });
     return out;
@@ -12066,6 +12126,37 @@ function fillTpl(tpl, vars) {
   });
 }
 
+// Cột bảng của mẫu mail; chỉ có "-" = thân mail không có bảng
+function mailCols(rule) {
+  var all = String(rule.cot || '').split(';').map(function (s) { return s.trim(); }).filter(String), t = all.filter(function (k) { return k !== '-'; });
+  return t.length ? ['stt'].concat(t) : all.length ? [] : ['stt', 'hoTen'];
+}
+function dMonY(s) { var d = parseVnDate(s); return d ? d.getDate() + '-' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()] + '-' + String(d.getFullYear()).slice(2) : String(s || ''); }
+var MAIL_COL_KSK = { stt: 'Stt', noiKham: 'Health checked place', costCenter: 'Cost Center', ngayKham: 'Health checked date', ngayOnboard: 'On board', viTri: 'Vị trí (EN)', lm: 'LM' };
+function mailHead(k, type) { return (type === 'Đăng ký khám sức khỏe' && MAIL_COL_KSK[k]) || (type === 'Đăng ký cổng an ninh' && k === 'namSinh' ? 'Ngày sinh' : '') || mailColLabel(k, !MT_VI[type]); }
+function mailCell(c, k, i, type) {
+  if (k === 'stt') return String(i + 1);
+  if (k === 'namSinh') return namSinh(c);
+  if (type === 'Đăng ký khám sức khỏe') {
+    if (k === 'viTri') return c.xuong ? deptLabel(c.xuong) : '';
+    if (k === 'lm') return hrtPerson(afLm(c));
+    if (k === 'ngayKham' || k === 'ngayOnboard') return dMonY(c[k]);
+  }
+  return String(c[k] || '');
+}
+// Biến riêng của từng loại mail: số liệu buổi PV, nơi khám, giờ PV
+function mailExtraVars(vars, arr, site) {
+  var days = {}; arr.forEach(function (c) { var d = ivDay(c.ngayPV); if (d) days[d] = 1; });
+  var all = pvPoolAll(site).filter(function (x) { return !x.pv.doiDen && days[ivDay(x.pv.ngayPV)]; });
+  var by = {}; arr.forEach(function (c) { var d = deptLabel(c.xuong); by[d] = (by[d] || 0) + 1; });
+  var ds = Object.keys(by).sort();
+  vars.soMoi = all.length; vars.soDen = all.filter(function (x) { return attOf(x.pv) !== 'Out'; }).length; vars.soPV = all.filter(function (x) { var a = attOf(x.pv); return a !== 'Out' && a !== 'Left'; }).length;
+  vars.ketQuaDau = arr.length + (ds.length > 1 ? ' (' + ds.map(function (d) { return by[d] + ' ' + d; }).join(', ') + ')' : '');
+  vars.noiKham = uniq(arr.map(function (c) { return c.noiKham; })).filter(String).join(' & ') || '...';
+  var hm = uniq(arr.map(function (c) { return (String(c.ngayPV || '').match(/\d{1,2}:\d{2}/) || [''])[0]; }));
+  vars.gioPV = hm.length === 1 && hm[0] ? ', lúc ' + hm[0].replace(/^0/, '') + (+hm[0].split(':')[0] < 12 ? ' sáng' : ' chiều') : '';
+  vars.XungTo = vars.xungTo.charAt(0).toUpperCase() + vars.xungTo.slice(1);
+}
 function buildMailCards() {
   var picked = cands().filter(function (c) { return S.mailSel[c.ma]; });
   if (!picked.length) { toast('Chọn ít nhất một ứng viên.'); return; }
@@ -12104,11 +12195,12 @@ function buildMailCards() {
       viTri: uniq(arr.map(function (c) { return c.viTri; })).join(', '), ngayPV: uniq(arr.map(function (c) { return String(c.ngayPV || '').slice(0, 10); })).join(', '),
       ngayKham: uniq(arr.map(function (c) { return c.ngayKham; })).join(', '), ngayOnboard: uniq(arr.map(function (c) { return c.ngayOnboard; })).join(', ')
     };
+    mailExtraVars(vars, arr, site);
     if (!MT_VI[type]) mailEnVars(vars, arr, named);
     var matrix = type === 'Pre-onboarding' ? preOnbMatrix(arr, site) : null;
     if (matrix) vars.chucDanh = matrix.titles.join(' / ');
-    var cols = ['stt'].concat(String(rule.cot || 'hoTen').split(';').map(function (s) { return s.trim(); }).filter(String));
-    var rows = arr.map(function (c, i) { return cols.map(function (k) { return k === 'stt' ? String(i + 1) : k === 'namSinh' ? namSinh(c) : String(c[k] || ''); }); });
+    var cols = mailCols(rule);
+    var rows = arr.map(function (c, i) { return cols.map(function (k) { return mailCell(c, k, i, type); }); });
     var warn = [];
     cols.forEach(function (k, j) {
       if (k === 'stt') return;
@@ -12118,6 +12210,9 @@ function buildMailCards() {
     if (matrix) warn = warn.concat(matrix.warn);
     if (!to.length) warn.push('Chưa có người nhận (To). Điền ở Mẫu mail.');
     to.concat(cc).forEach(function (x) { if (x.missing || !x.email) warn.push('Chưa có địa chỉ mail của "' + x.ten + '". Thêm ở Tiêu chí và danh bạ > Danh bạ.'); });
+    if (type === 'Nhờ HRBP xác nhận offer' && uniq(arr.map(function (c) { return ivDay(c.ngayPV); })).length > 1) warn.push('Đang chọn nhiều ngày phỏng vấn.');
+    if (type === 'Gửi danh sách NIC' && uniq(arr.map(function (c) { return c.ngayOnboard; })).length > 1) warn.push('Đang chọn nhiều ngày onboard: mỗi ngày onboard gửi một mail.');
+    if (type === 'Đăng ký cổng an ninh' && !vars.gioPV) warn.push('Hồ sơ chưa có giờ phỏng vấn: thêm giờ vào phần mở đầu nếu cần.');
     if (type === 'Nhờ HRBP xác nhận offer') { var nf = arr.filter(function (c) { return c.ketQuaPV !== 'Đạt'; }).length; if (nf) warn.push(nf + ' ứng viên chưa có kết quả PV "Đạt".'); }
     // Interviews v2: người trúng 2 xưởng phải chốt còn 1 trước khi gửi HRBP (chặn đúng người)
     var block = type === 'Nhờ HRBP xác nhận offer' ? arr.filter(function (c) { var r = ivRounds(c.ma).filter(function (z) { return !z.doiDen; }).pop(); return r && ivPassWs({ pv: r }).length > 1; }).map(function (c) { return c.hoTen; }) : [];
@@ -12132,7 +12227,7 @@ function buildMailCards() {
     if (guessed.length) warn.push('Địa chỉ chưa xác nhận (ĐOÁN): ' + guessed.map(function (x) { return x.email; }).join(', ') + '. Kiểm tra trước khi gửi.');
     return {
       group: g, block: block, mas: arr.map(function (c) { return c.ma; }), to: to, cc: cc, cols: cols, rows: rows, matrix: matrix, warn: uniq(warn), loiNhac: rule.loiNhac || '',
-      subject: enFix(fillTpl(rule.tieuDe, vars)), intro: enFix(fillTpl(rule.moDau, vars)), outro: fillTpl(rule.loiKet, vars), done: {}, en: !MT_VI[type]
+      subject: enFix(fillTpl(rule.tieuDe, vars)), intro: enFix(fillTpl(rule.moDau, vars)), outro: fillTpl(rule.loiKet, vars), done: {}, en: !MT_VI[type], type: type
     };
   });
   S.mailStale = false;
@@ -12145,25 +12240,52 @@ function chip(x) {
   return '<span class="mail-chip"><b>' + esc(x.email || '—') + '</b><span>' + esc(x.ten) + (x.vaiTro ? ' · ' + esc(x.vaiTro) : '') + '</span>' + state + '</span>';
 }
 
+// Mail HR ticket theo mẫu "07. HR_ Pre-onboarding" và mail đã gửi 22/12/2026. Style đặt ngay trên span vì Outlook bỏ style thừa kế khi dán.
+var PRE_FONT = 'font-family:Verdana,sans-serif;';
+function preText(t) {
+  var sp = function (h) { return '<span style="' + PRE_FONT + 'font-size:9pt;color:#000">' + h + '</span>'; };
+  var ul = [], out = '';
+  var flush = function () { if (ul.length) out += '<ul style="margin:0 0 0 28px;padding:0">' + ul.map(function (x) { return '<li style="' + PRE_FONT + 'font-size:9pt">' + sp(x) + '</li>'; }).join('') + '</ul>'; ul = []; };
+  String(t || '').split('\n').forEach(function (l) {
+    var h = esc(l);
+    if (/^\* /.test(l)) { ul.push(h.slice(2).replace('HiNext', '<b>HiNext</b>').replace('24 hours', '<b>24 hours</b>').replace('(reply all this mail)', '<span style="background:yellow">(reply all this mail)</span>')); return; }
+    flush();
+    h = h.replace(/^(Dear [^,]+)/, '<b>$1</b>').replace(/^(Required actions|Note):/, '<b><u>$1</u>:</b>');
+    out += '<p style="margin:0">' + sp(h || '&nbsp;') + '</p>';
+  });
+  flush(); return out;
+}
+function preTable(m) {
+  var cell = function (v, o) {
+    return '<td style="border:1px solid #000;padding:1px 7px;white-space:nowrap' + (o.bg ? ';background:' + o.bg : '') + (o.right ? ';text-align:right' : '') + '"><span style="' + PRE_FONT + 'font-size:8pt;color:' + (o.color || '#000') + (o.b ? ';font-weight:bold' : '') + (o.u ? ';text-decoration:underline' : '') + '">' + (esc(v) || '&nbsp;') + '</span></td>';
+  };
+  var h = '<tr>' + m.head.map(function (v, j) { return cell(v, { bg: '#B4C6E7', b: 1, color: j ? '#C00000' : '#1F3864' }); }).join('') + '</tr>';
+  m.rows.forEach(function (r, i) {
+    var k = m.keys[i], date = k === 'start' || k === 'end' || k === 'dob', lm = k === 'profile' || k === 'cc';
+    h += '<tr>' + r.map(function (v, j) {
+      return !j ? cell(v, { b: 1, color: '#1F3864' }) : cell(v, { bg: !v ? 'yellow' : lm ? '#C6EFCE' : '', right: date, b: date, color: date ? '#C00000' : '', u: k === 'lm' || k === 'hrbp' });
+    }).join('') + '</tr>';
+  });
+  return '<table style="border-collapse:collapse">' + h + '</table>';
+}
 function mailHtml(card) {
-  var p = function (t) { return '<p style="margin:0 0 10px">' + esc(t).replace(/\n/g, '<br>') + '</p>'; };
+  if (card.matrix) return '<div data-no-i18n>' + preText(card.intro + '\n') + preTable(card.matrix) + preText('\n' + card.outro) + '</div>';
+  var p = function (t) { return '<p style="margin:0 0 10px">' + esc(t).replace(/^\* /gm, '- ').replace(/\n/g, '<br>') + '</p>'; };
   // Mail tiếng Việt (KSK, cổng an ninh) theo mẫu: viền đen, tiêu đề nền #DAE9F8, Verdana 9
-  var vi = !card.matrix && !card.en, font = vi ? 'font-family:Verdana,sans-serif;font-size:9pt' : 'font-family:Calibri,Arial,sans-serif;font-size:11pt';
-  var th = vi ? 'border:1px solid #000;padding:3px 6px;background:#DAE9F8;font-weight:bold;text-align:left' : 'border:1px solid #999;padding:4px 8px;background:#F2F2F2;font-weight:bold;text-align:left';
-  var td = vi ? 'border:1px solid #000;padding:3px 6px' : 'border:1px solid #999;padding:4px 8px';
-  var table = card.matrix
-    ? '<table style="border-collapse:collapse;margin:6px 0 12px;font-family:Calibri,Arial,sans-serif;font-size:11pt"><tr>' +
-      card.matrix.head.map(function (v) { return '<th style="' + th + '">' + esc(v) + '</th>'; }).join('') + '</tr>' +
-      card.matrix.rows.map(function (r) { return '<tr>' + r.map(function (v, j) { return '<td style="' + td + (j === 0 ? ';font-weight:bold' : '') + '">' + esc(v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>'
-    : '<table style="border-collapse:collapse;margin:6px 0 12px;' + font + '"><tr>' +
-    card.cols.map(function (k) { return '<th style="' + th + '">' + esc(mailColLabel(k, card.en)) + '</th>'; }).join('') + '</tr>' +
+  var vi = !card.en, font = vi ? 'font-family:Verdana,sans-serif;font-size:9pt' : 'font-family:Calibri,Arial,sans-serif;font-size:11pt';
+  var th = vi ? 'border:1px solid #000;padding:3px 6px;font-weight:bold;text-align:left;background:' : 'border:1px solid #999;padding:4px 8px;font-weight:bold;text-align:left;background:';
+  var td = vi ? 'border:1px solid #000;padding:3px 6px;white-space:nowrap' : 'border:1px solid #999;padding:4px 8px';
+  var bg = function (k) { return !vi ? '#F2F2F2' : card.type === 'Đăng ký khám sức khỏe' && /^(noiKham|viTri|lm)$/.test(k) ? '#F2CEEF' : '#DAE9F8'; };
+  var table = !card.cols.length ? '' : '<table style="border-collapse:collapse;margin:6px 0 12px;' + font + '"><tr>' +
+    card.cols.map(function (k) { return '<th style="' + th + bg(k) + '">' + esc(mailHead(k, card.type)) + '</th>'; }).join('') + '</tr>' +
     card.rows.map(function (r) { return '<tr>' + r.map(function (v) { return '<td style="' + td + '">' + esc(v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
-  return '<div data-no-i18n style="font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#222">' + card.intro.split(/\n\n/).map(p).join('') + table + card.outro.split(/\n\n/).map(p).join('') + '</div>';
+  return '<div data-no-i18n style="' + font + ';color:#222">' + card.intro.split(/\n\n/).map(p).join('') + table + card.outro.split(/\n\n/).map(p).join('') + '</div>';
 }
 function mailText(card) {
-  if (card.matrix) return card.intro + '\n\n' + card.matrix.head.join('\t') + '\n' + card.matrix.rows.map(function (r) { return r.join('\t'); }).join('\n') + '\n\n' + card.outro;
-  var head = card.cols.map(function (k) { return mailColLabel(k, card.en); }).join('\t');
-  return card.intro + '\n\n' + head + '\n' + card.rows.map(function (r) { return r.join('\t'); }).join('\n') + '\n\n' + card.outro;
+  var intro = card.intro.replace(/^\* /gm, '- ');
+  if (card.matrix) return intro + '\n\n' + card.matrix.head.join('\t') + '\n' + card.matrix.rows.map(function (r) { return r.join('\t'); }).join('\n') + '\n\n' + card.outro;
+  if (!card.cols.length) return intro + '\n\n' + card.outro;
+  return intro + '\n\n' + card.cols.map(function (k) { return mailHead(k, card.type); }).join('\t') + '\n' + card.rows.map(function (r) { return r.join('\t'); }).join('\n') + '\n\n' + card.outro;
 }
 
 function doneBtn(c, i, key, action, label, doneLabel, extraCls, id) {
@@ -12296,6 +12418,7 @@ function mtChipLabel(t) { var f = foldVi(t); return MT_ROLE_EN[String(t).toLower
 function mtChips(K, i, k, list) {
   var toks = String((S.edit[K][i] || {})[k] || '').split(';').map(function (s) { return s.trim(); }).filter(String);
   return '<div class="mt-chips" data-mt-k="' + k + '">' + toks.map(function (t, j) {
+    if (t === '-') return '';
     return '<span class="mt-chip">' + esc(k === 'cot' ? mailColLabel(t, true) : mtChipLabel(t)) + '<button type="button" aria-label="Remove ' + esc(t) + '" data-action="mt-chip-del" data-k="' + k + '" data-j="' + j + '">×</button></span>';
   }).join('') + (k === 'cot'
     ? '<select class="mt-add" data-mt-add="cot" aria-label="Add column"><option value="">+</option>' + Object.keys(MAIL_COL_EN).filter(function (c) { return c !== 'stt' && toks.indexOf(c) < 0; }).map(function (c) { return '<option value="' + c + '">' + esc(MAIL_COL_EN[c]) + '</option>'; }).join('') + '</select>'
@@ -12313,9 +12436,11 @@ function mtPreview(rule, type) {
   var vars = { xuong: uniq(arr.map(function (c) { return c.xuong; })).join(', '), soLuong: arr.length, tenTo: tenTo, xungTo: named.length === 1 ? (named[0].xungHo || 'anh/chị') : 'anh/chị',
     viTri: uniq(arr.map(function (c) { return c.viTri; })).join(', '), ngayPV: uniq(arr.map(function (c) { return String(c.ngayPV || '').slice(0, 10); })).join(', '),
     ngayKham: uniq(arr.map(function (c) { return c.ngayKham || ''; })).join(', '), ngayOnboard: uniq(arr.map(function (c) { return c.ngayOnboard || ''; })).join(', '), chucDanh: uniq(arr.map(function (c) { return c.viTri; })).join(' / ') };
+  mailExtraVars(vars, arr, site);
   if (!MT_VI[type]) mailEnVars(vars, arr, named);
-  var cols = ['stt'].concat(String(rule.cot || 'hoTen').split(';').map(function (s) { return s.trim(); }).filter(String));
-  var card = { en: !MT_VI[type], cols: cols, rows: arr.map(function (c, i) { return cols.map(function (k) { return k === 'stt' ? String(i + 1) : k === 'namSinh' ? namSinh(c) : String(c[k] || ''); }); }),
+  var cols = mailCols(rule);
+  var matrix = type === 'Pre-onboarding' ? preOnbMatrix(arr, site) : null; if (matrix) vars.chucDanh = matrix.titles.join(' / ');
+  var card = { en: !MT_VI[type], type: type, matrix: matrix, cols: cols, rows: arr.map(function (c, i) { return cols.map(function (k) { return mailCell(c, k, i, type); }); }),
     subject: enFix(fillTpl(rule.tieuDe, vars)), intro: enFix(fillTpl(rule.moDau, vars)), outro: fillTpl(rule.loiKet, vars) };
   return '<div class="mini">Preview · ' + esc(deptLabel(vars.xuong) || vars.xuong) + '</div><b class="mt-subj">' + esc(card.subject) + '</b>' + mailHtml(card);
 }
