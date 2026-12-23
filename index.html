@@ -7819,7 +7819,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 })();
 </script>
 
-<script>window.HT_API_URL = "https://script.google.com/macros/s/AKfycbz7Z6CnAh8tTkPlwWGcamqrIbaOslqi7AVYLssa9d8MSm8z4Go5Ur3S3IXDVkmNJ9U/exec"; window.HT_SCENES = "assets/"; window.HT_TPL_URL = "templates.js?v=c07eca2e50"; window.HT_BUILD = "0b233d123c";</script>
+<script>window.HT_API_URL = "https://script.google.com/macros/s/AKfycbz7Z6CnAh8tTkPlwWGcamqrIbaOslqi7AVYLssa9d8MSm8z4Go5Ur3S3IXDVkmNJ9U/exec"; window.HT_SCENES = "assets/"; window.HT_TPL_URL = "templates.js?v=c07eca2e50"; window.HT_BUILD = "5cd1069c2c";</script>
 <script>
 /* Hộp công cụ tuyển dụng - phần chạy trên trình duyệt. Gọi máy chủ qua google.script.run.api(token, action, payload). */
 (function () {
@@ -13805,7 +13805,7 @@ function newsRows() {
   var by = {}, list = [];
   S.news.forEach(function (x) {
     var t = newsTitle(x), k = x.ai + '|' + t, g = by[k];
-    if (!g) { g = by[k] = { t: t, who: x.me ? 'You' : x.ai, luc: x.luc, mas: [], more: 0 }; list.push(g); }
+    if (!g) { g = by[k] = { t: t, who: x.me ? 'You' : /^tự động/i.test(x.ai) ? 'Auto' : x.ai, luc: x.luc, mas: [], more: 0 }; list.push(g); }
     x.mas.forEach(function (m) { if (g.mas.indexOf(m) < 0) g.mas.push(m); }); g.more += x.n - x.mas.length;
   });
   if (!list.length) return '<div class="empty">-</div>';
