@@ -7836,7 +7836,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 })();
 </script>
 
-<script>window.HT_API_URL = "https://script.google.com/macros/s/AKfycbz7Z6CnAh8tTkPlwWGcamqrIbaOslqi7AVYLssa9d8MSm8z4Go5Ur3S3IXDVkmNJ9U/exec"; window.HT_SCENES = "assets/"; window.HT_TPL_URL = "templates.js?v=c07eca2e50"; window.HT_BUILD = "0179167524";</script>
+<script>window.HT_API_URL = "https://script.google.com/macros/s/AKfycbz7Z6CnAh8tTkPlwWGcamqrIbaOslqi7AVYLssa9d8MSm8z4Go5Ur3S3IXDVkmNJ9U/exec"; window.HT_SCENES = "assets/"; window.HT_TPL_URL = "templates.js?v=c07eca2e50"; window.HT_BUILD = "527e769f64";</script>
 <script>
 /* Hộp công cụ tuyển dụng - phần chạy trên trình duyệt. Gọi máy chủ qua google.script.run.api(token, action, payload). */
 (function () {
@@ -8081,10 +8081,15 @@ function topFlash() { var p = $('topProg'); if (!p || busyCount > 0) return; cle
 // Khung xương (skeleton) xám có vệt sáng lướt khi dữ liệu chưa về
 function skelRows(n) { var h = ''; for (var i = 0; i < n; i++) h += '<div class="sk sk-line" style="width:' + (92 - (i * 17) % 30) + '%"></div>'; return '<div class="sk-rows" aria-hidden="true">' + h + '</div>'; }
 // Chạy trong Apps Script thì dùng google.script.run; chạy trên GitHub Pages thì gọi API (window.HT_API_URL) bằng fetch.
-// v63: đang chờ bản dữ liệu mới (S.fresh) thì chỉ các lệnh này chạy ngay, còn lại xếp hàng
-var CALL_NOW = { bootInfo: 1, me: 1, loadAll: 1, login: 1, logout: 1, whatsNew: 1 };
+// Lệnh ngoài danh sách này coi là có thể ghi: chạy ngay, và lượt tải ngầm trùng giờ với nó bị bỏ, tải lại sau (refreshBg) để không đè số vừa lưu
+var CALL_READ = { bootInfo: 1, me: 1, loadAll: 1, login: 1, logout: 1, whatsNew: 1, history: 1 }, WR = { seq: 0, busy: 0 };
 function rawCall(action, payload) {
-  if (S.fresh && !CALL_NOW[action]) { var tk = S.token; return S.fresh.then(function () { if (S.token !== tk) throw new Error('Signed out.'); return rawCall(action, payload); }); }
+  if (CALL_READ[action]) return sendCall(action, payload);
+  WR.seq++; WR.busy++;
+  var done = function () { WR.busy--; };
+  var p = sendCall(action, payload); p.then(done, done); return p;
+}
+function sendCall(action, payload) {
   if (window.google && google.script && google.script.run) {
     return new Promise(function (resolve, reject) {
       google.script.run.withSuccessHandler(resolve)
@@ -8263,7 +8268,7 @@ function bootNet() {
   }
   // Còn phiên: 1 lượt gọi duy nhất. Hết phiên / cần đổi mật khẩu thì call() tự đưa về đúng màn.
   ldStep(0, 1); ldRotate();
-  loadAll().then(function (d) { ldStep(1, 1); return ldDone(d); }).then(function () { ldMsg('Opening ' + ((NAV.filter(function (n) { return n.id === S.screen; })[0] || {}).label || 'ATS') + '…'); showApp(); })
+  loadAll(1).then(function (d) { ldStep(1, 1); return ldDone(d); }).then(function () { ldMsg('Opening ' + ((NAV.filter(function (n) { return n.id === S.screen; })[0] || {}).label || 'ATS') + '…'); showApp(); })
     .catch(function (e) { clearInterval(ldMsgTimer); if (S.token && !e.mustChange && $('loginSub')) $('loginSub').textContent = 'Không tải được trang: ' + e.message; });
 }
 
@@ -8308,10 +8313,11 @@ function renderFirstLogin(msg) {
     '</form>';
 }
 
-function loadAll() {
-  return call('loadAll').then(gotData);
+function loadAll(fast) {
+  return call('loadAll', fast ? { fast: 1 } : null).then(gotData);
 }
-function gotData(d) { applyData(d); cacheSave(); return d; }
+// d.cached: máy chủ trả bảng giữ sẵn -> vào màn xong thì tải ngầm bản đọc thẳng Sheet (showApp)
+function gotData(d) { S.recheck = !!d.cached; delete d.cached; applyData(d); cacheSave(); return d; }
 function applyData(d) {
     S.data = d; S.user = d.user; S.version = d.version;
     if (S.filters.nhaMay === '' && !S._factoryInit) { S.filters.nhaMay = d.user.nhaMay || ''; S.previewFactory = d.user.nhaMay || ''; S._factoryInit = true; }
@@ -8333,6 +8339,7 @@ function showApp() {
   if (S.screen === 'home' && S.user.quyen === 'Line Manager') S.screen = 'myteam';
   document.documentElement.classList.remove('has-tok');
   go(S.screen); // dữ liệu đã có: vẽ thẳng màn thật, không qua khung xám (Kiệt 24/12: vào màn chính bị nháy)
+  if (S.recheck) { S.recheck = false; refreshBg(); }
 }
 
 // ---------------- điều hướng ----------------
@@ -12948,7 +12955,7 @@ var A = {
     btn.disabled = true; ldOn(); ldStep(0, 3);
     call('firstLogin', { ten: $('fiTen').value, newPassword: $('fiPw').value }).then(function (u) {
       S.user = u; ldStep(1, 3);
-      return loadAll().then(function () { ldStep(3, 3); S.screen = 'home'; showApp(); toast('Đã lưu thông tin. Chào mừng ' + (u.ten || '') + ' đến với ATS.'); });
+      return loadAll(1).then(function () { ldStep(3, 3); S.screen = 'home'; showApp(); toast('Đã lưu thông tin. Chào mừng ' + (u.ten || '') + ' đến với ATS.'); });
     }).catch(function (e) { ldOff(); $('loginError').textContent = e.message; btn.disabled = false; });
   },
   'password-save': function () {
@@ -13623,7 +13630,7 @@ function afterLogin(r) {
   storeToken(r.token);
   if (r.user && r.user.doiMatKhau) { S.user = r.user; renderFirstLogin(); return Promise.resolve(); }
   ldOn(); ldStep(1, 3); ldRotate();
-  return (r.data ? Promise.resolve(gotData(r.data)) : loadAll()).then(function (dd) { ldStep(3, 3); return ldDone(dd); }).then(function () { S.screen = 'home'; ldMsg('Opening Overview…'); showApp(); });
+  return (r.data ? Promise.resolve(gotData(r.data)) : loadAll(1)).then(function (dd) { ldStep(3, 3); return ldDone(dd); }).then(function () { S.screen = 'home'; ldMsg('Opening Overview…'); showApp(); });
 }
 
 document.addEventListener('click', function (e) {
@@ -13784,10 +13791,12 @@ function cacheGet() {
     return c;
   }).catch(function () { return null; });
 }
+function refreshSoon(tk) { setTimeout(function () { if (S.token !== tk || S.fresh) return; if (WR.busy) refreshSoon(tk); else refreshBg(); }, 8000); }
 function refreshBg() {
-  var tk = S.token;
+  var tk = S.token, seq = WR.seq, busy0 = WR.busy;
   S.fresh = call('loadAll', null, true).then(function (d) {
     S.fresh = null; if (S.token !== tk) return;
+    if (WR.seq !== seq || busy0) { refreshSoon(tk); return; } // có lệnh ghi xen vào: bản này có thể thiếu số vừa lưu
     var changed = JSON.stringify(S.data) !== JSON.stringify(d); // dữ liệu y hệt thì không vẽ lại, khỏi nháy
     applyData(d); cacheSave(); if (changed) freshRender();
   }, function (e) {
