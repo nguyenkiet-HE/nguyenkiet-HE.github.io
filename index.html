@@ -6675,6 +6675,8 @@ body.is-phone { background: #F4F4F6; overflow-x: hidden; } body.is-phone .app, b
 .ph-row:last-child { border-bottom: 0; } .ph-row b { color: #E3000F; }
 .ph-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .ph-tile { display: flex; flex-direction: column; gap: 2px; } .ph-tile span { color: #666; font-size: 13px; } .ph-tile b { font-size: 28px; }
+.ph-tiles.is-red .ph-tile { --sc: none; color: #fff; text-align: left; background: linear-gradient(90deg, #C4000B 26%, rgba(196, 0, 11, .82) 44%, rgba(196, 0, 11, 0) 72%), var(--sc) center / cover no-repeat, #C4000B; }
+.ph-tiles.is-red .ph-tile span, .ph-tiles.is-red .ph-tile small { color: #fff; } .ph-tiles.is-red .ph-tile:nth-child(1) { --sc: var(--card-1); } .ph-tiles.is-red .ph-tile:nth-child(2) { --sc: var(--card-2); } .ph-tiles.is-red .ph-tile:nth-child(3) { --sc: var(--card-3); } .ph-tiles.is-red .ph-tile:nth-child(4) { --sc: var(--card-4); }
 .ph-tile small, .ph-row b.up, .ph-row b.down { font-weight: 700; } small.up, b.up { color: #1E7B34 !important; } small.down, b.down { color: #E3000F !important; }
 .ph-today { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; } .ph-today small { color: #666; }
 .ph-attf { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
@@ -7221,17 +7223,26 @@ button.iv2-tls:hover { border-color: #E4E4E7; }
 .sl-table { table-layout: fixed; width: 100%; min-width: 760px; }
 .sl-table td { overflow-wrap: anywhere; }
 .sl-table .sl-sort { font: inherit; margin: -6px 0 -6px -10px; padding: 4px 10px; min-height: 0; }
-h2.onb-sec { font-size: 15px; margin: 24px 0 8px; }
-.onb-group { margin-bottom: 8px; }
-.onb-group.is-today { border: 1px solid var(--red-1); }
 /* Onboarding: cột 3 là Gender, không in đậm như cột tên */
-.onb-group table td:nth-child(3), #onbList table td:nth-child(3) { min-width: 0; font-weight: 400; }
-.onb-day { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 18px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
-.onb-day:hover { background: var(--gray-1); }
-.onb-day b { font-size: 17px; min-width: 108px; font-variant-numeric: tabular-nums; }
-.onb-day-n { margin-left: auto; opacity: .75; }
-.onb-day svg { flex: 0 0 auto; transition: transform .15s ease; }
-.onb-day[aria-expanded="true"] svg { transform: rotate(180deg); }
+#onbList table td:nth-child(3) { min-width: 0; font-weight: 400; }
+/* Onboarding của LM (Kiệt 24/12) */
+.lmo-grid { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(260px, 1fr); gap: 16px; align-items: start; }
+.lmo-sec, .lmo-side { padding: 18px 20px; margin: 0 0 16px; } .lmo-sec h2, .lmo-side h2 { margin: 0 0 6px; font-size: 16px; }
+.lmo-g + .lmo-g { border-top: 1px solid var(--border); }
+.lmo-day { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.lmo-c { flex: 1; min-width: 0; } .lmo-c b, .lmo-c small { display: block; } .lmo-c small { color: var(--ink-secondary); font-size: 13px; }
+.lmo-day svg { flex: 0 0 auto; transition: transform .15s ease; } .lmo-day[aria-expanded="true"] svg { transform: rotate(180deg); }
+.lmo-g.is-next .mw-date { background: #C4000B; } .lmo-g.is-next .mw-date small, .lmo-g.is-next .mw-date b { color: #fff; }
+.lmo-list { padding: 0 0 12px 78px; }
+.lmo-p { display: grid; grid-template-columns: 36px minmax(0, 1fr) 190px; gap: 12px; align-items: center; padding: 7px 0; }
+.lmo-av { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: #FBE5E7; color: #B0000A; }
+.lmo-n { min-width: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; } .lmo-n b { display: block; } .lmo-n:hover b { text-decoration: underline; }
+.lmo-n small { display: block; font-size: 13px; color: var(--ink-secondary); } .lmo-n small span + span::before { content: " · "; }
+.lmo-s div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; } .lmo-s i { height: 5px; border-radius: 3px; background: #E3E5E8; } .lmo-s i.on { background: var(--red-1); } .lmo-s > span { display: block; margin-top: 4px; font-size: 13px; color: var(--ink-secondary); }
+.lmo-hc { display: flex; align-items: baseline; gap: 6px; margin-bottom: 8px; } .lmo-hc span { font-size: 16px; color: var(--ink-secondary); } .lmo-hc .fc-n { color: var(--ink); }
+.lmo-k { display: flex; justify-content: space-between; padding: 9px 0; border-top: 1px solid var(--border); } .lmo-side .fill-bar + .lmo-k { margin-top: 14px; border-top: 0; } .lmo-side h2 + .lmo-k { border-top: 0; }
+@media (max-width: 1100px) { .lmo-grid { grid-template-columns: minmax(0, 1fr); } }
+.ph-app .lmo-sec { margin: 0; padding: 14px 16px; } .ph-app .lmo-list { padding-left: 0; } .ph-app .lmo-p { grid-template-columns: 36px minmax(0, 1fr) auto; } .ph-app .lmo-s { grid-column: 2; grid-row: 2; } .ph-app .lmo-p .ph-call { grid-column: 3; grid-row: 1 / 3; }
 .onb-chev svg { transition: transform .15s ease; }
 [aria-expanded="true"] > .onb-chev svg { transform: rotate(90deg); }
 span.iv2-att, span.iv2-pick { display: inline-flex; align-items: center; justify-content: center; cursor: default; }
@@ -7825,7 +7836,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 })();
 </script>
 
-<script>window.HT_API_URL = "https://script.google.com/macros/s/AKfycbz7Z6CnAh8tTkPlwWGcamqrIbaOslqi7AVYLssa9d8MSm8z4Go5Ur3S3IXDVkmNJ9U/exec"; window.HT_SCENES = "assets/"; window.HT_TPL_URL = "templates.js?v=c07eca2e50"; window.HT_BUILD = "1eb18528a0";</script>
+<script>window.HT_API_URL = "https://script.google.com/macros/s/AKfycbz7Z6CnAh8tTkPlwWGcamqrIbaOslqi7AVYLssa9d8MSm8z4Go5Ur3S3IXDVkmNJ9U/exec"; window.HT_SCENES = "assets/"; window.HT_TPL_URL = "templates.js?v=c07eca2e50"; window.HT_BUILD = "0179167524";</script>
 <script>
 /* Hộp công cụ tuyển dụng - phần chạy trên trình duyệt. Gọi máy chủ qua google.script.run.api(token, action, payload). */
 (function () {
@@ -8319,8 +8330,6 @@ function showApp() {
   $('avatar').textContent = (S.user.ten || S.user.email).split(/\s+/).map(function (w) { return w[0]; }).join('').slice(-2).toUpperCase();
   $('factoryLabel').textContent = 'Nhà máy mặc định: ' + S.user.nhaMay;
   $('topName').textContent = $('profileName').textContent; $('topRole').textContent = $('profileRole').textContent; $('topAvatar').textContent = $('avatar').textContent;
-  // HRBP / TA Manager vào My Work trước (Kiệt 06/12 10h42, tạm)
-  if (S.screen === 'home' && (S.user.quyen === 'HRBP' || S.user.quyen === 'TA Manager')) S.screen = 'mywork';
   if (S.screen === 'home' && S.user.quyen === 'Line Manager') S.screen = 'myteam';
   document.documentElement.classList.remove('has-tok');
   go(S.screen); // dữ liệu đã có: vẽ thẳng màn thật, không qua khung xám (Kiệt 24/12: vào màn chính bị nháy)
@@ -8813,7 +8822,7 @@ function phProfile(c) {
 // Điện thoại, tab Onboarding của LM (Kiệt 14/12): cùng số liệu với máy tính (onbData)
 function phOnb() {
   var D = onbData(), st = D.st, all = isAllDept();
-  var h = '<div class="ph-tiles">' + onbCards(D).map(function (c) { return '<button class="ph-card ph-tile" data-action="onb-card" data-k="' + c[0] + '"><span>' + esc(c[1]) + '</span><b>' + c[2] + '</b>' + (c[3] ? '<small>' + esc(c[3]) + '</small>' : '') + '</button>'; }).join('') + '</div>';
+  var h = onbHero(D) + '<div class="ph-tiles is-red">' + onbCards(D).map(function (c) { return '<button class="ph-card ph-tile" data-action="onb-card" data-k="' + c[0] + '"><span>' + esc(c[1]) + '</span><b>' + c[2] + '</b>' + (c[3] ? '<small>' + esc(c[3]) + '</small>' : '') + '</button>'; }).join('') + '</div>';
   if (all) {
     var depts = uniq(poolOf(S.user.nhaMay || 'PGHV').map(function (c) { return c.xuong; }).filter(String)).sort();
     h += '<select id="phOnbDept" class="ph-ses" aria-label="Department">' + options(depts.map(function (d) { return { v: d, t: deptLabel(d) }; }), st.dept, 'All Departments') + '</select>';
@@ -8822,14 +8831,7 @@ function phOnb() {
   var people = function (list) { return list.map(function (c) { return phPerson(c, 'meta'); }).join(''); };
   if (st.card === 'sl') h += slPanel(D.sl, all, 'data-action="onb-card" data-k=""');
   if (st.card === 'done') h += '<div class="ph-grp">Onboarded This Month · ' + D.done.length + '</div>' + (people(D.done) || '<div class="ph-empty">-</div>');
-  if (!D.groups.length) return h + '<div class="ph-empty">No upcoming onboarding.</div>';
-  var sec = '';
-  D.groups.forEach(function (g) {
-    var open = onbOpen(D, g);
-    if (g.sec !== sec) { sec = g.sec; h += '<div class="ph-grp">' + sec + '</div>'; }
-    h += '<div class="ph-card"><button class="ph-row" data-action="onb-toggle" data-d="' + esc(g.date) + '" data-open="' + (open ? '1' : '') + '" aria-expanded="' + !!open + '"><span><b class="ph-ivt">' + esc(g.date) + ' · ' + onbCount(g) + '</b>' + (all ? '<small>' + esc(onbBreakdown(g.people)) + '</small>' : '') + '</span><b class="onb-chev">' + CHEV_R + '</b></button></div>' + (open ? people(g.people) : '');
-  });
-  return h;
+  return h + onbSections(D, true);
 }
 document.addEventListener('change', function (e) { if (e.target && e.target.id === 'phOnbDept') { onbData().st.dept = e.target.value; render(); } });
 function phSearch() {
@@ -9483,7 +9485,7 @@ function renderOnboarding() {
   var D = onbData(), st = D.st, all = isAllDept();
   var cols = all ? ['name', 'dept', 'sex', 'dob', 'edu', 'major', 'step'] : ['name', 'step']; // All: thêm trường đào tạo cần theo dõi (21/12)
   var h = head('Onboarding · ' + (all ? 'All Departments' : deptLabel(S.user.boPhan)), '', canExport() ? '<button class="btn primary" data-action="onb-export" id="btnOnbExport">Export</button>' : '');
-  h += '<div class="stats ov-stats">' + onbCards(D).map(function (c) {
+  h += onbHero(D) + '<div class="stats ov-stats">' + onbCards(D).map(function (c) {
     return '<button class="stat' + (st.card === c[0] ? ' is-open' : '') + '" data-action="onb-card" data-k="' + c[0] + '" aria-pressed="' + (st.card === c[0]) + '"><span class="stat-label">' + esc(c[1]) + '</span><span class="stat-value">' + esc(String(c[2])) + '</span><span class="stat-note">' + esc(c[3]) + '</span></button>';
   }).join('') + '</div>';
   if (all) {
@@ -9493,16 +9495,42 @@ function renderOnboarding() {
   }
   if (st.card === 'sl') h += slPanel(D.sl, all, 'data-action="onb-card" data-k=""');
   if (st.card === 'done') h += '<div class="panel ov-list" id="onbList"><div class="panel-head"><h2 style="margin:0">Onboarded This Month (' + D.done.length + ')</h2><button class="btn small" data-action="onb-card" data-k="">Close</button></div>' + candTable(D.done, cols.concat('onb')) + '</div>';
-  if (!D.groups.length) return h + '<div class="empty">No upcoming onboarding.</div>';
-  var sec = '';
+  return h + '<div class="lmo-grid"><div>' + onbSections(D, false) + '</div><div>' + onbSide(st.dept || (all ? '' : S.user.boPhan)) + '</div></div>';
+}
+// Giao diện LM (Kiệt chốt 24/12): ảnh đầu trang, từng đợt onboard kèm tiến độ từng người, Headcount + lịch PV bên phải; máy tính và điện thoại dùng chung
+function onbHero(D) {
+  var g = D.groups.filter(function (x) { return x.sec !== 'Earlier This Month'; })[0], dept = D.st.dept || S.user.boPhan;
+  return heroHtml('Onboarding', !g ? 'No upcoming onboarding.' : (g.sec === 'Today' ? 'Today ' : 'Next Intake ') + g.date.slice(0, 5) + ' · ' + onbCount(g), dept === 'All' ? 'All Departments' : deptLabel(dept));
+}
+var ONB_STEPS = ['offer', 'hc', 'pre', 'onb'];
+function onbPerson(c, phone) {
+  var all = isAllDept(), n = ONB_STEPS.indexOf(aiColOf(c)) + 1, bar = '';
+  var sub = [c.ngaySinh || namSinh(c), phone ? phPhone(c) : ''].concat(all ? [deptLabel(c.xuong), c.gioiTinh, c.bangCap, c.chuyenNganh] : []).filter(Boolean);
+  for (var i = 0; i < ONB_STEPS.length; i++) bar += '<i' + (i < n ? ' class="on"' : '') + '></i>';
+  return '<div class="lmo-p"><span class="lmo-av" aria-hidden="true" data-no-i18n>' + esc(String(c.hoTen || '-').trim().split(/\s+/).slice(-2).map(function (w) { return w[0]; }).join('').toUpperCase()) + '</span>' +
+    '<button class="lmo-n" data-action="' + (phone ? 'ph-prof' : 'open-profile') + '" data-ma="' + esc(c.ma) + '"><b data-no-i18n>' + esc(c.hoTen) + '</b><small>' + sub.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</small></button>' +
+    '<div class="lmo-s"><div aria-hidden="true">' + bar + '</div><span>' + esc(stepEn(c.buoc)) + '</span></div>' + (phone ? phTel(c) : '') + '</div>';
+}
+function onbSections(D, phone) {
+  if (!D.groups.length) return '<section class="' + (phone ? 'ph-card' : 'panel') + ' lmo-sec"><div class="empty">No upcoming onboarding.</div></section>';
+  var h = '', sec = '', all = isAllDept();
   D.groups.forEach(function (g) {
-    var open = onbOpen(D, g);
-    if (g.sec !== sec) { sec = g.sec; h += '<h2 class="onb-sec">' + sec + '</h2>'; }
-    h += '<div class="panel onb-group' + (g.sec === 'Today' ? ' is-today' : '') + '"><button class="onb-day" data-action="onb-toggle" data-d="' + esc(g.date) + '" data-open="' + (open ? '1' : '') + '" aria-expanded="' + !!open + '">' +
-      '<b>' + esc(g.date) + '</b><span class="tag ' + g.cls + '">' + g.tag + '</span><span class="onb-day-n">' + (all ? esc(onbBreakdown(g.people)) + ' · ' : '') + onbCount(g) + '</span>' +
-      '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>' + (open ? candTable(g.people, cols) : '') + '</div>';
+    var open = onbOpen(D, g), d = parseVnDate(g.date);
+    if (g.sec !== sec) { h += (sec ? '</section>' : '') + '<section class="' + (phone ? 'ph-card' : 'panel') + ' lmo-sec"><h2>' + (g.sec === 'Upcoming' ? 'Upcoming Intakes' : g.sec) + '</h2>'; sec = g.sec; }
+    h += '<div class="lmo-g' + (g === D.groups[0] && sec !== 'Earlier This Month' ? ' is-next' : '') + '"><button class="lmo-day" data-action="onb-toggle" data-d="' + esc(g.date) + '" data-open="' + (open ? '1' : '') + '" aria-expanded="' + !!open + '">' +
+      '<span class="mw-date"><small>' + d.toLocaleDateString('en-GB', { weekday: 'short' }).toUpperCase() + '</small><b>' + fmtD(d) + '</b></span><span class="lmo-c"><b>' + onbCount(g) + '</b>' + (all ? '<small>' + esc(onbBreakdown(g.people)) + '</small>' : '') + '</span>' +
+      '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>' + (open ? '<div class="lmo-list">' + g.people.map(function (c) { return onbPerson(c, phone); }).join('') + '</div>' : '') + '</div>';
   });
-  return h;
+  return h + '</section>';
+}
+function onbSide(dept) {
+  var f = S.user.nhaMay || 'PGHV', hc = hcCalc(String(new Date().getFullYear()), f), t = todayStart(), n = {}, h = '';
+  var row = dept ? hc.rows.filter(function (x) { return x.dept === dept; })[0] : hc.rows.length ? hc.tot : null;
+  var line = function (k, v) { return '<div class="lmo-k"><span>' + k + '</span><b>' + v + '</b></div>'; };
+  if (row) h += '<section class="panel lmo-side"><h2>Headcount (estimate)</h2><div class="lmo-hc"><b class="fc-n">' + row.current + '</b><span>/ ' + row.plan + '</span></div>' + fillBar(row.current, row.joining, row.plan) + line('Joining', row.joining ? '+' + row.joining : 0) + line('Still Needed', row.need) + '</section>';
+  pvRec(f).forEach(function (x) { var d = parseVnDate(x.pv.ngayPV); if (d && d >= t && !x.pv.ketQua && attOf(x.pv) !== 'Out' && attOf(x.pv) !== 'Left' && (!dept || x.c.xuong === dept)) n[x.pv.ngayPV] = (n[x.pv.ngayPV] || 0) + 1; });
+  var days = Object.keys(n).sort(function (a, b) { return dKey(a) - dKey(b) || a.localeCompare(b); }).slice(0, 5);
+  return h + '<section class="panel lmo-side"><h2>Next Interviews</h2>' + (days.map(function (k) { return line(k.slice(0, 5) + (k.split(' ')[1] ? ' · ' + k.split(' ')[1] : ''), n[k]); }).join('') || '<div class="empty">-</div>') + '</section>';
 }
 // Export: đúng những người đang xem (upcoming + onboarded tháng này + cancelled, theo bộ lọc xưởng); All không có cột lương
 function candExportRows(list) {
@@ -13827,10 +13855,11 @@ function ovWeekLine(f) {
   var a = weekStart(todayStart()), b = addDays(a, 7), n = pvRec(f).filter(function (x) { return inR(x.pv.ngayPV, a, b); }).length, o = recOf(f).filter(function (c) { return c.buoc !== 'Dừng' && inR(c.ngayOnboard, a, b); }).length;
   return { t: 'Interview ' + n + ' · Onboard ' + o, sub: fmtD(a) + ' - ' + fmtD(addDays(b, -1)) };
 }
-function ovHero(f, phone) {
-  var h = new Date().getHours(), nx = phone ? mwNextUp(f, mwTasks(f)) : ovWeekLine(f), name = String(S.user.ten || '').trim().split(/\s+/).pop();
-  return '<section class="ov-hero" aria-label="' + (phone ? 'Next Up' : 'This Week') + '"><img alt="" src="' + sceneUrl() + '" width="1400" height="350" decoding="async"><div class="ov-hero-txt"><h2>' + (h < 12 ? 'Good Morning' : h < 18 ? 'Good Afternoon' : 'Good Evening') + (name ? ', <span data-no-i18n>' + esc(name) + '</span>' : '') + '</h2>' +
-    '<p>' + esc(nx.t) + (nx.sub ? '<span>' + esc(nx.sub) + '</span>' : '') + '</p></div></section>';
+function ovHero(f, phone) { var nx = phone ? mwNextUp(f, mwTasks(f)) : ovWeekLine(f); return heroHtml(phone ? 'Next Up' : 'This Week', nx.t, nx.sub); }
+function heroHtml(label, line, sub) {
+  var h = new Date().getHours(), name = String(S.user.ten || '').trim().split(/\s+/).pop();
+  return '<section class="ov-hero" aria-label="' + label + '"><img alt="" src="' + sceneUrl() + '" width="1400" height="350" decoding="async"><div class="ov-hero-txt"><h2>' + (h < 12 ? 'Good Morning' : h < 18 ? 'Good Afternoon' : 'Good Evening') + (name ? ', <span data-no-i18n>' + esc(name) + '</span>' : '') + '</h2>' +
+    '<p>' + esc(line) + (sub ? '<span>' + esc(sub) + '</span>' : '') + '</p></div></section>';
 }
 
 // ---- Người đạt PV rồi đi tới đâu (dùng cho Forecast và By Source) ----
