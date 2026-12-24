@@ -7836,7 +7836,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 })();
 </script>
 
-<script>window.HT_API_URL = "https://script.google.com/macros/s/AKfycbz7Z6CnAh8tTkPlwWGcamqrIbaOslqi7AVYLssa9d8MSm8z4Go5Ur3S3IXDVkmNJ9U/exec"; window.HT_SCENES = "assets/"; window.HT_TPL_URL = "templates.js?v=c07eca2e50"; window.HT_BUILD = "527e769f64";</script>
+<script>window.HT_API_URL = "https://script.google.com/macros/s/AKfycbz7Z6CnAh8tTkPlwWGcamqrIbaOslqi7AVYLssa9d8MSm8z4Go5Ur3S3IXDVkmNJ9U/exec"; window.HT_SCENES = "assets/"; window.HT_TPL_URL = "templates.js?v=c07eca2e50"; window.HT_BUILD = "908cefbd86";</script>
 <script>
 /* Hộp công cụ tuyển dụng - phần chạy trên trình duyệt. Gọi máy chủ qua google.script.run.api(token, action, payload). */
 (function () {
@@ -8082,7 +8082,7 @@ function topFlash() { var p = $('topProg'); if (!p || busyCount > 0) return; cle
 function skelRows(n) { var h = ''; for (var i = 0; i < n; i++) h += '<div class="sk sk-line" style="width:' + (92 - (i * 17) % 30) + '%"></div>'; return '<div class="sk-rows" aria-hidden="true">' + h + '</div>'; }
 // Chạy trong Apps Script thì dùng google.script.run; chạy trên GitHub Pages thì gọi API (window.HT_API_URL) bằng fetch.
 // Lệnh ngoài danh sách này coi là có thể ghi: chạy ngay, và lượt tải ngầm trùng giờ với nó bị bỏ, tải lại sau (refreshBg) để không đè số vừa lưu
-var CALL_READ = { bootInfo: 1, me: 1, loadAll: 1, login: 1, logout: 1, whatsNew: 1, history: 1 }, WR = { seq: 0, busy: 0 };
+var CALL_READ = { bootInfo: 1, me: 1, loadAll: 1, login: 1, logout: 1, whatsNew: 1, history: 1, ivPoll: 1, screenOne: 1 }, WR = { seq: 0, busy: 0 };
 function rawCall(action, payload) {
   if (CALL_READ[action]) return sendCall(action, payload);
   WR.seq++; WR.busy++;
@@ -8319,7 +8319,7 @@ function loadAll(fast) {
 // d.cached: máy chủ trả bảng giữ sẵn -> vào màn xong thì tải ngầm bản đọc thẳng Sheet (showApp)
 function gotData(d) { S.recheck = !!d.cached; delete d.cached; applyData(d); cacheSave(); return d; }
 function applyData(d) {
-    S.data = d; S.user = d.user; S.version = d.version;
+    S.data = d; S.user = d.user; S.version = d.version; ivOverlay();
     if (S.filters.nhaMay === '' && !S._factoryInit) { S.filters.nhaMay = d.user.nhaMay || ''; S.previewFactory = d.user.nhaMay || ''; S._factoryInit = true; }
     if (!S.mailType) S.mailType = d.lists.mailTypes[0];
     // LM: Candidates mặc định All, lọc theo ngày onboard, không chọn nhà máy
@@ -9873,13 +9873,49 @@ function ivApply(r) {
   if (r.candidate) replaceCand(r.candidate);
   if (r.interviews) { var ma = r.ma || (r.candidate && r.candidate.ma) || (r.interviews[0] && r.interviews[0].ma); if (ma) S.data.interviews = (S.data.interviews || []).filter(function (y) { return y.ma !== ma; }).concat(r.interviews); }
   if (r.removed && r.ma) S.data.candidates = cands().filter(function (c) { return c.ma !== r.ma; });
+  ivOverlay();
 }
-function ivCall(action, p) {
-  return qcall(action, p).then(function (r) { ivApply(r); return r; }, function (e) {
-    if (ivNetErr(e) && (action === 'savePV' || action === 'saveCandidate')) { IV2Q.push([action, p]); ivQSave(); return null; }
-    throw e;
+// Lưu buổi PV (Kiệt 24/12: nút điểm danh nhảy loạn khi máy chủ chậm). Mỗi ứng viên một hàng: chỉ một lệnh lưu chạy một lúc,
+// các lần bấm thêm trong lúc chờ gộp lại lấy giá trị cuối. Số chưa lưu xong luôn phủ lên bản máy chủ trả về nên nút không nhảy lùi.
+var IVP = {}; // mã -> { rows: { id dòng PV: { ngayPV, f: {ô: giá trị} } }, c: {ô hồ sơ}, fly: lệnh đang chạy, t: hẹn giờ gửi }
+function ivOverlay() {
+  if (!S.data) return;
+  Object.keys(IVP).forEach(function (ma) {
+    var q = IVP[ma], w = q.fly, c = cands().filter(function (y) { return y.ma === ma; })[0];
+    if (c) { if (w && w.c) Object.assign(c, w.c); Object.assign(c, q.c); }
+    pvRows().forEach(function (r) { if (r.ma !== ma) return; if (w && w.id === r.id) Object.assign(r, w.f); if (q.rows[r.id]) Object.assign(r, q.rows[r.id].f); });
   });
 }
+function ivPut(ma, row, k, v, wait) { // row null = ô trong hồ sơ ứng viên
+  var q = IVP[ma] || (IVP[ma] = { rows: {}, c: {}, fly: null, t: 0 });
+  if (row) (q.rows[row.id] || (q.rows[row.id] = { ngayPV: row.ngayPV, f: {} })).f[k] = v; else q.c[k] = v;
+  IV2Q.forEach(function (it) { if (it[1].ma !== ma) return; if (row && it[0] === 'savePV' && it[1].id === row.id) delete it[1][k]; if (!row && it[0] === 'saveCandidate') delete it[1].changes[k]; });
+  IV2Q = IV2Q.filter(function (it) { return it[0] === 'savePV' ? Object.keys(it[1]).length > 3 : Object.keys(it[1].changes).length; }); ivQSave();
+  clearTimeout(q.t); q.t = 0;
+  if (!q.fly) { if (wait) q.t = setTimeout(function () { q.t = 0; ivSend(ma); }, wait); else ivSend(ma); }
+}
+function ivTake(q, ma) { // lấy phần việc kế tiếp thành [lệnh, dữ liệu]
+  if (Object.keys(q.c).length) { q.fly = { c: q.c }; q.c = {}; return ['saveCandidate', { ma: ma, changes: q.fly.c }]; }
+  var id = Object.keys(q.rows)[0]; if (id === undefined) return null;
+  var r = q.rows[id]; delete q.rows[id]; q.fly = { id: id, f: r.f };
+  return ['savePV', Object.assign({ ma: ma, id: id, ngayPV: r.ngayPV }, r.f)];
+}
+function ivSend(ma) {
+  var q = IVP[ma]; if (!q || q.fly) return;
+  var it = ivTake(q, ma); if (!it) { delete IVP[ma]; return; }
+  var before = ivMaSig(ma), nut = q.fly.f && Object.keys(q.fly.f).every(function (k) { return k === 'diemDanh' || k === 'chonXuong'; }); // nút bấm đã vẽ ngay lúc bấm
+  qcall(it[0], it[1]).then(function (r) { q.fly = null; ivApply(r); if (r && r.warnings) r.warnings.forEach(function (w) { toast(w); }); }, function (e) {
+    if (ivNetErr(e)) { IV2Q.push(it); ivQSave(); q.fly = null; return; }
+    q.fly = null; fail(e); setTimeout(ivPollNow, 0); // máy chủ từ chối: lấy lại số thật
+  }).then(function () { ivSend(ma); if ((S.screen === 'interviews' || isPhone()) && S.data && (!nut || ivMaSig(ma) !== before)) ivSoftRender(); });
+}
+// Có đổi gì nhìn thấy được không (bỏ giờ cập nhật): không đổi thì khỏi vẽ lại
+function ivMaSig(ma) { return JSON.stringify([pvRows().filter(function (r) { return r.ma === ma; }), cands().filter(function (c) { return c.ma === ma; })], function (k, v) { return k === 'capNhatLuc' || k === 'capNhatBoi' ? undefined : v; }); }
+// Đóng/ẩn trang khi còn số chưa gửi: cất vào hàng đợi trên máy, lần mở sau gửi tiếp
+window.addEventListener('pagehide', function () {
+  Object.keys(IVP).forEach(function (ma) { var q = IVP[ma], w = q.fly, it; clearTimeout(q.t); q.t = 0; while ((it = ivTake(q, ma))) IV2Q.push(it); q.fly = w; });
+  if (IV2Q.length) ivQSave();
+});
 function ivFlushQ() {
   if (!IV2Q.length) return Promise.resolve();
   var q = IV2Q.slice(); IV2Q = []; ivQSave();
@@ -9887,13 +9923,19 @@ function ivFlushQ() {
 }
 function ivPvSet(x, k, v) {
   x.pv[k] = v;
-  var p = { ma: x.c.ma, id: x.pv.id, ngayPV: x.pv.ngayPV }; p[k] = v;
-  return ivCall('savePV', p).then(function () { if (S.screen === 'interviews' || isPhone()) ivSoftRender(); }).catch(fail);
+  ivPut(x.c.ma, x.pv, k, v, k === 'diemDanh' || k === 'chonXuong' ? 450 : 0); // nút bấm xoay vòng: đợi bấm xong mới gửi
 }
 // Vẽ lại không nhảy: giữ cuộn từng tab + ô đang gõ (render() đã giữ vị trí cuộn trong .iv2-scroll)
+// Đang đè chuột/ngón tay thì đợi nhả ra mới vẽ lại, không thì cú bấm bị mất
+var PTR = { on: false, again: false };
+function ptrUp() { if (PTR.on) setTimeout(function () { PTR.on = false; if (PTR.again) { PTR.again = false; ivSoftRender(); } }, 0); }
+document.addEventListener('pointerdown', function () { PTR.on = true; }, true);
+['pointerup', 'pointercancel', 'dragend'].forEach(function (n) { document.addEventListener(n, ptrUp, true); });
+window.addEventListener('blur', ptrUp);
 function ivSoftRender() {
+  if (PTR.on) { PTR.again = true; return; }
   var a = document.activeElement;
-  if (a && a.closest && a.closest('#content') && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.id !== 'iv2Walk') { ivState().pending = true; return; }
+  if (a && a.closest && a.closest('#content') && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.id !== 'iv2Walk' && !(a.id === 'iv2Date' && !a.value)) { ivState().pending = true; return; }
   render();
 }
 // Đồng bộ im lặng ~10 giây khi đang ở Interviews + khi quay lại cửa sổ
@@ -9902,15 +9944,16 @@ function ivPollNow() {
   if (!S.user || !S.data || IV_POLL.busy || document.hidden) return;
   var onIv = S.screen === 'interviews' || (isPhone() && S.ph && S.ph.tab === 'rec' && S.ph.sub && S.ph.sub.rec === 'interviews' && !S.ph.list);
   if (!onIv) return;
-  IV_POLL.busy = true;
-  ivFlushQ().then(function () { return qcall('ivPoll', { since: IV_POLL.at }); }).then(function (r) {
+  IV_POLL.busy = true; var seq;
+  ivFlushQ().then(function () { seq = WR.busy ? -1 : WR.seq; return qcall('ivPoll', { since: IV_POLL.at }); }).then(function (r) {
     IV_POLL.busy = false; if (!r) return;
+    if (seq !== WR.seq) return; // có lệnh lưu xen vào: bản này có thể thiếu số vừa lưu, lượt sau đọc lại
     var before = ivSig();
     if (r.lm) { S.data.ivPool = r.ivPool; S.data.ivRows = r.ivRows; }
     S.data.interviews = r.interviews;
     (r.candidates || []).forEach(function (c) { replaceCand(c); });
     if (r.mas) { var ok = {}; r.mas.forEach(function (m) { ok[m] = 1; }); S.data.candidates = cands().filter(function (c) { return ok[c.ma]; }); }
-    IV_POLL.at = r.at;
+    IV_POLL.at = r.at; ivOverlay();
     if (ivSig() !== before) ivSoftRender();
   }, function () { IV_POLL.busy = false; var d = $('iv2Dot'); if (d) d.classList.add('on'); });
 }
@@ -9919,7 +9962,7 @@ setInterval(ivPollNow, 10000);
 window.addEventListener('focus', function () { setTimeout(ivPollNow, 300); });
 document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(ivPollNow, 300); });
 window.addEventListener('online', function () { ivFlushQ().then(ivPollNow); });
-document.addEventListener('focusout', function () { setTimeout(function () { var I = S.iv, a = document.activeElement; if (I && I.pending && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) { I.pending = false; render(); } }, 50); });
+document.addEventListener('focusout', function () { setTimeout(function () { var I = S.iv, a = document.activeElement; if (I && I.pending && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) { I.pending = false; ivSoftRender(); } }, 50); });
 
 // ---- Cột file xuất (hiện sẵn, không có menu Export) ----
 var IV_XCOLS = [['hoTen', 'Họ và tên', 24], ['ngaySinh', 'Ngày sinh', 12], ['gioiTinh', 'Giới tính', 9], ['sdt', 'Số điện thoại', 15], ['noiO', 'Địa chỉ', 28], ['bangCap', 'Bằng cấp cao nhất', 16],
@@ -10165,9 +10208,7 @@ function ivGateCopy() {
 }
 function ivSetPV(ma, k, v) {
   var x = ivList().filter(function (y) { return y.c.ma === ma; })[0]; if (!x) return;
-  var p = { ma: ma, id: x.pv.id, ngayPV: x.pv.ngayPV }; p[k] = v;
-  x.pv[k] = v; render();
-  call('savePV', p).then(function (r) { replaceCand(r.candidate); S.data.interviews = (S.data.interviews || []).filter(function (y) { return y.ma !== ma; }).concat(r.interviews); if (S.screen === 'interviews') ivRerender(); }).catch(fail);
+  ivPvSet(x, k, v); render();
 }
 function ivRerender() { var y = window.scrollY, a = document.activeElement, id = a && a.id; render(); window.scrollTo(0, y); if (id && $(id)) $(id).focus(); }
 
@@ -13526,8 +13567,7 @@ function ivFieldSave(t) {
   var kc = t.getAttribute('data-iv2-c'), v = kc === 'lichSuLamViec' ? t.value : t.value.replace(/\s*\n\s*/g, ' ').trim();
   if (kc === 'lichSuLamViec') ivState().expEdit = '';
   if ((x.c[kc] || '') === v) return;
-  var ch = {}; ch[kc] = v; x.c[kc] = v;
-  ivCall('saveCandidate', { ma: ma, changes: ch }).then(function (r) { if (r) (r.warnings || []).forEach(toast); ivSoftRender(); }).catch(fail);
+  x.c[kc] = v; ivPut(ma, null, kc, v, 0);
 }
 function ivReschedule(id, ma, val) {
   var I = ivState(), v = String(val || '').trim();
@@ -13812,7 +13852,7 @@ function freshRender() {
   if (Date.now() < FX.hold) { setTimeout(freshRender, FX.hold - Date.now() + 20); return; } // đừng cắt motion lúc vừa mở màn
   var a = document.activeElement;
   if (!S.data) return;
-  if (document.querySelector('dialog[open]') || dirtyCount() || (a && a.closest && a.closest('#content') && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) { setTimeout(freshRender, 800); return; }
+  if (PTR.on || document.querySelector('dialog[open]') || dirtyCount() || (a && a.closest && a.closest('#content') && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) { setTimeout(freshRender, 800); return; }
   renderNav(); render();
 }
 document.addEventListener('visibilitychange', function () { if (document.hidden && S.user) { seenTouch(); cacheSave(); } });
